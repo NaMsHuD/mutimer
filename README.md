@@ -2,7 +2,7 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**New in 0.8.0:** a simpler interface with fixed navigation and English/Russian controls, character nickname before class, reliable source deletion, double-pattern damage/share, blank unmeasurable configured/ignore chances, hide-empty damage rows, copyable DPS summaries, alert mute and keyboard navigation. Existing farming DPS, bonus sources, XP/DPS overlays and MP3 alerts remain. See [interface-and-language.md](docs/interface-and-language.md).
+**New in 0.8.1:** DPS captures nearby mobs continuously by default, with independent current-target and overall counters. The Arkania Worm-specific mode and server DPS label are removed. Early-hit ordering, moving-mob matching and final-hit retention are corrected. See [nearby-dps.md](docs/nearby-dps.md). The Russian interface, stable source deletion, overlays and prior timer features remain.
 
 **New in 0.5.0:** separate Mobs, Events and XP views; six configurable event schedules; class-aware Blood Castle/Devil Square entry estimates; observed Chaos Castle floors; public boss/event announcements; measured XP/hour and one-hour projections; custom WAV notification sounds; a taskbar/tray logo; and **Created by namshud** in the footer. See [events-and-xp.md](docs/events-and-xp.md) for schedules, entry rules, source conflicts and observation limits.
 

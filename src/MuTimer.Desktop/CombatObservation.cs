@@ -33,10 +33,20 @@ public static class CombatParser
         {
             int offset=monster.Slot*BlessClientProfile.CharacterSize+0x40c;
             float x=F(second,offset),y=F(second,offset+4);
-            if (!float.IsFinite(x)||!float.IsFinite(y)||x is < 0 or > 30000||y is < 0 or > 30000||Math.Abs(x-F(first,offset))>2||Math.Abs(y-F(first,offset+4))>2) continue;
+            if (!float.IsFinite(x)||!float.IsFinite(y)||x is < 0 or > 30000||y is < 0 or > 30000||Math.Abs(x-F(first,offset))>100||Math.Abs(y-F(first,offset+4))>100) continue;
             result.Add(new(monster.Id,monster.Type,monster.Name,x,y));
         }
         return result;
+    }
+    public static CombatTarget? CurrentTarget(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second, int heroOffset, IReadOnlyList<MonsterObservation> monsters, IReadOnlyList<CombatTarget> targets)
+    {
+        // Exact 00652640 stores the resolved victim table slot at Hero + 7ch.
+        int at = heroOffset + 0x7c;
+        if(heroOffset<0||at+2>first.Length||first.Length!=second.Length||!first.Slice(at,2).SequenceEqual(second.Slice(at,2)))return null;
+        int slot=System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(second.Slice(at,2));
+        if(slot<0||slot>=BlessClientProfile.CharacterCount)return null;
+        var monster=monsters.FirstOrDefault(item=>item.Slot==slot&&item.Alive&&item.Visible);
+        return monster is null?null:targets.FirstOrDefault(item=>item.Id==monster.Id&&item.Type==monster.Type);
     }
     public static List<DamagePoint> Points(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second)
     {
@@ -63,7 +73,7 @@ public static class CombatParser
 
 public sealed class CombatPointTracker
 {
-    private Dictionary<int,DamagePoint> previous=new();private string? context;private long lastTick;
+    private Dictionary<int,DamagePoint> previous=new();private string? context;private long lastTick;private Dictionary<int,CombatTarget> previousTargets=new();
     public IReadOnlyList<TargetHit> Observe(string? identity, CombatTarget? target, IReadOnlyList<DamagePoint> points, long tick)
     {
         string? next=target is null||identity is null?null:$"{identity}:{target.Id}:{target.Type}";
@@ -76,10 +86,14 @@ public sealed class CombatPointTracker
         bool prime=next is null||next!=context||lastTick==0||tick-lastTick>1000||tick<=lastTick;
         var fresh=new List<DamagePoint>();
         var owners = new Dictionary<int, CombatTarget>();
+        var candidates=targets.ToDictionary(target=>target.Id);
+        if(!prime)foreach(var old in previousTargets.Values)if(!candidates.ContainsKey(old.Id))candidates[old.Id]=old;
         if(!prime)foreach(var p in points)
         {
             bool born=!previous.TryGetValue(p.Slot,out var before)||p.Gravity>before.Gravity+0.5f;
-            var matches = targets.Where(target=>Math.Abs(p.X-target.X)<=3&&Math.Abs(p.Y-target.Y)<=3).Take(2).ToArray();
+            // Follow a stable identity over the previous polling interval, including a final hit
+            // whose victim has just disappeared. Never widen matching across gaps or contexts.
+            var matches=candidates.Values.Where(target=>Near(p,target,previousTargets.TryGetValue(target.Id,out var beforeTarget)&&beforeTarget.Type==target.Type&&beforeTarget.Name==target.Name?beforeTarget:null)).Take(2).ToArray();
             if(born&&matches.Length==1){fresh.Add(p);owners[p.Slot]=matches[0];}
         }
         var result=new List<TargetHit>();var used=new HashSet<int>();
@@ -98,6 +112,16 @@ public sealed class CombatPointTracker
             used.Add(p.Slot);var owner=owners[p.Slot]; result.Add(new(p.Value,kind,stacked,compact,owner.Id,owner.Type,owner.Name));
         }
         // Keep every live point as a baseline, even if it isn't on the selected target.
-        previous=points.ToDictionary(point=>point.Slot);context=next;lastTick=tick;return result;
+        previous=points.ToDictionary(point=>point.Slot);previousTargets=targets.ToDictionary(target=>target.Id);context=next;lastTick=tick;return result;
     }
+    private static bool Near(DamagePoint point, CombatTarget target, CombatTarget? before)
+    {
+        if(before is null)return Math.Abs(point.X-target.X)<=3&&Math.Abs(point.Y-target.Y)<=3;
+        float dx=target.X-before.X,dy=target.Y-before.Y,length=dx*dx+dy*dy;
+        // Implausible teleports are not treated as a swept damage region.
+        if(length>10000)return Math.Abs(point.X-target.X)<=3&&Math.Abs(point.Y-target.Y)<=3;
+        float t=length<=0?0:Math.Clamp(((point.X-before.X)*dx+(point.Y-before.Y)*dy)/length,0,1);
+        return Math.Abs(point.X-(before.X+t*dx))<=3&&Math.Abs(point.Y-(before.Y+t*dy))<=3;
+    }
+
 }

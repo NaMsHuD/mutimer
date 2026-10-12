@@ -39,7 +39,7 @@ public sealed class TimerWindow : Window
     private System.Media.SoundPlayer? sound;
     private MediaPlayer? compressedSound;
     private XpOverlay? xpOverlay, dpsOverlay;
-    private int combatTarget = -1;
+    private int combatTarget = -2;
     private JsonElement? latest => session.Current;
     private bool alertsBlocked, quitting, ready, alertsAreMuted;
     private TaskCompletionSource<bool>? flushing;
@@ -48,7 +48,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.8.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.8.1 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);

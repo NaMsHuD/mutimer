@@ -5,7 +5,7 @@ const records = catalogue.records;
 const byId = new Map(records.map(record => [record.id, record]));
 const legacyById = new Map(catalogue.migration_records.map(record => [record.id, record]));
 const eventCatalogue = JSON.parse($('event-catalogue').textContent), eventLogic = new EventLogic(eventCatalogue), xpTracker = new XpTracker();
-const classCatalogue=JSON.parse($('class-formulas').textContent), buildAdvisor=new BuildAdvisor(classCatalogue), dpsTracker=new DpsTracker();
+const classCatalogue=JSON.parse($('class-formulas').textContent), buildAdvisor=new BuildAdvisor(classCatalogue), dpsTracker=new DpsTracker(), currentDpsTracker=new DpsTracker();
 const classNames = ['Dark Wizard', 'Dark Knight', 'Fairy Elf', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
 let playerState = null, playerMap = null, playerMapName = null, playerObservedAt = 0;
 const bridge = window.chrome?.webview;
@@ -373,8 +373,7 @@ if (bridge) {
     else if (message.type === 'overlayHidden') {state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
     else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;save();}}
     else if (message.type === 'combatSnapshot') window.MuCombat?.snapshot(message);
-    else if (message.type === 'targetDamage') {dpsTracker.observe(message);window.MuCombat?.render();}
-    else if (message.type === 'wormDpsReport') window.MuCombat?.worm(message);
+    else if (message.type === 'targetDamage') {window.MuCombat?.damage(message);}
     else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
     else if (message.type === 'publicNotice') publicNotice(message);
     else if (message.type === 'alertError' && !blocked) warn(message.message);

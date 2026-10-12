@@ -318,3 +318,5 @@ html,body { height:100%;overflow:hidden; }
 @media(max-width:540px) { :root { --sidebar-width:64px; }.app { grid-template-columns:64px minmax(0,1fr);padding:0; }.sidebar { flex-direction:column;justify-content:flex-start;border-right:1px solid var(--line);border-bottom:0;padding:16px 6px;flex-wrap:nowrap; }.nav { display:grid;gap:5px; }.brand { margin:0 0 20px; }.nav-button { padding:10px; }.content { padding:18px 12px; }.heading-tools { flex-wrap:wrap;justify-content:flex-end;gap:7px; }.page-heading { flex-wrap:wrap; }.filters { flex-wrap:wrap; }.compact-table { font-size:10px; }.compact-metrics strong { font-size:18px; } }
 
 .eyebrow { display:none; }
+
+.current-dps { display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:11px 13px;margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:11px;color:var(--muted); }.current-dps b { color:var(--mint);margin-left:6px; }.current-dps strong { color:var(--text);font-weight:500; }

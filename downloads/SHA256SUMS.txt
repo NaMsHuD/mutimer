@@ -12,3 +12,5 @@ aa91a9cd851851a8dfc3624d03a626b11f67a395b7507ac86c57b5bf306050c2  MuTimer-0.6.0-
 200e42a68fe7d3d6d3bf3030ceeab33d49cb52e9df3a9c0c45c0d57141b11795  MuTimer-0.7.0-source.zip
 fc3ca428927f9c2fa6442831db179994f2a2943009dcd42482208e7a99cab385  MuTimer-0.8.0-windows-x64.zip
 5b10796328ab8581fe85cd897c2f10879b0ac40faebac0f9fbcbebd5e66f3f4a  MuTimer-0.8.0-source.zip
+85c01d5db0a23899d8cc318a9f396fd0fd53669432bffd0cb5eda3f8e4439182  MuTimer-0.8.1-windows-x64.zip
+dca8cdc3eb726a4dbe4df2e6647b9621992b0f18efe4023a4ebd2a4fbb21caef  MuTimer-0.8.1-source.zip

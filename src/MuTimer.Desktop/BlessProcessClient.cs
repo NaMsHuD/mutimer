@@ -57,7 +57,7 @@ public sealed class BlessProcessClient : IDisposable
     private readonly PublicNoticeTracker noticeTracker = new();
     private readonly CombatPointTracker combatTracker = new();
     private readonly Func<int> combatSelection;
-    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -1); }
+    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2); }
 
     public static object[] Discover()
     {
@@ -124,7 +124,7 @@ public sealed class BlessProcessClient : IDisposable
                         mapName = BlessMapNames.Resolve(globals.Map, Read);
                         if (mapName is not null) mapNames[globals.Map] = mapName;
                     }
-                    if (mapName is not null) monsters = BlessMemoryParser.ParseStable(first, second);
+                    monsters = BlessMemoryParser.ParseStable(first, second);
                 }
             }
             bool activeView = ActiveView(pid);
@@ -177,29 +177,26 @@ public sealed class BlessProcessClient : IDisposable
             }
             var sampledGlobals = ReadGlobals();
             if (globals != sampledGlobals) { player = null; stats = null; bonuses = null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
-            int selection=combatSelection(); CombatTarget? selected=targets.FirstOrDefault(item=>item.Id==selection);
-            if (selection<0&&globals.Map==110) { var worms=targets.Where(item=>item.Name.Equals("Worm",StringComparison.OrdinalIgnoreCase)||System.Text.RegularExpressions.Regex.IsMatch(item.Name,@"\A[0-9]+(?:\.[0-9]+)?[KM]?\s+DPS\z",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray(); if(worms.Length==1)selected=worms[0]; }
+            int selection=combatSelection();
+            var gameTarget=session==0?null:CombatParser.CurrentTarget(first,second,checked((int)(globals.Hero-globals.Table)),monsters,targets);
+            CombatTarget? focused=selection>=0?targets.FirstOrDefault(item=>item.Id==selection):gameTarget;
             string combatSession=noticeSession+":"+session.ToString("X16")+":"+globals.Map;
-            if(selection==-2 && pointsReady && session!=0)selected=new CombatTarget(-2,-2,"Visible monsters",0,0);
-            if(!pointsReady)selected=null;
-            var hits=selection==-2 ? combatTracker.ObserveAll(session==0||!pointsReady?null:combatSession,targets,points,tick) : combatTracker.Observe(session==0?null:combatSession,selected,points,tick);
-            if(hits.Count>0&&selected is not null)publish(new {type="targetDamage",session=combatSession,target_id=selected.Id,target_type=selected.Type,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
+            bool combatActive=pointsReady&&session!=0;
+            var hits=combatTracker.ObserveAll(combatActive?combatSession:null,targets,points,tick);
+            long observedAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            // Establish context before hits. Capture all nearby mobs regardless of the chosen view.
+            if(tick-lastPlayerPublish>=1000||hits.Count>0)
+                publish(new {type="combatSnapshot",session=combatSession,map=globals.Map,at=observedAt,target=combatActive?new {id=-2,type=-2,name="Nearby mobs"}:null,
+                    current_target=focused is null?null:new {id=focused.Id,type=focused.Type,name=focused.Name},targets=targets.Take(100).Select(item=>new {id=item.Id,type=item.Type,name=item.Name}),readable=pointsReady,world_active=session!=0});
+            if(hits.Count>0)publish(new {type="targetDamage",session=combatSession,target_id=-2,target_type=-2,at=observedAt,samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
             if (tick - lastPlayerPublish >= 1000)
             {
                 publish(new { type = "playerObservation", player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, level = player.Level, xp = player.Experience,
-                    next_xp = player.NextExperience, session = session.ToString("X16"), bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=false }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, world_active = session != 0, map = globals.Map, map_name = mapName, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
-                publish(new {type="combatSnapshot",session=combatSession,map=globals.Map,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),target=selected is null?null:new {id=selected.Id,type=selected.Type,name=selected.Name},targets=targets.Take(100).Select(item=>new {id=item.Id,type=item.Type,name=item.Name})});
+                    next_xp = player.NextExperience, session = session.ToString("X16"), bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=false }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, world_active = session != 0, map = globals.Map, map_name = mapName, at = observedAt });
                 lastPlayerPublish = tick;
             }
             foreach (string text in noticeTracker.Observe(session == 0 ? null : session.ToString("X16"), publicNotices, tick))
             {
-                if(globals.Map==110) {
-                    var label=System.Text.RegularExpressions.Regex.Match(text,@"\A([0-9]+(?:\.[0-9]+)?)([KM]?)\s+DPS\z",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                    if(label.Success&&double.TryParse(label.Groups[1].Value,System.Globalization.NumberStyles.AllowDecimalPoint,System.Globalization.CultureInfo.InvariantCulture,out double reported)) {
-                        reported*=label.Groups[2].Value.Equals("K",StringComparison.OrdinalIgnoreCase)?1000:label.Groups[2].Value.Equals("M",StringComparison.OrdinalIgnoreCase)?1000000:1;
-                        if(double.IsFinite(reported)&&reported<=1e12)publish(new {type="wormDpsReport",dps=reported,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()});
-                    }
-                }
                 var fact = noticeParser.Parse(text); if (fact is null) continue;
                 publish(new { type = "publicNotice", id = "notice:" + noticeSession + ":" + ++noticeSequence, kind = fact.Kind, name = fact.Name, map = fact.Map,
                     phase = fact.Phase, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });

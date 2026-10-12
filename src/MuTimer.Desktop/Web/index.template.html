@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MU Timer · Asgard</title>
-  <link rel="stylesheet" href="app.css?v=0.8.0">
+  <link rel="stylesheet" href="app.css?v=0.8.1">
 </head>
 <body>
   <div class="app" id="app">
@@ -58,13 +58,13 @@
 
       <section id="combat-page" class="combat-panel" aria-labelledby="combat-heading" hidden>
         <div class="page-heading"><div><h1 id="combat-heading">Target DPS</h1><p class="subtitle">Observed numbers on a selected monster or visible farming mobs. Attacker identity is unavailable.</p></div><div class="setting-actions"><button id="dps-overlay-toggle" class="button small" aria-pressed="false">Show overlay</button><button id="copy-dps" class="button ghost small">Copy summary</button><button id="reset-dps" class="button ghost small">Reset session</button></div></div>
-        <div class="compact-controls"><label>Target<select id="combat-target"><option value="-2">Farming · visible monsters</option><option value="-1" selected>Auto · Arkania Worm</option></select></label><label>Gear profile<select id="combat-focus"><option value="pve">PvE</option><option value="pvp">PvP</option></select></label><span id="combat-status" class="setting-description">Connect the game, then select a stationary target.</span></div>
-        <div class="compact-metrics"><div><span>Recent 30s DPS</span><strong id="dps-recent">—</strong></div><div><span>Test average DPS</span><strong id="dps-average">—</strong></div><div><span>Observed damage</span><strong id="dps-total">0</strong></div><div><span>Observed time</span><strong id="dps-time">00:00</strong></div></div>
-        <p class="setting-description" id="dps-projection">Next-hour damage projection —</p><p class="setting-description" id="worm-dps">No Worm DPS label observed.</p>
+        <div class="compact-controls"><label>Target<select id="combat-target"><option value="-2" selected>Nearby mobs · overall</option><option value="-1">Current game target</option></select></label><label>Gear profile<select id="combat-focus"><option value="pve">PvE</option><option value="pvp">PvP</option></select></label><span id="combat-status" class="setting-description">Connect the game to collect nearby-mob damage. Choose a mob to focus its counter; overall DPS keeps running.</span></div>
+        <div class="compact-metrics"><div><span>Overall DPS · recent 30s</span><strong id="dps-recent">—</strong></div><div><span>Overall DPS · session</span><strong id="dps-average">—</strong></div><div><span>Overall observed damage</span><strong id="dps-total">0</strong></div><div><span>Observed time</span><strong id="dps-time">00:00</strong></div></div>
+        <p class="setting-description" id="dps-projection">Next-hour damage projection —</p><div class="current-dps"><strong id="dps-current-name">No current mob target</strong><span>Current target DPS <b id="dps-current-rate">—</b></span><span>Current target damage <b id="dps-current-total">0</b></span></div>
         <details class="tool-details"><summary>Overlay controls</summary><div class="setting-row"><div><label for="dps-overlay-lock">Lock overlay / pass clicks to game</label><p class="setting-description">Drag the header while unlocked. Unlock here to move it.</p></div><input type="checkbox" id="dps-overlay-lock" class="switch"></div><label for="dps-overlay-opacity">Overlay opacity</label><input id="dps-overlay-opacity" type="range" min="0.5" max="1" step="0.05" value="0.9"><button id="dps-overlay-reset" class="button ghost small">Reset overlay position</button></details><label class="inline-check damage-filter"><input type="checkbox" id="dps-hide-empty">Hide empty damage categories</label><div class="table-wrap"><table class="compact-table"><thead><tr><th>Damage category</th><th>Samples</th><th>Damage</th><th>Observed share</th><th>Configured chance</th></tr></thead><tbody id="damage-breakdown"></tbody></table></div>
         <p class="setting-description" id="dps-coverage">Collect a longer test before comparing rates. Sample shares are not true proc probabilities.</p>
         <details class="tool-details"><summary>Damage by monster</summary><div id="dps-monsters" class="table-wrap"></div></details><details class="tool-details"><summary>Base proc chances</summary><p class="setting-description">Enter chances not already listed in Stats / builds → Gear, sets and active buffs. The table adds enabled source values to these inputs. Blank means the complete chance is unknown; zero explicitly means no additional chance. Colors do not establish independent proc trials.</p><div id="proc-inputs" class="input-grid"></div></details>
-        <details class="tool-details"><summary>How this estimate works</summary><p class="setting-description">Farming mode totals visible monsters and groups their observed damage by type. Numbers close to more than one monster are skipped. Use an isolated, stationary Worm to approximate your own damage. Nearby players, hidden numbers, gaps and missed animations affect the estimate. SD, red incoming numbers and known shadow copies are excluded. Complete normal-format double stacks count once; compact double numbers can split one hit into two samples. Cyan is the client's perfect category; an ignore-defense proc is not proven by color. The recorded categories are visual evidence, and some other effects may share colors. A complete personal hit/proc log needs an attributed server or client feed.</p></details>
+        <details class="tool-details"><summary>How this estimate works</summary><p class="setting-description">Farming mode totals visible monsters and groups their observed damage by type. Numbers close to more than one monster are skipped. Use an isolated mob to approximate your own damage. Nearby players, hidden numbers, gaps and missed animations affect the estimate. SD, red incoming numbers and known shadow copies are excluded. Complete normal-format double stacks count once; compact double numbers can split one hit into two samples. Cyan is the client's perfect category; an ignore-defense proc is not proven by color. The recorded categories are visual evidence, and some other effects may share colors. A complete personal hit/proc log needs an attributed server or client feed.</p></details>
       </section>
 
       <section id="build-page" class="build-panel" aria-labelledby="build-heading" hidden>
@@ -123,7 +123,7 @@
         <div class="privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7Z"/><path d="m8 12 3 3 5-6"/></svg><div><h3>Local timers. No footage.</h3><p>The watcher reads monster states, class, level, normal XP and matching public announcements. Your displayed character nickname is read for the interface; account names, inventory and chat are not saved. XP sessions stay in memory. Closing to the tray keeps the app and event reminders running; choose Quit to stop.</p></div></div>
         <div class="rules-footnote"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/><path d="M12 9v5M12 17h.01"/></svg><p>Your configuration takes precedence over the earlier research draft. Pyrelord Unchained and Sea Shogun retain the supplied uncertainty note.</p></div>
       </section>
-      <footer class="creator-watermark">Created by <strong>namshud</strong> · MuTimer 0.8.0</footer>
+      <footer class="creator-watermark">Created by <strong>namshud</strong> · MuTimer 0.8.1</footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text" id="toast-text"></span><button class="button ghost small" id="toast-undo" hidden>Undo</button><button class="toast-close" id="toast-close" aria-label="Dismiss notification"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -131,13 +131,13 @@
   <script id="boss-catalogue" type="application/json">{{CATALOGUE}}</script>
   <script id="event-catalogue" type="application/json">{{EVENTS}}</script>
   <script id="class-formulas" type="application/json">{{CLASSES}}</script>
-<script src="i18n.js?v=0.8.0" defer></script>
-<script src="client-observer.js?v=0.8.0" defer></script>
-<script src="event-logic.js?v=0.8.0" defer></script>
-<script src="xp-tracker.js?v=0.8.0" defer></script>
-<script src="build-advisor.js?v=0.8.0" defer></script>
-<script src="dps-tracker.js?v=0.8.0" defer></script>
-<script src="app.js?v=0.8.0" defer></script>
-<script src="combat-ui.js?v=0.8.0" defer></script>
+<script src="i18n.js?v=0.8.1" defer></script>
+<script src="client-observer.js?v=0.8.1" defer></script>
+<script src="event-logic.js?v=0.8.1" defer></script>
+<script src="xp-tracker.js?v=0.8.1" defer></script>
+<script src="build-advisor.js?v=0.8.1" defer></script>
+<script src="dps-tracker.js?v=0.8.1" defer></script>
+<script src="app.js?v=0.8.1" defer></script>
+<script src="combat-ui.js?v=0.8.1" defer></script>
 </body>
 </html>
