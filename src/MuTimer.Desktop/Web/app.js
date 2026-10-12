@@ -23,7 +23,7 @@ const emptyTimer = record => ({ id: record.id, name: record.name, map: record.ma
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
     settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null, language:'en', alertsMuted:false, dpsHideEmpty:false },
-    eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], buildSettings:BuildAdvisor.defaults(),
+    eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], buildSettings:BuildAdvisor.defaults(), helperSettings:QuestHelper.defaults(),
     favorites: [], observations: [], timers: [], history: [], delivered: [], archived: [], legacyBackup: null };
 }
 function timerFor(id) { return state.timers.find(timer => timer.id === id) ?? emptyTimer(byId.get(id)); }
@@ -173,6 +173,7 @@ function validate(value) {
   if(!['en','ru'].includes(value.settings.language)||typeof value.settings.alertsMuted!=='boolean'||typeof value.settings.dpsHideEmpty!=='boolean')throw Error('Invalid display preferences.');
   value.eventSettings ??= fresh().eventSettings; value.eventNotices ??= [];
   value.buildSettings ??= BuildAdvisor.defaults();BuildAdvisor.validate(value.buildSettings);
+  value.helperSettings ??= QuestHelper.defaults();QuestHelper.validate(value.helperSettings);
   const eventIds = eventCatalogue.events.map(event=>event.id), validTimes = times => Array.isArray(times) && times.length > 0 && times.length <= 48 && times.every(time=>typeof time==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) && new Set(times).size===times.length;
   if (typeof value.settings.eventAudio !== 'boolean' || typeof value.settings.bossAnnouncements !== 'boolean' || typeof value.settings.customSound !== 'string' || (value.settings.customSound!==''&&!/^[a-f0-9]{64}\.(?:wav|mp3)$/.test(value.settings.customSound)) || typeof value.settings.customSoundName!=='string' || value.settings.customSoundName.length>255) throw Error('Invalid notification settings.');
   if (!value.eventSettings || !Array.isArray(value.eventSettings.enabled) || value.eventSettings.enabled.some(id=>!eventIds.includes(id)) || new Set(value.eventSettings.enabled).size!==value.eventSettings.enabled.length || ![60,180,300].includes(value.eventSettings.leadSeconds) || !value.eventSettings.overrides || typeof value.eventSettings.overrides!=='object' || Array.isArray(value.eventSettings.overrides) || Object.entries(value.eventSettings.overrides).some(([id,times])=>!eventIds.includes(id)||!validTimes(times)) || !Array.isArray(value.eventSettings.delivered) || value.eventSettings.delivered.length>10000 || value.eventSettings.delivered.some(key=>typeof key!=='string')) throw Error('Invalid event schedule settings.');
@@ -253,6 +254,7 @@ function tick() {
   $('display-clock').textContent = clock(Date.now());
   eventTicks(); renderXp();
   window.MuCombat?.render();
+  window.MuHelpers?.render();
   document.querySelectorAll('[data-boss]').forEach(row => { const item = status(row.dataset.boss); row.querySelector('.time-value').textContent = item.value; row.querySelector('.time-value').className = `time-value ${item.css}`; row.querySelector('.time-caption').textContent = item.caption; });
   if ($('detail-countdown')) { const item = status(state.selectedGroupId); $('detail-countdown').textContent = item.detail; $('detail-countdown').className = `detail-countdown ${['untracked', 'daily', 'expired', 'window-open', 'window-passed'].includes(item.css) ? 'phrase' : ''} ${item.css}`; $('detail-caption').textContent = item.note; }
   if (bridge || !ready || blocked) return;
@@ -269,7 +271,7 @@ function exportState() {
   const url = URL.createObjectURL(new Blob([blocked && originalRaw !== null ? originalRaw : JSON.stringify(state, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = 'MuTimer-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('content-scroll').scrollTop=0; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load(); });
+document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings','loot','quests','map'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('content-scroll').scrollTop=0; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load();window.MuHelpers?.load(); });
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { ui.category = button.dataset.filter; renderList(); $('boss-list').scrollTop = 0; });
 const maps = [...new Set(records.map(record => record.map))].sort(collator.compare);
 $('location-filter').innerHTML += maps.map(map => `<option value="${escaped(map)}">${escaped(map)}</option>`).join('');
@@ -348,6 +350,7 @@ const observer = new ClientObserver(records, {
 });
 function clientStatus(message) {
   const connected = message.status === 'connected', connecting = message.status === 'connecting';
+  window.MuHelpers?.connected(connected);
   if (!connected) {observer.reset();dungeonReadout=null;dungeonDeaths=[];dungeonSeen.clear();dungeonDiagnostics({scene:'other'});playerState=null;playerMap=null;xpTracker.observe(null,Date.now());dpsTracker.pause();window.MuCombat?.disconnected();} else observer.armed = true;
   $('observer-title').textContent = connected ? 'Client observations active' : connecting ? 'Connecting client' : 'Manual timer mode';
   $('observer-message').textContent = $('connection-status').textContent = message.message;
@@ -400,8 +403,10 @@ if (bridge) {
     else if (message.type === 'operationError') { $('refresh-clients').disabled = false; toast(message.message); }
     else if (message.type === 'soundSelected') {state.settings.customSound=message.id;state.settings.customSoundName=message.name;settings();save();}
     else if (message.type === 'soundError') toast(message.message);
-    else if (message.type === 'overlayHidden') {state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
-    else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;save();}}
+    else if (message.type === 'overlayHidden') {if(message.kind==='map'){state.helperSettings.minimap.enabled=false;window.MuHelpers?.load();}else state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
+    else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){if(message.kind==='map'){state.helperSettings.minimap.x=message.x;state.helperSettings.minimap.y=message.y;}else{state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;}save();}}
+    else if (message.type === 'worldObservation') window.MuHelpers?.world(message);
+    else if (message.type === 'pickupState') window.MuHelpers?.pickupState(message.enabled);
     else if (message.type === 'combatSnapshot') window.MuCombat?.snapshot(message);
     else if (message.type === 'targetDamage') {window.MuCombat?.damage(message);}
     else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
@@ -485,6 +490,6 @@ $('event-list').onclick=event=>{
 
 for(const kind of ['xp','dps'])$(`${kind}-overlay-reset`).onclick=()=>{if(!bridge){toast('Overlays require the Windows app.');return;}state.settings[kind==='dps'?'dpsOverlayX':'overlayX']=null;state.settings[kind==='dps'?'dpsOverlayY':'overlayY']=null;save();send({type:'resetOverlayPosition',kind});};
 
-$('language-select').onchange=e=>{state.settings.language=e.target.value;settings();save();window.MuCombat?.load();renderXp();eventTicks();};
+$('language-select').onchange=e=>{state.settings.language=e.target.value;settings();save();window.MuCombat?.load();window.MuHelpers?.load();renderXp();eventTicks();};
 $('mute-alerts').onclick=()=>{state.settings.alertsMuted=!state.settings.alertsMuted;settings();save();};
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable="true"]')||$('correction-dialog').open)return;const tabs=[...document.querySelectorAll('[data-page]')];if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-7]$/.test(e.key)){e.preventDefault();tabs[Number(e.key)-1]?.click();}else if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();tabs[0].click();$('boss-search').focus();}});

@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Linq;
 using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using Microsoft.Web.WebView2.Core;
@@ -39,6 +40,9 @@ public sealed class TimerWindow : Window
     private System.Media.SoundPlayer? sound;
     private MediaPlayer? compressedSound;
     private XpOverlay? xpOverlay, dpsOverlay;
+    private MapOverlay? mapOverlay;
+    private bool pickupArmed;
+    private PickupOptions pickupPolicy=new(false,new HashSet<string>());
     private int combatTarget = -2;
     private JsonElement? latest => session.Current;
     private bool alertsBlocked, quitting, ready, alertsAreMuted;
@@ -48,7 +52,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.8.1 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.9.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);
@@ -57,12 +61,13 @@ public sealed class TimerWindow : Window
         eventSchedule = EventSchedule.Load(Path.Combine(AppContext.BaseDirectory, "Web", "event-catalogue.json"));
         tray = new Forms.NotifyIcon { Text = "MuTimer · created by namshud", Icon = new System.Drawing.Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")), Visible = true, ContextMenuStrip = new Forms.ContextMenuStrip() };
         tray.ContextMenuStrip.Items.Add("Open MuTimer", null, (_, _) => Dispatcher.Invoke(Open));
+        tray.ContextMenuStrip.Items.Add("Stop pickup",null,(_,_)=>Dispatcher.Invoke(()=>{pickupArmed=false;ConfigurePickup();Send(new {type="pickupState",enabled=false});}));
         tray.ContextMenuStrip.Items.Add("Quit", null, (_, _) => Dispatcher.InvokeAsync(Quit));
         tray.DoubleClick += (_, _) => Dispatcher.Invoke(Open);
         poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); mapOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private static bool Local(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.Host == "mutimer.local";
     private async Task Initialize()
@@ -108,7 +113,7 @@ public sealed class TimerWindow : Window
                 case "stateAccepted":
                     var archive = session.Accept(message.GetProperty("payload"), message.TryGetProperty("fromBackup", out var fromBackup) && fromBackup.GetBoolean());
                     if (latest is not null && latest.Value.GetProperty("settings").TryGetProperty("topmost", out var topmost)) Topmost = topmost.GetBoolean();
-                    ConfigureOverlay(); ConfigureMute();
+                    ConfigureOverlay(); ConfigureMute(); ConfigurePickup();
                     Send(new { type = "storageReady", archive, message = "Storage ready · timers can be saved on this PC" });
                     if (alertsBlocked) Send(new { type = "alertError", message = "Reminder history is unreadable. Background reminders are paused; timer saving still works." });
                     break;
@@ -124,20 +129,24 @@ public sealed class TimerWindow : Window
                     Send(new { type = "storageRecovery", archive = recovery }); break;
                 case "saveState":
                     session.Save(message.GetProperty("payload"));
-                    ConfigureOverlay(); ConfigureMute();
+                    ConfigureOverlay(); ConfigureMute(); ConfigurePickup();
                     Send(new { type = "stateSaved" }); break;
                 case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
                 case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 860 : 1240; Height = message.GetProperty("enabled").GetBoolean() ? 650 : 900; break;
                 case "refreshClients": Send(new { type = "clientList", clients = await Task.Run(BlessProcessClient.Discover) }); break;
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
+                case "setPickup":
+                    if(!session.Ready||session.Blocked||clientTask is null||clientTask.IsCompleted)throw new InvalidOperationException("Start watching the game before enabling pickup.");
+                    pickupArmed=message.GetProperty("enabled").GetBoolean();ConfigurePickup();Send(new {type="pickupState",enabled=pickupArmed});break;
                 case "chooseSound": ChooseSound(); break;
                 case "previewSound": PlaySound(true); break;
                 case "overlayMetrics":
                     var overlay = message.TryGetProperty("kind", out var kind) && kind.GetString() == "dps" ? dpsOverlay : xpOverlay;
                     if (overlay is not null && overlay.IsVisible) overlay.Update(message.GetProperty("payload")); break;
                 case "resetOverlayPosition":
-                    if (message.GetProperty("kind").GetString() == "dps") dpsOverlay?.RestorePosition(SystemParameters.WorkArea.Right - 346, SystemParameters.WorkArea.Top + 285);
+                    if (message.GetProperty("kind").GetString() == "map") mapOverlay?.RestorePosition(SystemParameters.WorkArea.Right-320,SystemParameters.WorkArea.Top+440);
+                    else if (message.GetProperty("kind").GetString() == "dps") dpsOverlay?.RestorePosition(SystemParameters.WorkArea.Right - 346, SystemParameters.WorkArea.Top + 285);
                     else xpOverlay?.RestorePosition(SystemParameters.WorkArea.Right - 346, SystemParameters.WorkArea.Top + 20); break;
                 case "combatTarget": var selectedTarget=message.GetProperty("id").GetInt32(); if(selectedTarget is < -2 or > 32767)throw new ArgumentException("Invalid target."); Interlocked.Exchange(ref combatTarget,selectedTarget); break;
                 case "notification":
@@ -170,13 +179,14 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
+            else if (operation is "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget" or "setPickup")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
     }
     private async Task StopClient()
     {
+        pickupArmed=false;ConfigurePickup();mapOverlay?.Clear("Client disconnected");Send(new {type="pickupState",enabled=false});
         clientCancellation?.Cancel();
         if (clientTask is not null) await clientTask;
         clientCancellation?.Dispose(); clientCancellation = null; clientTask = null;
@@ -188,11 +198,18 @@ public sealed class TimerWindow : Window
         clientCancellation = new CancellationTokenSource(); var cancellation = clientCancellation.Token;
         Send(new { type = "clientStatus", status = "connecting", message = "Checking the installed client build…" });
         clientTask = Task.Run(async () => {
-            void Publish(object value) => Dispatcher.BeginInvoke(new Action(() => { if (!quitting && !cancellation.IsCancellationRequested) Send(value); }));
-            using var client = new BlessProcessClient(Publish,()=>Volatile.Read(ref combatTarget));
+            void Publish(object value) => Dispatcher.BeginInvoke(new Action(() => {
+                if(quitting||cancellation.IsCancellationRequested)return;
+                var data=JsonSerializer.SerializeToElement(value);
+                if(data.GetProperty("type").GetString()=="pickupFailure"){pickupArmed=false;ConfigurePickup();Send(new {type="pickupState",enabled=false});Send(new {type="operationError",message=data.GetProperty("message").GetString()});}
+                if(data.GetProperty("type").GetString()=="clientStatus"&&data.GetProperty("status").GetString()!="connected")mapOverlay?.Clear("Client observation paused");
+                if(data.GetProperty("type").GetString()=="worldObservation"&&mapOverlay?.IsVisible==true){try{mapOverlay.Update(data);}catch(Exception e){Send(new {type="operationError",message="Map overlay unavailable: "+e.Message});}}
+                Send(value);
+            }));
+            using var client = new BlessProcessClient(Publish,()=>Volatile.Read(ref combatTarget),()=>Volatile.Read(ref pickupPolicy));
             try { await client.RunAsync(pid, cancellation); }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-            catch (Exception error) { Publish(new { type = "clientStatus", status = "disconnected", message = "Observation stopped: " + error.Message }); }
+            catch (Exception error) { Publish(new { type = "pickupFailure",message="Pickup paused: client observation stopped." });Publish(new { type = "clientStatus", status = "disconnected", message = "Observation stopped: " + error.Message }); }
         });
     }
     private void Export(JsonElement payload)
@@ -275,6 +292,17 @@ public sealed class TimerWindow : Window
             }
             catch (Exception error) { overlay?.Hide(); Send(new { type = "operationError", message = (dps ? "DPS" : "XP") + " overlay unavailable: " + error.Message }); }
         }
+        try {
+            if(!latest.Value.TryGetProperty("helperSettings",out var helpers)||!helpers.TryGetProperty("minimap",out var map)||!map.GetProperty("enabled").GetBoolean()){mapOverlay?.Hide();return;}
+            if(mapOverlay is null){mapOverlay=new MapOverlay(()=>Send(new {type="overlayHidden",kind="map"}),(x,y)=>Send(new {type="overlayMoved",kind="map",x,y}));if(map.GetProperty("x").ValueKind==JsonValueKind.Number&&map.GetProperty("y").ValueKind==JsonValueKind.Number)mapOverlay.RestorePosition(map.GetProperty("x").GetDouble(),map.GetProperty("y").GetDouble());}
+            mapOverlay.Configure(map,settings.TryGetProperty("language",out var language)?language.GetString()??"en":"en");if(!mapOverlay.IsVisible)mapOverlay.Show();
+        }catch(Exception e){mapOverlay?.Hide();Send(new {type="operationError",message="Map overlay unavailable: "+e.Message});}
+    }
+    private void ConfigurePickup()
+    {
+        var filters=new HashSet<string>();
+        if(latest is not null&&latest.Value.TryGetProperty("helperSettings",out var helpers)&&helpers.ValueKind==JsonValueKind.Object&&helpers.TryGetProperty("lootFilters",out var selected)&&selected.ValueKind==JsonValueKind.Array)foreach(var item in selected.EnumerateArray()){string? id=item.ValueKind==JsonValueKind.String?item.GetString():null;if(id is not null&&ValuableItems.Ids.Contains(id))filters.Add(id);}
+        Volatile.Write(ref pickupPolicy,new PickupOptions(pickupArmed&&session.Ready&&!session.Blocked,filters));
     }
     private void ConfigureMute()
     {

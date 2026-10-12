@@ -54,6 +54,7 @@ class ClientObserver {
       }
       if (event.event !== 'killed') continue;
       this.callbacks.deathDiagnostic?.(event, this.mapId);
+      window.MuHelpers?.death(event);
       const victim = event.victim, at = Date.parse(event.time);
       if (!victim || victim.kind !== 'monster' || !Number.isInteger(victim.id) || !Number.isFinite(at) || at < 0 || at > Date.now() + 300000 || this.dead.has(victim.id)) continue;
       const candidates = this.candidates(victim.name);

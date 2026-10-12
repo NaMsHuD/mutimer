@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MU Timer · Asgard</title>
-  <link rel="stylesheet" href="app.css?v=0.8.1">
+  <link rel="stylesheet" href="app.css?v=0.9.0">
 </head>
 <body>
   <div class="app" id="app">
@@ -19,6 +19,9 @@
         <button class="nav-button" data-page="build" title="Stat comparison"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7M1 10h6m2-6h6m2 9h6"/></svg><span>Stats / builds</span></button>
         <button class="nav-button" data-page="history" title="History"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7a9 9 0 1 1-1 9M4 3v5h5M12 7v5l3 2"/></svg><span>History</span><span id="review-count" class="nav-counter" hidden></span></button>
         <button class="nav-button" data-page="settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 3-.5 3-2 .9-2.5-1.1-2 3 2 2v2.4l-2 2 2 3L7.5 17l2 .9.5 3h4l.5-3 2-.9 2.5 1.1 2-3-2-2v-2.4l2-2-2-3-2.5 1.1-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
+        <button class="nav-button" data-page="loot" title="Loot"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 7-8 11-8-11Z M4 10h16M8 4l4 17 4-17"/></svg><span>Loot</span></button>
+        <button class="nav-button" data-page="quests" title="Quests"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18H6Z M9 7h6M9 11h6M9 15h4"/></svg><span>Quests</span></button>
+        <button class="nav-button" data-page="map" title="Minimap"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15"/></svg><span>Minimap</span></button>
       </nav>
       <div class="sidebar-tools"><label class="language-control" for="language-select"><span>Language</span><select id="language-select"><option value="en">English</option><option value="ru">Русский</option></select></label><button id="mute-alerts" class="button ghost small" aria-pressed="false">Mute alerts</button><div id="sidebar-character" class="sidebar-character">Asgard · Bless GS</div><span class="shortcut-hint">Alt + 1–7 · Switch tab</span></div>
     </aside>
@@ -99,6 +102,36 @@
         <div class="rules-footnote"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><p>Undo restores the previous kill time. If a newer notice exists for the same boss, undo that one first. Each record belongs to one boss and location.</p></div>
       </section>
 
+      <section id="loot-page" hidden>
+        <div class="page-heading"><div><h1>Stationary loot pickup</h1><p class="subtitle">Your valuables. The normal Space hotkey. No walking or mouse clicks.</p></div></div>
+        <div class="settings-group helper-panel"><label class="inline-check"><input type="checkbox" id="pickup-arm" disabled>Enable filtered Space pickup for this connection</label><p id="pickup-status" class="setting-description" role="status">Start watching the game to enable pickup.</p><p class="setting-description">Switch off pickup in the built-in autoclicker; its attack settings can stay on. Pickup pauses while moving, typing or using another window.</p><p class="setting-description">Space targets the first visible drop within 3 tiles. The app only requests selected valuables within 1.5 tiles. An unselected first item blocks later drops.</p></div>
+        <div class="section-heading"><div><h2>Valuable filters</h2><p>Saved individually. Pickup must be enabled again after reconnecting.</p></div><div class="setting-actions"><button class="button small" id="loot-all">Select all</button><button class="button ghost small" id="loot-none">Select none</button></div></div><div id="loot-filters" class="loot-filter-grid"></div>
+        <div class="section-heading"><div><h2>Nearby drops</h2><p>Loaded item names and levels from this client.</p></div></div><div id="loot-nearby" class="helper-panel"></div>
+      </section>
+      <section id="quests-page" hidden>
+        <div class="page-heading"><div><h1>Quest helper</h1><p class="subtitle">Quest Master and random daily quests. Compare a target with your PvE build.</p></div><select id="quest-kind" aria-label="Quest type"><option value="master">Quest Master</option><option value="random">Random daily quest</option></select></div>
+        <p id="quest-rules" class="build-note"></p>
+        <div class="helper-columns"><div class="helper-panel">
+          <h2>Current objective</h2><label class="helper-label">Objective type<select id="quest-objective"><option value="kills">Kill monsters</option><option value="drops">Collect quest drops</option></select></label><label class="helper-label">Target monster<input id="quest-target" type="text" maxlength="100" list="quest-targets" placeholder="Iron Wheels"><datalist id="quest-targets"></datalist></label>
+          <div id="quest-basic" class="input-grid"></div>
+          <details class="tool-details"><summary>Import quest progress</summary><p class="setting-description">Paste the exact system line, for example [RQuest] Killed Iron Wheels [166/635]. Nearby deaths alone do not prove quest credit.</p><input id="quest-progress-line" type="text" maxlength="200"><button class="button small" id="quest-import">Apply progress</button><p id="quest-observed" class="setting-description"></p></details>
+          <h2 class="helper-subheading">Combat benchmark</h2><div id="quest-benchmark" class="input-grid"></div><button class="button small" id="quest-confirm-benchmark">Confirm entered benchmarks for this target / build</button><p class="setting-description">Confirm measured values on this target with your current gear and buffs. A build or target change invalidates the benchmark.</p>
+          <label class="inline-check"><input id="quest-use-target" type="checkbox">Use current target DPS</label><label class="inline-check"><input id="quest-solo" type="checkbox">I am the only attacker on this target</label><p class="setting-description">Target DPS needs a matching live target and at least 3 seconds of observation. It includes all attackers; solo confirmation is required.</p>
+          <details class="tool-details"><summary>Enemy and survival assumptions</summary><div id="quest-enemy" class="input-grid"></div><label class="inline-check"><input id="quest-flat-defense" type="checkbox">Assume ordinary damage minus flat defense</label><p class="setting-description">This optional model excludes enemy procs, ignore defense and elemental rules. Enter measured incoming DPS when available.</p></details>
+        </div><div>
+          <div class="helper-panel"><h2>Completion estimate</h2><div id="quest-results" class="compact-metrics"></div><p id="quest-readiness" class="build-note"></p><p id="quest-missing" class="setting-description"></p><p id="quest-character" class="setting-description"></p><button class="button small" id="quest-build">Compare a PvE build</button></div>
+          <div class="helper-panel"><h2>Recorded success rate</h2><p id="quest-success" class="helper-value"></p><p class="setting-description">Based on attempts recorded for this target and build. A stats-only success percentage cannot be established.</p><div class="setting-actions"><button class="button small" id="quest-win">Record success</button><button class="button ghost small" id="quest-loss">Record failure</button><button class="button ghost small" id="quest-clear-trials">Clear this comparison</button></div></div>
+          <details class="tool-details"><summary>Quest rules and limits</summary><p class="setting-description">Quest Master is in Arkania. Use /quest for a hint. Extra stat points survive resets. Random quests unlock after main quest 50; the wiki lists 10 per day and /skipquest once per day. Verify current Asgard rules.</p><div id="quest-rule-inputs" class="input-grid"></div><p class="setting-description">Sources: Bless Wiki “Quests” and “Random quests”, checked 12 October 2026. Monster HP, defense and incoming damage must match the actual quest target. Respawn and travel inputs are estimates.</p></details>
+        </div></div>
+      </section>
+      <section id="map-page" hidden>
+        <div class="page-heading"><div><h1>Minimap</h1><p class="subtitle">Observed terrain, your position, nearby mobs and valuables.</p></div></div>
+        <div class="helper-columns"><div class="helper-panel map-preview-panel"><canvas id="map-preview" width="400" height="400" aria-label="Observed game minimap"></canvas><p id="map-status" class="setting-description">Connect the game to show the map.</p><p class="setting-description">Green: you · red: mobs · gold: valuables. X increases right, Y increases upward. The ring is the 1.5-tile pickup range.</p></div><div class="helper-panel">
+          <label class="inline-check"><input id="map-overlay-toggle" type="checkbox">Show desktop minimap overlay</label><label class="inline-check"><input id="map-locked" type="checkbox">Lock overlay / pass clicks to game</label><label class="inline-check"><input id="map-mobs" type="checkbox">Show nearby mobs</label><label class="inline-check"><input id="map-loot" type="checkbox">Show valuable drops</label>
+          <label class="helper-label">Overlay size<select id="map-size"><option value="200">200 px</option><option value="240">240 px</option><option value="280">280 px</option><option value="320">320 px</option><option value="360">360 px</option><option value="400">400 px</option></select></label><label class="helper-label">Map zoom<select id="map-zoom"><option value="1">Whole map</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label><label class="helper-label">Overlay opacity<input id="map-opacity" type="range" min="0.5" max="1" step="0.05"></label><button class="button small" id="map-reset">Reset overlay position</button>
+          <p class="setting-description">Drag the overlay header to move it. Position and visibility are saved. Terrain comes from the loaded game map; markers show only this client's observations. The overlay is a desktop window.</p>
+        </div></div>
+      </section>
       <section id="settings-page" class="settings-panel" aria-labelledby="settings-heading" hidden>
         <div class="page-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h1 id="settings-heading">Settings</h1><p class="subtitle">A few useful controls. The game stays front and center.</p></div><button class="button" id="export-backup">Export backup</button></div>
         <div class="section-heading"><div><h2>Alerts</h2><p>One quiet reminder before a timer estimate or window opens.</p></div></div>
@@ -121,10 +154,10 @@
           <div class="setting-row"><div><label for="topmost-toggle" class="setting-title">Stay on top</label><div class="setting-description">Keep the companion window above other windows.</div></div><input class="switch" id="topmost-toggle" type="checkbox" aria-label="Stay on top"></div>
           <div class="setting-row"><div><label for="motion-toggle" class="setting-title">Reduce motion</label><div class="setting-description">Remove subtle UI transitions. Your system preference is also respected.</div></div><input class="switch" id="motion-toggle" type="checkbox" aria-label="Reduce motion"></div>
         </div>
-        <div class="privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7Z"/><path d="m8 12 3 3 5-6"/></svg><div><h3>Local timers. No footage.</h3><p>The watcher reads monster states, class, level, normal XP and matching public announcements. Your displayed character nickname is read for the interface; account names, inventory and chat are not saved. XP sessions stay in memory. Closing to the tray keeps the app and event reminders running; choose Quit to stop.</p></div></div>
+        <div class="privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7Z"/><path d="m8 12 3 3 5-6"/></svg><div><h3>Local timers. No footage.</h3><p>The watcher reads monster states, class, level, normal XP, ground-item names, loaded terrain and matching public announcements. Optional loot pickup sends the normal Space hotkey while the game is active. Your displayed character nickname is read for the interface; account names, inventory and chat are not saved. XP sessions stay in memory. Closing to the tray keeps the app and event reminders running; choose Quit to stop.</p></div></div>
         <div class="rules-footnote"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/><path d="M12 9v5M12 17h.01"/></svg><p>Your configuration takes precedence over the earlier research draft. Pyrelord Unchained and Sea Shogun retain the supplied uncertainty note.</p></div>
       </section>
-      <footer class="creator-watermark">Created by <strong>namshud</strong> · MuTimer 0.8.1</footer>
+      <footer class="creator-watermark">Created by <strong>namshud</strong> · MuTimer 0.9.0</footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text" id="toast-text"></span><button class="button ghost small" id="toast-undo" hidden>Undo</button><button class="toast-close" id="toast-close" aria-label="Dismiss notification"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -132,13 +165,15 @@
   <script id="boss-catalogue" type="application/json">{{CATALOGUE}}</script>
   <script id="event-catalogue" type="application/json">{{EVENTS}}</script>
   <script id="class-formulas" type="application/json">{{CLASSES}}</script>
-<script src="i18n.js?v=0.8.1" defer></script>
-<script src="client-observer.js?v=0.8.1" defer></script>
-<script src="event-logic.js?v=0.8.1" defer></script>
-<script src="xp-tracker.js?v=0.8.1" defer></script>
-<script src="build-advisor.js?v=0.8.1" defer></script>
-<script src="dps-tracker.js?v=0.8.1" defer></script>
-<script src="app.js?v=0.8.1" defer></script>
-<script src="combat-ui.js?v=0.8.1" defer></script>
+<script src="i18n.js?v=0.9.0" defer></script>
+<script src="client-observer.js?v=0.9.0" defer></script>
+<script src="event-logic.js?v=0.9.0" defer></script>
+<script src="xp-tracker.js?v=0.9.0" defer></script>
+<script src="build-advisor.js?v=0.9.0" defer></script>
+<script src="dps-tracker.js?v=0.9.0" defer></script>
+<script src="helper-model.js?v=0.9.0" defer></script>
+<script src="app.js?v=0.9.0" defer></script>
+<script src="combat-ui.js?v=0.9.0" defer></script>
+<script src="helpers-ui.js?v=0.9.0" defer></script>
 </body>
 </html>

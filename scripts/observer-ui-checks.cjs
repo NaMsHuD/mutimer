@@ -8,7 +8,7 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
  const context = await browser.newContext({ viewport:{ width:1440,height:1000 } });
  await context.route('https://mutimer.test/**', route => {
   const file = new URL(route.request().url()).pathname.slice(1) || 'index.html';
-  if (!['index.html','i18n.js','app.js','client-observer.js','event-logic.js','xp-tracker.js','build-advisor.js','dps-tracker.js','combat-ui.js','app-icon.png','app.css'].includes(file)) return route.fulfill({status:404});
+  if (!['index.html','i18n.js','app.js','client-observer.js','event-logic.js','xp-tracker.js','build-advisor.js','dps-tracker.js','combat-ui.js','helper-model.js','helpers-ui.js','app-icon.png','app.css'].includes(file)) return route.fulfill({status:404});
   return route.fulfill({body:fs.readFileSync(path.join(web,file)),contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
  const page = await context.newPage(); const errors=[]; page.on('pageerror', e=>errors.push(e.message));

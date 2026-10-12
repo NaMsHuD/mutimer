@@ -2,6 +2,8 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
+**New in 0.9.0:** Loot filters and opt-in stationary Space pickup, Quest Master/random daily quest planning and a movable terrain-backed desktop minimap. Pickup must be enabled per connection with the built-in picker off; an unselected first Space target blocks later drops. Quest time uses confirmed benchmarks and entered enemy data; success rates come from recorded comparable attempts. Read [loot, quests and minimap](docs/loot-quests-minimap.md) for setup, exact client findings and live-test limits.
+
 **New in 0.8.2:** Dungeon map identification works without readable map text, and missing coordinates no longer discard stable death states. Pending part selection is visible in Mobs/History, with X/Y in review. Settings has live Dungeon observations and a copyable diagnostic report for missed kills. The actual Bless Dungeon 1/2 boundary still needs verified deployed assets or spawn coordinates; see [Dungeon detection](docs/dungeon-detection.md).
 
 **New in 0.8.1:** DPS captures nearby mobs continuously by default, with independent current-target and overall counters. The Arkania Worm-specific mode and server DPS label are removed. Early-hit ordering, moving-mob matching and final-hit retention are corrected. See [nearby-dps.md](docs/nearby-dps.md). The Russian interface, stable source deletion, overlays and prior timer features remain.
@@ -29,7 +31,7 @@ Select a location, then a boss, and record a kill. Closing the window hides it t
 
 Existing compatible timer timestamps retain their saved rule snapshots. Older undivided Dungeon E/D records are preserved for review, rather than copied into both new parts. Exports retain the original older state. Unsupported or damaged saved data is not overwritten.
 
-**Version 0.4 observes the installed Bless client through a read-only process watcher.** Start the game, then use Settings → Refresh list → select Main.exe → Start watching. Star bosses and enable sighting notifications/beeps. The watcher uses fields recovered from the supplied executable; it requires no game socket or client rebuild. A previously observed living monster must enter an explicit death state to start its timer. Disappearance never counts as a kill. Different executable builds are rejected.
+**Version 0.4 observes the installed Bless client through read-only process observations. Version 0.9 optionally sends normal Space key input when explicitly armed.** Start the game, then use Settings → Refresh list → select Main.exe → Start watching. Star bosses and enable sighting notifications/beeps. The watcher uses fields recovered from the supplied executable; it requires no game socket or client rebuild. A previously observed living monster must enter an explicit death state to start its timer. Disappearance never counts as a kill. Different executable builds are rejected.
 
 See [automatic-detection.md](docs/automatic-detection.md) for Windows instructions and [binary-analysis.md](docs/binary-analysis.md) for decompilation evidence. Live Bless behavior and Windows launch remain untested. Polling can miss transitions, and coverage is limited to state this client receives; realm-wide 100% detection needs a server feed. Automatic timestamps are local observation times. Dungeon part boundaries are unverified, so Dungeon Ancient Lord deaths preserve their timestamp in History until you choose a part. Map timers represent the latest observed kill, not every independent spawn instance.
 
@@ -64,3 +66,5 @@ Run `node scripts/events-ui-checks.cjs` for Events/XP behavior, and `dotnet run 
 For gear, DPS and overlay features, run `node scripts/combat-ui-checks.cjs`, `node scripts/build-model-checks.cjs` and `dotnet run --project scripts/combat-checks/CombatChecks.csproj -c Release`. The last optionally accepts a path to a real MP3 fixture. Native WPF overlay and playback require Windows testing. Run `node scripts/interface-checks.cjs` for language roundtrip, stable source deletion during refresh, fixed navigation, nickname protection and quality-of-life actions.
 
 The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.
+
+Helper checks: run `dotnet run --project scripts/native-checks/NativeChecks.csproj -c Release`, then `node scripts/helpers-model-checks.cjs` (uses the generated native filter fixture) and `node scripts/helpers-ui-checks.cjs`. The last check exercises UI and desktop bridge contracts; it does not issue game input.
