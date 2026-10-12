@@ -44,6 +44,8 @@ public sealed class TimerWindow : Window
     private bool pickupArmed;
     private PickupOptions pickupPolicy=new(false,new HashSet<string>());
     private int combatTarget = -2;
+    private JsonElement? latestWorldObservation;
+    private string? latestMapTerrain;
     private JsonElement? latest => session.Current;
     private bool alertsBlocked, quitting, ready, alertsAreMuted;
     private TaskCompletionSource<bool>? flushing;
@@ -52,7 +54,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.9.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.9.1 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);
@@ -186,7 +188,7 @@ public sealed class TimerWindow : Window
     }
     private async Task StopClient()
     {
-        pickupArmed=false;ConfigurePickup();mapOverlay?.Clear("Client disconnected");Send(new {type="pickupState",enabled=false});
+        pickupArmed=false;ConfigurePickup();latestWorldObservation=null;latestMapTerrain=null;mapOverlay?.Clear("Client disconnected");Send(new {type="pickupState",enabled=false});
         clientCancellation?.Cancel();
         if (clientTask is not null) await clientTask;
         clientCancellation?.Dispose(); clientCancellation = null; clientTask = null;
@@ -202,9 +204,13 @@ public sealed class TimerWindow : Window
                 if(quitting||cancellation.IsCancellationRequested)return;
                 var data=JsonSerializer.SerializeToElement(value);
                 if(data.GetProperty("type").GetString()=="pickupFailure"){pickupArmed=false;ConfigurePickup();Send(new {type="pickupState",enabled=false});Send(new {type="operationError",message=data.GetProperty("message").GetString()});}
-                if(data.GetProperty("type").GetString()=="clientStatus"&&data.GetProperty("status").GetString()!="connected")mapOverlay?.Clear("Client observation paused");
-                if(data.GetProperty("type").GetString()=="worldObservation"&&mapOverlay?.IsVisible==true){try{mapOverlay.Update(data);}catch(Exception e){Send(new {type="operationError",message="Map overlay unavailable: "+e.Message});}}
-                Send(value);
+                if(data.GetProperty("type").GetString()=="clientStatus"&&data.GetProperty("status").GetString()!="connected"){latestWorldObservation=null;latestMapTerrain=null;mapOverlay?.Clear("Client observation paused");}
+                if(data.GetProperty("type").GetString()=="worldObservation"){
+                    latestWorldObservation=data;
+                    if(data.GetProperty("terrain_changed").GetBoolean())latestMapTerrain=data.GetProperty("terrain").GetString();
+                    if(mapOverlay is not null){try{mapOverlay.Update(data);}catch(Exception e){Send(new {type="operationError",message="Map overlay unavailable: "+e.Message});}}
+                }
+                Send(data);
             }));
             using var client = new BlessProcessClient(Publish,()=>Volatile.Read(ref combatTarget),()=>Volatile.Read(ref pickupPolicy));
             try { await client.RunAsync(pid, cancellation); }
@@ -294,7 +300,7 @@ public sealed class TimerWindow : Window
         }
         try {
             if(!latest.Value.TryGetProperty("helperSettings",out var helpers)||!helpers.TryGetProperty("minimap",out var map)||!map.GetProperty("enabled").GetBoolean()){mapOverlay?.Hide();return;}
-            if(mapOverlay is null){mapOverlay=new MapOverlay(()=>Send(new {type="overlayHidden",kind="map"}),(x,y)=>Send(new {type="overlayMoved",kind="map",x,y}));if(map.GetProperty("x").ValueKind==JsonValueKind.Number&&map.GetProperty("y").ValueKind==JsonValueKind.Number)mapOverlay.RestorePosition(map.GetProperty("x").GetDouble(),map.GetProperty("y").GetDouble());}
+            if(mapOverlay is null){mapOverlay=new MapOverlay(()=>Send(new {type="overlayHidden",kind="map"}),(x,y)=>Send(new {type="overlayMoved",kind="map",x,y}));if(map.GetProperty("x").ValueKind==JsonValueKind.Number&&map.GetProperty("y").ValueKind==JsonValueKind.Number)mapOverlay.RestorePosition(map.GetProperty("x").GetDouble(),map.GetProperty("y").GetDouble());if(latestWorldObservation.HasValue)mapOverlay.Update(latestWorldObservation.Value,latestMapTerrain);}
             mapOverlay.Configure(map,settings.TryGetProperty("language",out var language)?language.GetString()??"en":"en");if(!mapOverlay.IsVisible)mapOverlay.Show();
         }catch(Exception e){mapOverlay?.Hide();Send(new {type="operationError",message="Map overlay unavailable: "+e.Message});}
     }

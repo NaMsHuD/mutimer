@@ -34,17 +34,27 @@ public sealed class StationaryPickup
         uint clicker=BlessMemoryParser.UInt32(read(WorldParser.UiRoot+0xb4,4),0);
         return BlessMapNames.ValidPointer(clicker)&&read(clicker+0x139,1)[0]==0;
     }
-    public async Task<bool> Pulse(int pid,CancellationToken token,Func<bool> eligible)
+    public async Task<PickupPulse> Pulse(int pid,CancellationToken token,Func<bool> eligible,Func<(int Key,int Pending)> observed,int expectedSlot)
     {
-        if(Interlocked.Exchange(ref pressing,1)!=0)return false;
+        if(Interlocked.Exchange(ref pressing,1)!=0)return new(false,false,false);
         bool down=false;
         try {
             token.ThrowIfCancellationRequested();GetWindowThreadProcessId(GetForegroundWindow(),out uint owner);
-            if(owner!=pid||UserKeyHeld()||!eligible())return false;
+            if(owner!=pid||UserKeyHeld()||!eligible())return new(false,false,false);
             down=Send(false);if(!down)throw new Win32Exception(Marshal.GetLastWin32Error(),"Windows refused the Space input.");
-            await Task.Delay(60,token);
-            return true;
+            bool keySeen=false,requestSeen=false;
+            // This client samples the high bit of GetAsyncKeyState once per frame.
+            // Keep the key down for up to 200 ms, observing its own key-state table.
+            for(int elapsed=0;elapsed<200;elapsed+=20){await Task.Delay(20,token);if(!eligible())break;var state=observed();keySeen|=state.Key is 2 or 3;requestSeen|=state.Pending==expectedSlot;if(state.Pending>=0)break;}
+            return new(true,keySeen,requestSeen);
         } finally {bool released=!down||Send(true);Interlocked.Exchange(ref pressing,0);if(!released)throw new Win32Exception(Marshal.GetLastWin32Error(),"Windows could not release Space. Press and release Space manually.");}
+    }
+    public static bool MouseInWorld(Func<uint,int,byte[]> read)
+    {
+        // 004dae00 checks the client's mouse against its playable rectangle.
+        // 007b3160 returns at least 260 logical pixels regardless of open panels.
+        // Use that common area rather than clicking/moving the mouse or guessing UI state.
+        var mouse=read(0x08b1eaf0,8);return WorldParser.SpaceMouseArea(mouse);
     }
     private static bool Send(bool up)=>SendInput(1,new[]{new KeyboardInput{Type=1,Key=0x20,Flags=up?2u:0u}},Marshal.SizeOf<KeyboardInput>())==1;
     [StructLayout(LayoutKind.Explicit,Size=40)] private struct KeyboardInput {[FieldOffset(0)] public uint Type;[FieldOffset(8)] public ushort Key;[FieldOffset(12)] public uint Flags;}
@@ -55,3 +65,5 @@ public sealed class StationaryPickup
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window,out uint pid);
     [DllImport("user32.dll",SetLastError=true)] private static extern bool GetGUIThreadInfo(uint thread,ref GuiThreadInfo info);
 }
+
+public sealed record PickupPulse(bool Sent,bool KeyObserved,bool RequestObserved);

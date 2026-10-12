@@ -69,16 +69,7 @@
  }
  function load(){updateInputs(true);editBonus();render();}
  function render(){renderBonuses();if(!$('combat-page').hidden||state.settings.dpsOverlay)renderDps();if(!$('build-page').hidden)renderAdvisor();}
- window.MuCombat={load,render,questBuild:()=>{
-   const p=state.buildSettings.profiles.pve,id=state.buildSettings.classId==='auto'?playerState?.class_id:state.buildSettings.classId;
-   const live=p.useObserved&&Date.now()-playerObservedAt<=5000?playerState?.stats:null;
-   if(p.useObserved&&!live)return null;
-   const stats=live?Object.fromEntries(keys.map(key=>[key,live[key]])):{...p.baseline};
-   const sources=[...p.bonusSources.filter(s=>s.enabled&&(s.scope==='both'||s.scope==='pve')),...liveSources().filter(s=>confirmedLive.has('pve:'+s.id)&&!sourceBlocked(s))];
-   const opts=BonusLedger.apply({...p,maxHp:live?.max_hp??p.maxHp,maxMana:live?.max_mana??p.maxMana,maxAg:live?.max_ag??p.maxAg},sources,p.mode,Boolean(live));
-   const result=buildAdvisor.calculate(id,p.mode,stats,stats,opts);if(!result)return null;
-   return {hp:live?.max_hp??result.hp,defense:result.defense,reduction:opts.damageReduction,className:classNames[id],stats,requirementsChecked:p.requirementsChecked,unknown:opts.bonusUnknown||[],fingerprint:{classId:id,level:p.useObserved?playerState?.level:null,mode:p.mode,stats,bonuses:opts.bonusTotals,rates:opts.rates,hp:live?.max_hp??result.hp,damage:result.damage,defense:result.defense,defenseRate:p.defenseRate,speed:result.speed,reduction:opts.damageReduction,weaponMin:p.weaponMin,weaponMax:p.weaponMax,minimums:p.minimums,requirementsChecked:p.requirementsChecked}};
- },questBenchmark:()=>{const m=currentDpsTracker.metrics(Date.now());return {name:currentDpsTracker.target?.name,active:Date.now()-snapshotAt<=5000&&m.active,dps:m.recent};},disconnected:()=>{targets=[];snapshotAt=0;captureMessage='';dpsTracker.pause();currentDpsTracker.pause();render();},snapshot:message=>{
+ window.MuCombat={load,render,disconnected:()=>{targets=[];snapshotAt=0;captureMessage='';dpsTracker.pause();currentDpsTracker.pause();render();},snapshot:message=>{
    snapshotAt=Date.now();captureMessage=message.world_active===false?'Enter a game world to collect damage.':message.readable===false?'Damage numbers are unreadable in this client session.':'';dpsTracker.snapshot(message);if(message.current_target&&!currentDpsTracker.active)currentDpsTracker.reset();currentDpsTracker.snapshot({...message,target:message.current_target||null});targets=message.targets;
    const selected=$('combat-target').value,html='<option value="-2">Nearby mobs · overall</option><option value="-1">Current game target</option>'+targets.map(target=>`<option value="${target.id}">${escaped(target.name)} · ${target.id}</option>`).join('');
    if($('combat-target').dataset.signature!==html){$('combat-target').innerHTML=html;$('combat-target').dataset.signature=html;if([...$('combat-target').options].some(option=>option.value===selected))$('combat-target').value=selected;else{$('combat-target').value='-2';send({type:'combatTarget',id:-2});}}

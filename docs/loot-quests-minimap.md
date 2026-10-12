@@ -1,3 +1,5 @@
+> Historical 0.9.0 documentation. Quest Helper was removed in 0.9.1; see [current loot/minimap instructions](loot-and-minimap.md).
+
 # Loot, quests and minimap · 0.9.0
 
 The new **Loot**, **Quests** and **Minimap** tabs retain English/Russian controls and the namshud watermark. Existing timer and build settings migrate without reset.

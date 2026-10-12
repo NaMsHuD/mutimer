@@ -105,7 +105,13 @@ var drops=WorldParser.Ground(dropTable,dropTable,_=>"Devil's Eye");Check(drops.S
 var changedDrop=(byte[])dropTable.Clone();changedDrop[0x70]=0;bool rejected=false;try{WorldParser.Ground(dropTable,changedDrop,_=>"Devil's Eye");}catch(InvalidDataException){rejected=true;}Check(rejected,"torn table fails entirely rather than skipping the first Space target");
 var heroTable=Table();int ho=BlessClientProfile.CharacterSize;Float(heroTable,ho+0x40c,12550);Float(heroTable,ho+0x410,13050);
 Check(WorldParser.Hero(heroTable,heroTable,ho)?.X==12550,"hero world coordinates agree with tile fields");
-var movingHero=(byte[])heroTable.Clone();Float(movingHero,ho+0x40c,12551);Check(WorldParser.Hero(heroTable,movingHero,ho) is null,"changing hero position suppresses pickup and map marker");
+var movingHero=(byte[])heroTable.Clone();Float(movingHero,ho+0x40c,12551);Check(WorldParser.Hero(heroTable,movingHero,ho) is null,"changing hero position suppresses pickup");
+Check(WorldParser.Hero(heroTable,movingHero,ho,false)?.X==12551,"moving character remains visible on minimap without allowing pickup");
+var mouse=new byte[8];BinaryPrimitives.WriteInt32LittleEndian(mouse,100);BinaryPrimitives.WriteInt32LittleEndian(mouse.AsSpan(4),200);Check(WorldParser.SpaceMouseArea(mouse),"pointer inside common playable rectangle allows pickup");
+BinaryPrimitives.WriteInt32LittleEndian(mouse,260);Check(!WorldParser.SpaceMouseArea(mouse),"open-panel boundary suppresses Space rather than sending ineffective input");
+BinaryPrimitives.WriteInt32LittleEndian(mouse,100);BinaryPrimitives.WriteInt32LittleEndian(mouse.AsSpan(4),429);Check(!WorldParser.SpaceMouseArea(mouse),"bottom HUD boundary suppresses Space");
+BinaryPrimitives.WriteInt32LittleEndian(mouse,-1);Check(!WorldParser.SpaceMouseArea(mouse)&&!WorldParser.SpaceMouseArea(new byte[1]),"negative or partial mouse coordinates fail closed");
+var switchedHero=(byte[])heroTable.Clone();switchedHero[ho+BlessClientProfile.Key]++;Check(WorldParser.Hero(heroTable,switchedHero,ho,false) is null,"character identity change cannot retain previous minimap position");
 var walls=new byte[WorldParser.TerrainSize];walls[0]=4;walls[2]=1;var flags=WorldParser.TerrainFlags(walls,walls);Check(flags is not null&&flags[0]==4&&flags[1]==1,"loaded terrain collision and safe-zone flags retained");
 var invalidWalls=(byte[])walls.Clone();invalidWalls[4]=128;Check(WorldParser.TerrainFlags(walls,invalidWalls) is null&&WorldParser.TerrainFlags(invalidWalls,invalidWalls) is null,"torn or invalid terrain never renders as verified geometry");
 Directory.CreateDirectory("artifacts");File.WriteAllText("artifacts/valuable-filter-ids.json",JsonSerializer.Serialize(ValuableItems.Ids.Order()));

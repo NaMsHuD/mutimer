@@ -14,7 +14,7 @@ public sealed record WorldPoint(float X, float Y, float Z)
 }
 public sealed record GroundDrop(int Slot, int Type, int Level, string? Name, bool Visible, WorldPoint Position)
 {
-    public object Wire(WorldPoint? hero) => new {id=Slot,type=Type,level=Level,name=Name,visible=Visible,position=Position.TileWire(),distance=hero is null?(double?)null:hero.Distance(Position)/100,filter=ValuableItems.Match(Name,Level)};
+    public object Wire(WorldPoint? hero,IReadOnlySet<string>? filters=null) => new {selected=filters is not null&&ValuableItems.Match(Name,Level) is string filter&&filters.Contains(filter),id=Slot,type=Type,level=Level,name=Name,visible=Visible,position=Position.TileWire(),distance=hero is null?(double?)null:hero.Distance(Position)/100,filter=ValuableItems.Match(Name,Level)};
 }
 public sealed record PickupOptions(bool Armed, IReadOnlySet<string> Filters);
 public sealed record PickupDecision(string Status, GroundDrop? Drop=null);
@@ -60,12 +60,18 @@ public static class WorldParser
     // Exact uploaded build: 00533fd0 / 007d60c0 / 007c2940.
     public const uint Drops=0x085e1fd8, ItemNamesPointer=0x084b9954, Terrain=0x089b2490, UiRoot=0x00a71a68, PendingPickup=0x009e97f8, GameWindow=0x05ae31d8;
     public const int DropSize=0x2d0, DropCount=1000, DropTableSize=DropSize*DropCount, TerrainSize=256*256*2;
+    public static bool SpaceMouseArea(ReadOnlySpan<byte> mouse)
+    {
+        if(mouse.Length!=8)return false;
+        int x=BlessMemoryParser.Int32(mouse,0),y=BlessMemoryParser.Int32(mouse,4);
+        return x>=0&&x<260&&y>=0&&y<429;
+    }
     private static float F(ReadOnlySpan<byte> b,int at)=>BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(b,at));
-    public static WorldPoint? Hero(ReadOnlySpan<byte> a,ReadOnlySpan<byte> b,int offset)
+    public static WorldPoint? Hero(ReadOnlySpan<byte> a,ReadOnlySpan<byte> b,int offset,bool requireStationary=true)
     {
         if(offset<0||offset+BlessClientProfile.CharacterSize>a.Length||b.Length!=a.Length)return null;
         a=a.Slice(offset,BlessClientProfile.CharacterSize);b=b.Slice(offset,BlessClientProfile.CharacterSize);
-        if(a[BlessClientProfile.Live]!=1||b[BlessClientProfile.Live]!=1||F(a,0x34)!=0||F(b,0x34)!=0||!a.Slice(0x40c,12).SequenceEqual(b.Slice(0x40c,12)))return null;
+        if(a[BlessClientProfile.Live]!=1||b[BlessClientProfile.Live]!=1||F(a,0x34)!=0||F(b,0x34)!=0||!a.Slice(BlessClientProfile.Key,2).SequenceEqual(b.Slice(BlessClientProfile.Key,2))||!a.Slice(BlessClientProfile.Name,32).SequenceEqual(b.Slice(BlessClientProfile.Name,32))||(requireStationary&&!a.Slice(0x40c,12).SequenceEqual(b.Slice(0x40c,12))))return null;
         var point=Point(b,0x40c);int x=BlessMemoryParser.Int32(b,BlessClientProfile.TileX),y=BlessMemoryParser.Int32(b,BlessClientProfile.TileY);
         return point is not null&&x is >=0 and <=255&&y is >=0 and <=255&&Math.Abs(point.X-(x+0.5f)*100)<=100&&Math.Abs(point.Y-(y+0.5f)*100)<=100?point:null;
     }

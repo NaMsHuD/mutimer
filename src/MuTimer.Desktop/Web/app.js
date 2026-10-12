@@ -23,7 +23,7 @@ const emptyTimer = record => ({ id: record.id, name: record.name, map: record.ma
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
     settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null, language:'en', alertsMuted:false, dpsHideEmpty:false },
-    eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], buildSettings:BuildAdvisor.defaults(), helperSettings:QuestHelper.defaults(),
+    eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], buildSettings:BuildAdvisor.defaults(), helperSettings:CompanionSettings.defaults(),
     favorites: [], observations: [], timers: [], history: [], delivered: [], archived: [], legacyBackup: null };
 }
 function timerFor(id) { return state.timers.find(timer => timer.id === id) ?? emptyTimer(byId.get(id)); }
@@ -173,7 +173,7 @@ function validate(value) {
   if(!['en','ru'].includes(value.settings.language)||typeof value.settings.alertsMuted!=='boolean'||typeof value.settings.dpsHideEmpty!=='boolean')throw Error('Invalid display preferences.');
   value.eventSettings ??= fresh().eventSettings; value.eventNotices ??= [];
   value.buildSettings ??= BuildAdvisor.defaults();BuildAdvisor.validate(value.buildSettings);
-  value.helperSettings ??= QuestHelper.defaults();QuestHelper.validate(value.helperSettings);
+  value.helperSettings ??= CompanionSettings.defaults();CompanionSettings.validate(value.helperSettings);
   const eventIds = eventCatalogue.events.map(event=>event.id), validTimes = times => Array.isArray(times) && times.length > 0 && times.length <= 48 && times.every(time=>typeof time==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) && new Set(times).size===times.length;
   if (typeof value.settings.eventAudio !== 'boolean' || typeof value.settings.bossAnnouncements !== 'boolean' || typeof value.settings.customSound !== 'string' || (value.settings.customSound!==''&&!/^[a-f0-9]{64}\.(?:wav|mp3)$/.test(value.settings.customSound)) || typeof value.settings.customSoundName!=='string' || value.settings.customSoundName.length>255) throw Error('Invalid notification settings.');
   if (!value.eventSettings || !Array.isArray(value.eventSettings.enabled) || value.eventSettings.enabled.some(id=>!eventIds.includes(id)) || new Set(value.eventSettings.enabled).size!==value.eventSettings.enabled.length || ![60,180,300].includes(value.eventSettings.leadSeconds) || !value.eventSettings.overrides || typeof value.eventSettings.overrides!=='object' || Array.isArray(value.eventSettings.overrides) || Object.entries(value.eventSettings.overrides).some(([id,times])=>!eventIds.includes(id)||!validTimes(times)) || !Array.isArray(value.eventSettings.delivered) || value.eventSettings.delivered.length>10000 || value.eventSettings.delivered.some(key=>typeof key!=='string')) throw Error('Invalid event schedule settings.');
@@ -271,7 +271,7 @@ function exportState() {
   const url = URL.createObjectURL(new Blob([blocked && originalRaw !== null ? originalRaw : JSON.stringify(state, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = 'MuTimer-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings','loot','quests','map'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('content-scroll').scrollTop=0; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load();window.MuHelpers?.load(); });
+document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings','loot','map'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('content-scroll').scrollTop=0; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load();window.MuHelpers?.load(); });
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { ui.category = button.dataset.filter; renderList(); $('boss-list').scrollTop = 0; });
 const maps = [...new Set(records.map(record => record.map))].sort(collator.compare);
 $('location-filter').innerHTML += maps.map(map => `<option value="${escaped(map)}">${escaped(map)}</option>`).join('');

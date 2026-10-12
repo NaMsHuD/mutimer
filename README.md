@@ -2,7 +2,7 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**New in 0.9.0:** Loot filters and opt-in stationary Space pickup, Quest Master/random daily quest planning and a movable terrain-backed desktop minimap. Pickup must be enabled per connection with the built-in picker off; an unselected first Space target blocks later drops. Quest time uses confirmed benchmarks and entered enemy data; success rates come from recorded comparable attempts. Read [loot, quests and minimap](docs/loot-quests-minimap.md) for setup, exact client findings and live-test limits.
+**New in 0.9.1:** removed Quest Helper, improved the minimap with high-DPI rendering, crisp terrain contours and up to 10 position updates/second, and added automatic Space pickup input observation and diagnostics. Enable pickup in the app after disabling the game's collector; you do not press any keys yourself. The native Space handler still targets the first drop, so ordinary loot can block valuables. Read [loot and minimap](docs/loot-and-minimap.md) for setup, findings and live-test limits.
 
 **New in 0.8.2:** Dungeon map identification works without readable map text, and missing coordinates no longer discard stable death states. Pending part selection is visible in Mobs/History, with X/Y in review. Settings has live Dungeon observations and a copyable diagnostic report for missed kills. The actual Bless Dungeon 1/2 boundary still needs verified deployed assets or spawn coordinates; see [Dungeon detection](docs/dungeon-detection.md).
 

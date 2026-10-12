@@ -1,17 +1,10 @@
 'use strict';
 (()=>{
- let connected=false,armed=false,world=null,worldAt=0,mapImage=null,mapSource=null,observed=new Map(),seenDeaths=new Set(),questEstimate=null;
- const s=()=>state.helperSettings,q=()=>s().quests.profiles[s().quests.kind],num=v=>Number.isFinite(v)?new Intl.NumberFormat(state.settings.language==='ru'?'ru-RU':'en-GB',{maximumFractionDigits:1}).format(v):'—',secs=v=>v===Infinity?'No net damage in this model':Number.isFinite(v)?duration(v*1000):'—';
- const date=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
- const fields={basic:[['questNumber','Quest number',1000000],['required','Required objectives',1000000],['completed','Confirmed completed objectives',1000000],['enemyHp','Enemy HP',1e12]],benchmark:[['dps','Your measured DPS',1e12],['incomingDps','Incoming DPS after defense',1e12],['healing','Sustained healing / second',1e12],['betweenKills','Wait between kills · seconds',1e12],['travel','Travel / setup · seconds',1e12]],enemy:[['enemyDefense','Enemy flat defense',1e12],['enemyReduction','Enemy damage reduction %',100],['enemyMin','Enemy minimum hit',1e12],['enemyMax','Enemy maximum hit',1e12],['enemyHits','Enemy landed hits / second',1e12],['dropChance','Quest drop chance %',100]],'rule-inputs':[['mainCompleted','Main quests completed',1000000],['dailyCompleted','Daily quests completed today',10]]};
- function change(mutator){if(!ready||blocked||!storageReady)return;const next=clone(s());mutator(next);try{QuestHelper.validate(next);state.helperSettings=next;save();load();}catch(error){toast(error.message);load();}}
+ let connected=false,armed=false,world=null,worldAt=0,mapImage=null,mapSource=null,mapContext=null,mapEdges=null;
+ const s=()=>state.helperSettings,num=v=>Number.isFinite(v)?new Intl.NumberFormat(state.settings.language==='ru'?'ru-RU':'en-GB',{maximumFractionDigits:1}).format(v):'—';
+ function change(mutator){if(!ready||blocked||!storageReady)return;const next=clone(s());mutator(next);try{CompanionSettings.validate(next);state.helperSettings=next;save();load();}catch(error){toast(error.message);load();}}
  function load(){
   if(!s())return;
-  for(const [group,items] of Object.entries(fields)){const holder=$('quest-'+group);if(!holder.dataset.created){holder.innerHTML=items.map(([key,label,max])=>`<label>${escaped(label)}<input data-quest-field="${key}" type="number" min="0" max="${max}" step="${['questNumber','required','completed','mainCompleted','dailyCompleted'].includes(key)?'1':'any'}"></label>`).join('');holder.dataset.created='true';}for(const [key] of items){const input=holder.querySelector(`[data-quest-field="${key}"]`);if(document.activeElement!==input)input.value=q()[key]??'';}}
-  if(document.activeElement!==$('quest-target'))$('quest-target').value=q().target;
-  $('quest-kind').value=s().quests.kind;
-  $('quest-objective').value=q().objective;
-  for(const [id,key]of [['quest-use-target','useTargetDps'],['quest-solo','solo'],['quest-flat-defense','flatDefense']])$(id).checked=q()[key];
   $('pickup-arm').checked=armed;$('pickup-arm').disabled=!bridge||!connected||blocked||!storageReady;
   const groups=new Map();for(const item of ValuableFilters){if(!groups.has(item.group))groups.set(item.group,[]);groups.get(item.group).push(item);}
   if(!$('loot-filters').dataset.created){$('loot-filters').innerHTML=[...groups].map(([group,items])=>`<section class="loot-filter-group"><h3>${group}</h3>${items.map(item=>`<label><input type="checkbox" data-loot-filter="${item.id}"><span data-no-i18n>${escaped(item.name)}</span></label>`).join('')}</section>`).join('');$('loot-filters').dataset.created='true';}
@@ -23,56 +16,52 @@
  $('loot-filters').onchange=e=>{const id=e.target.dataset.lootFilter;if(!ValuableFilters.some(item=>item.id===id))return;change(next=>next.lootFilters=e.target.checked?[...new Set([...next.lootFilters,id])]:next.lootFilters.filter(value=>value!==id));};
  $('loot-all').onclick=()=>change(next=>next.lootFilters=ValuableFilters.map(item=>item.id));$('loot-none').onclick=()=>change(next=>next.lootFilters=[]);
  $('pickup-arm').onchange=e=>{if(bridge&&connected&&!blocked&&storageReady)send({type:'setPickup',enabled:e.target.checked});else e.target.checked=false;};
- $('quest-kind').onchange=e=>change(next=>next.quests.kind=e.target.value);
- function target(p,name){if(!QuestHelper.sameTarget(p.target,name)){for(const key of ['enemyHp','enemyDefense','enemyMin','enemyMax','enemyHits','enemyReduction','dps','incomingDps','benchmarkKey','dropChance'])p[key]=null;}p.target=name;}
- $('quest-target').onchange=e=>change(next=>target(next.quests.profiles[next.quests.kind],e.target.value));
- $('quest-objective').onchange=e=>change(next=>next.quests.profiles[next.quests.kind].objective=e.target.value);
- for(const group of Object.keys(fields))$('quest-'+group).onchange=e=>{const key=e.target.dataset.questField;if(!fields[group].some(item=>item[0]===key))return;change(next=>{const p=next.quests.profiles[next.quests.kind];p[key]=e.target.value===''?( ['completed','dailyCompleted','healing','betweenKills','travel'].includes(key)?0:null):Number(e.target.value);if(key==='dailyCompleted')p.dailyDate=date();});};
- for(const [id,key]of [['quest-use-target','useTargetDps'],['quest-solo','solo'],['quest-flat-defense','flatDefense']])$(id).onchange=e=>change(next=>next.quests.profiles[next.quests.kind][key]=e.target.checked);
- $('quest-import').onclick=()=>{const progress=QuestHelper.parseProgress($('quest-progress-line').value);if(!progress){toast('Use an exact [Quest] or [RQuest] Killed target [done/total] line.');return;}change(next=>{next.quests.kind=progress.kind;const p=next.quests.profiles[progress.kind];target(p,progress.target);Object.assign(p,{objective:'kills',completed:progress.completed,required:progress.required});});$('quest-progress-line').value='';};
- $('quest-confirm-benchmark').onclick=()=>change(next=>{const p=next.quests.profiles[next.quests.kind];p.benchmarkKey=QuestHelper.measurementKey(p,window.MuCombat?.questBuild());});
- $('quest-build').onclick=()=>{state.buildSettings.focus='pve';if(questEstimate?.readiness==='risk')state.buildSettings.profiles.pve.goal='hp';save();document.querySelector('[data-page="build"]').click();};
- function attempt(won){if(!questEstimate||!q().target||q().required===null||!(window.MuCombat.questBuild()?.hp>0)){toast('Enter an objective and a readable build before recording attempts.');return;}const key=questEstimate.key;change(next=>{let trial=next.quests.trials.find(item=>item.key===key);if(!trial){if(next.quests.trials.length>=50)next.quests.trials.shift();next.quests.trials.push(trial={key,wins:0,losses:0});}trial[won?'wins':'losses']++;});}
- $('quest-win').onclick=()=>attempt(true);$('quest-loss').onclick=()=>attempt(false);$('quest-clear-trials').onclick=()=>{if(questEstimate)change(next=>next.quests.trials=next.quests.trials.filter(item=>item.key!==questEstimate.key));};
  for(const [id,key]of [['map-overlay-toggle','enabled'],['map-locked','locked'],['map-mobs','showMobs'],['map-loot','showLoot']])$(id).onchange=e=>change(next=>next.minimap[key]=e.target.checked);
  for(const [id,key]of [['map-size','size'],['map-zoom','zoom'],['map-opacity','opacity']])$(id).onchange=e=>change(next=>next.minimap[key]=Number(e.target.value));
  $('map-reset').onclick=()=>{change(next=>{next.minimap.x=null;next.minimap.y=null;});if(bridge)send({type:'resetOverlayPosition',kind:'map'});};
- const pickupText={off:'Pickup is off.',background:'Paused: game is not in the foreground.',moving:'Paused: stand still before pickup.', 'builtin-picker':'Switch off the built-in autoclicker pickup setting.', 'user-input':'Paused while typing or holding Space / a modifier.', 'waiting-server':'Waiting for the previous pickup response.', 'no-drop':'No visible nearby drops.', 'outside-reach':'First Space target is outside the 1.5-tile pickup range.', 'blocked-item':'Blocked by an unselected first drop.',ready:'Selected valuable is in pickup range.',requested:'Space sent; pickup confirmation belongs to the game.',unreadable:'Ground items are not reliably readable.', 'world-change':'Paused: map or character changed.', 'input-failed':'Pickup input failed; automation stopped.'};
+ $('copy-pickup-diagnostics').onclick=async()=>{
+   const text=JSON.stringify({version:'0.9.1',connected,armed,observation_age_ms:worldAt?Date.now()-worldAt:null,selected_filters:s().lootFilters,world:world?{...world,terrain:world.terrain?'available':null,monsters:world.monsters.slice(0,80),drops:world.drops.slice(0,80)}:null},null,2);
+   try{if(bridge)send({type:'copyText',text});else await navigator.clipboard.writeText(text);toast('Pickup diagnostics copied');}catch{toast('Could not copy summary');}
+ };
+ const pickupText={off:'Pickup is off.',background:'Paused: game is not in the foreground.',moving:'Paused: stand still before pickup.', 'builtin-picker':'Switch off the built-in autoclicker pickup setting.', 'user-input':'Paused while typing or holding Space / a modifier.', 'waiting-server':'Waiting for the previous pickup response.', 'no-drop':'No visible nearby drops.', 'outside-reach':'First Space target is outside the 1.5-tile pickup range.', 'blocked-item':'Blocked by an unselected first drop.',ready:'Selected valuable is in pickup range.',requested:'Client registered Space; inventory acquisition is not confirmed.', 'request-observed':'Client pickup request observed; awaiting the game result.', 'key-not-seen':'Windows accepted Space, but no client key transition was observed.', 'mouse-outside':'Paused: keep the pointer over the left part of the game world.',unreadable:'Ground items are not reliably readable.', 'world-change':'Paused: map or character changed.', 'input-failed':'Pickup input failed; automation stopped.'};
  function renderLoot(){
   const current=world&&Date.now()-worldAt<=3000?world:null,item=current?.pickup?.item;
   $('pickup-status').textContent=!connected?'Start watching the game to enable pickup.':!armed?'Pickup is off.':!current?'Waiting for a current ground-item observation.':`${pickupText[current.pickup?.status]||'Waiting for ground items.'}${item?` ${item.name||'Item #'+item.type}${item.level?' +'+item.level:''} · ${num(item.distance)} tiles`:''}`;
+  const attempt=current?.pickup?.last_attempt;$('pickup-attempt').textContent=attempt?`${attempt.time} · ${attempt.request_observed?'Client pickup request observed; awaiting the game result.':attempt.key_observed?'Client registered Space; inventory acquisition is not confirmed.':'Windows accepted Space, but no client key transition was observed.'}`:'';
   $('loot-nearby').innerHTML=current?.loot_readable&&current.drops.length?`<table class="compact-table"><thead><tr><th>Item</th><th>Distance</th><th>Filter</th></tr></thead><tbody>${current.drops.filter(item=>item.distance<3).slice(0,60).map(item=>`<tr><td data-no-i18n>${escaped(item.name||'Item #'+item.type)}${item.level?' +'+item.level:''}</td><td>${num(item.distance)} tiles</td><td>${item.filter&&s().lootFilters.includes(item.filter)?'Selected':'Not selected'}</td></tr>`).join('')}</tbody></table>`:'<p class="setting-description">No readable nearby drops.</p>';
  }
- function renderQuest(){
-  if(ready&&!blocked&&storageReady&&q().dailyDate!==date()&&q().dailyCompleted>0){change(next=>{const p=next.quests.profiles[next.quests.kind];p.dailyDate=date();p.dailyCompleted=0;});return;}
-  const p={...q(),kind:s().quests.kind},build=window.MuCombat?.questBuild(),benchmark=window.MuCombat?.questBenchmark();questEstimate=QuestHelper.estimate(p,build,benchmark);const m=questEstimate;
-  $('quest-results').innerHTML=[[p.objective==='drops'?'Remaining quest drops':'Remaining kills',m.remaining===null?'—':num(m.remaining)],['Time per kill',secs(m.perKill)],['Estimated remaining time',secs(m.time)],['Survival · full HP',secs(m.survival)]].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('');
-  const advice={complete:'Objective count is complete. Confirm and claim it in the game.',insufficient:'Enter target HP, measured DPS and incoming damage to compare readiness.',risk:'The model runs out of HP before one kill. Improve HP, damage reduction, healing or gear; compare a PvE allocation before deciding to reset.', 'one-kill-margin':'The model has enough time for one kill from full HP. This does not guarantee the whole quest; account for healing, respawns and multiple attackers.'};
-  $('quest-readiness').textContent=advice[m.readiness];
-  const missing=[...m.missing];if(!build)missing.push('Current PvE build');if(m.incoming===null)missing.push('Incoming damage');
-  $('quest-missing').textContent=(missing.length?'Needed: '+missing.join(' · '):`Timing uses ${p.useTargetDps?'confirmed solo target DPS':'entered DPS'}; survival uses ${m.source}. Buff activity and gear requirements must be verified in Stats / Build.`)+(p.objective==='drops'?` Expected kills: ${num(m.kills)}. Assumes independent drops at the entered rate and collection of every quest drop; actual time varies.`:'');
-  $('quest-character').innerHTML=build?`${playerState?.nickname?'<span data-no-i18n>'+escaped(playerState.nickname)+'</span> · ':''}${escaped(build.className)} · HP ${num(build.hp)} · defense ${num(build.defense)} · damage reduction ${num(build.reduction)}%${build.requirementsChecked?'':' · gear requirements unconfirmed'}`:'Connect for current character stats, or configure a manual PvE build.';
-  const measured=QuestHelper.success(s().quests.trials.find(t=>t.key===m.key));$('quest-success').textContent=measured?`${num(measured.rate)}% · ${measured.attempts} attempts · 95% interval ${num(measured.low)}–${num(measured.high)}%`:'No comparable attempts recorded';
-  $('quest-rules').textContent=s().quests.kind==='random'?`${p.mainCompleted!==null&&p.mainCompleted<50?'Complete main quest 50 before random quests. ':''}${p.dailyDate===date()&&p.dailyCompleted>=10?'Published daily limit reached. ':''}Random daily quests · Arkania · published limit: 10/day · /skipquest once/day`:`Quest Master · Arkania · /quest for your current objective${[74,89,105,124,143,163,181,199,229,259,299].includes(p.questNumber)?' · level reward: wiki recommends completing below level 300':''}`;
-  $('quest-observed').textContent=`${observed.get(s().quests.kind+':'+p.target.toLowerCase())||0} matching nearby deaths observed in this connection. Confirm quest credit in the game.`;
- }
  function drawMap(){
-  const canvas=$('map-preview'),c=canvas.getContext('2d'),size=canvas.width,current=world&&world.active&&Date.now()-worldAt<=3000?world:null,m=s().minimap,hero=current?.hero;
-  c.fillStyle='#0f151c';c.fillRect(0,0,size,size);const project=(x,y)=>QuestHelper.mapPoint(x,y,hero,m.zoom,size),view=project(0,0);
-  c.imageSmoothingEnabled=false;
+  const canvas=$('map-preview'),c=canvas.getContext('2d'),size=Math.max(200,Math.round(canvas.getBoundingClientRect().width||400)),ratio=Math.min(3,window.devicePixelRatio||1),current=world&&world.active&&Date.now()-worldAt<=3000?world:null,m=s().minimap,hero=current?.hero;
+  if(canvas.width!==Math.round(size*ratio)){canvas.width=canvas.height=Math.round(size*ratio);}c.setTransform(ratio,0,0,ratio,0,0);
+  c.fillStyle='#101923';c.fillRect(0,0,size,size);const project=(x,y)=>CompanionSettings.mapPoint(x,y,hero,m.zoom,size),view=project(0,0);
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   if(current&&mapImage)c.drawImage(mapImage,-view.ox*size/view.span,(view.oy+view.span-256)*size/view.span,256*size/view.span,256*size/view.span);
-  c.strokeStyle='#60708044';c.lineWidth=.6;for(let k=0;k<=256;k+=16){const a=project(k,view.oy),b=project(k,view.oy+view.span),d=project(view.ox,k),e=project(view.ox+view.span,k);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.moveTo(d.x,d.y);c.lineTo(e.x,e.y);c.stroke();}
-  const dot=(x,y,color,r)=>{const p=project(x,y);c.fillStyle=color;c.beginPath();c.arc(p.x,p.y,r,0,2*Math.PI);c.fill();};
+  if(current&&mapEdges){c.save();c.translate(-view.ox*size/view.span,(view.oy+view.span-256)*size/view.span);c.scale(size/view.span,size/view.span);c.strokeStyle='#97b4bd66';c.lineWidth=.65*view.span/size;c.stroke(mapEdges);c.restore();}
+  c.strokeStyle='#b9cbd51a';c.lineWidth=.6;for(let k=0;k<=256;k+=16){const a=project(k,view.oy),b=project(k,view.oy+view.span),d=project(view.ox,k),e=project(view.ox+view.span,k);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.moveTo(d.x,d.y);c.lineTo(e.x,e.y);c.stroke();}
+  const dot=(x,y,color,r)=>{const p=project(x,y);c.fillStyle=color;c.strokeStyle='#0b121a';c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,r,0,2*Math.PI);c.fill();c.stroke();};
   if(current&&m.showMobs)for(const mob of current.monsters)dot(mob.x,mob.y,mob.visible?'#f2876d':'#89939b',2.5);
-  if(current&&m.showLoot)for(const drop of current.drops)if(drop.filter)dot(drop.position.x,drop.position.y,'#edc870',3);
+  if(current&&m.showLoot)for(const drop of current.drops)if(drop.filter&&s().lootFilters.includes(drop.filter))dot(drop.position.x,drop.position.y,'#edc870',3);
   if(hero){dot(hero.x,hero.y,'#b3e2cc',4);const p=project(hero.x,hero.y);c.strokeStyle='#b3e2cc';c.beginPath();c.arc(p.x,p.y,1.5*size/view.span,0,Math.PI*2);c.stroke();}
+  c.fillStyle='#d6e5e8';c.font='600 11px system-ui';c.fillText('N ↑',size-30,18);
   $('map-status').textContent=!current?'Connect the game to show the map.':`${current.map_name||'Map '+current.map_id} · ${hero?'X '+Math.floor(hero.x)+', Y '+Math.floor(hero.y):'Position unavailable'} · ${mapImage?'Observed game terrain':'Terrain unavailable; showing coordinates only'}`;
  }
- function render(){if(!s())return;if(!$('loot-page').hidden)renderLoot();if(!$('quests-page').hidden)renderQuest();if(!$('map-page').hidden)drawMap();}
- window.MuHelpers={load,render,connected:value=>{connected=value;if(!value){armed=false;world=null;mapImage=null;mapSource=null;observed.clear();seenDeaths.clear();}$('pickup-arm').disabled=!bridge||!connected||blocked||!storageReady;$('pickup-arm').checked=armed;render();},pickupState:value=>{armed=Boolean(value);load();},world:message=>{
+ function render(){if(!s())return;if(!$('loot-page').hidden)renderLoot();if(!$('map-page').hidden)drawMap();}
+ window.MuHelpers={load,render,connected:value=>{connected=value;if(!value){armed=false;world=null;mapImage=null;mapSource=null;mapContext=null;mapEdges=null;}$('pickup-arm').disabled=!bridge||!connected||blocked||!storageReady;$('pickup-arm').checked=armed;render();},pickupState:value=>{armed=Boolean(value);load();},world:message=>{
    world=message;worldAt=Date.now();
-   if(message.terrain!==mapSource){mapSource=message.terrain;mapImage=null;if(message.terrain){try{const flags=atob(message.terrain);if(flags.length!==65536)throw Error('Invalid terrain');mapImage=document.createElement('canvas');mapImage.width=mapImage.height=256;const ctx=mapImage.getContext('2d'),image=ctx.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){const f=flags.charCodeAt(y*256+x),i=((255-y)*256+x)*4,wall=(f&12)!==0;image.data.set(wall?[18,24,26,255]:(f&1)?[55,83,67,255]:[43,60,56,255],i);}ctx.putImageData(image,0,0);}catch{mapImage=null;}}}
-   const names=[...new Set(message.monsters.map(m=>m.name))].sort();const html=names.map(name=>`<option value="${escaped(name)}"></option>`).join('');if($('quest-targets').innerHTML!==html)$('quest-targets').innerHTML=html;render();
- },death:event=>{if(event.capture_method!=='native-state'||event.victim?.kind!=='monster'||!Number.isFinite(Date.parse(event.time)))return;const id=observer.session+':'+event.seq;if(seenDeaths.has(id))return;seenDeaths.add(id);if(seenDeaths.size>2000)seenDeaths.delete(seenDeaths.values().next().value);const key=s().quests.kind+':'+q().target.toLowerCase();if(QuestHelper.sameTarget(event.victim.name,q().target))observed.set(key,(observed.get(key)||0)+1);if(observed.size>100)observed.delete(observed.keys().next().value);render();}};
+   const context=message.active?`${message.session||''}:${message.map_id}`:null;
+   if(context!==mapContext){mapContext=context;mapImage=null;mapSource=null;mapEdges=null;}
+   const changed=message.terrain_changed??true;
+   if(changed&&message.terrain!==mapSource){mapSource=message.terrain;mapImage=null;mapEdges=null;if(message.terrain){try{
+     const flags=atob(message.terrain);if(flags.length!==65536)throw Error('Invalid terrain');mapImage=document.createElement('canvas');mapImage.width=mapImage.height=256;
+     const ctx=mapImage.getContext('2d'),image=ctx.createImageData(256,256);mapEdges=new Path2D();
+     const wall=(x,y)=>x<0||x>255||y<0||y>255||(flags.charCodeAt(y*256+x)&12)!==0;
+     for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+       const f=flags.charCodeAt(y*256+x),i=((255-y)*256+x)*4;
+       image.data.set((f&12)?[19,29,40,255]:(f&1)?[53,94,84,255]:[49,74,82,255],i);
+       if(!wall(x,y)){const top=255-y;for(const [dx,dy,x1,y1,x2,y2]of [[0,1,x,top,x+1,top],[0,-1,x,top+1,x+1,top+1],[-1,0,x,top,x,top+1],[1,0,x+1,top,x+1,top+1]])if(wall(x+dx,y+dy)){mapEdges.moveTo(x1,y1);mapEdges.lineTo(x2,y2);}}
+     }ctx.putImageData(image,0,0);
+   }catch{mapImage=null;mapEdges=null;}}}
+   render();
+ }};
  load();
 })();

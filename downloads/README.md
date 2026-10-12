@@ -1,9 +1,9 @@
 # MuTimer downloads
 
-**Latest: 0.9.0 — stationary loot filters, Quest Master/daily quest helper and desktop minimap.**
+**Latest: 0.9.1 — clearer/faster minimap, Quest Helper removed and automatic pickup diagnostics.**
 
-- **MuTimer-0.9.0-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
-- **MuTimer-0.9.0-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
+- **MuTimer-0.9.1-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
+- **MuTimer-0.9.1-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
 - **SHA256SUMS.txt**: checksums for all retained packages.
 
 Sign in to GitHub with access to this private repository. Open the Windows ZIP and choose **Download raw file** or **View raw**.
@@ -26,4 +26,4 @@ Version 0.8.1 defaults to nearby-mob capture on all readable maps. Current-targe
 
 Version 0.8.2 identifies Dungeon by its native map ID and preserves stable death states even when coordinates are unreadable. Pending part selection is visible in Mobs/History. After a missed kill, expand **Settings → Dungeon observations → Copy Dungeon diagnostics** and send the report before stopping the watcher. Actual Bless Dungeon 1/2 regions remain unverified; deployed World2/Gate/MoveReq assets or verified spawn coordinates are still needed. See [Dungeon detection](../docs/dungeon-detection.md).
 
-Version 0.9.0 adds Loot, Quests and Minimap tabs. Turn off built-in pickup, then enable the app picker for this connection and return to the game. Filters respect the first Space target and a 1.5-tile cap; ordinary first loot can block it. The overlay is draggable, lockable and configurable. Quest targets/HP and benchmarks require confirmed inputs; no stats-only success probability is invented. See [setup and limits](../docs/loot-quests-minimap.md). Live Windows/Bless input and overlay behavior remain untested.
+Version 0.9.1 removes the Quest Helper and improves minimap rendering and update cadence. With the game's auto pickup off, enable the app's Loot picker once per connection and return to the game with the pointer over the left part of its world view. The app sends Space automatically, with key/pickup-request diagnostics. The game's first-drop order can still block valuables; this is not an item-specific pickup API. See [setup and limits](../docs/loot-and-minimap.md). Live Windows/Bless pickup acceptance and overlay behavior remain untested.
