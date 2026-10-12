@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/MuTimer.Desktop/BlessMemoryModel.cs" Link="BlessMemoryModel.cs" />
+    <Compile Include="../../src/MuTimer.Desktop/BlessProcessClient.cs" Link="BlessProcessClient.cs" />
+  </ItemGroup>
+</Project>

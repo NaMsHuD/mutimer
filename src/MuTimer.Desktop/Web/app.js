@@ -77,11 +77,10 @@ function renderInspector() {
 }
 function renderHistory() {
   renderReviews();
-  $('history-list').innerHTML = state.history.length ? [...state.history].reverse().map(event => `<div class="history-row${event.undone ? ' undone' : ''}"><div><div class="history-item-title">${escaped(event.name)} · ${escaped(event.map)}</div><div class="history-item-meta">${timeWithDate(event.killAt)} · ${event.type === 'clientKill' ? 'Client-confirmed death · client UTC time' : event.type === 'manualCorrection' ? 'Correction' : 'Manual kill'}</div></div>${event.undone ? '<span class="history-state">Undone</span>' : timerFor(event.bossId).eventId === event.id ? `<button class="button small" data-undo="${event.id}">Undo</button>` : '<span class="history-state">Earlier record</span>'}</div>`).join('') : '<div class="empty-list">No kills recorded yet.</div>';
+  $('history-list').innerHTML = state.history.length ? [...state.history].reverse().map(event => `<div class="history-row${event.undone ? ' undone' : ''}"><div><div class="history-item-title">${escaped(event.name)} · ${escaped(event.map)}</div><div class="history-item-meta">${timeWithDate(event.killAt)} · ${event.type === 'clientKill' ? event.source?.captureMethod === 'native-state' ? 'Observed death state · local observation time' : 'Client-confirmed death · client UTC time' : event.type === 'manualCorrection' ? 'Correction' : 'Manual kill'}</div></div>${event.undone ? '<span class="history-state">Undone</span>' : timerFor(event.bossId).eventId === event.id ? `<button class="button small" data-undo="${event.id}">Undo</button>` : '<span class="history-state">Earlier record</span>'}</div>`).join('') : '<div class="empty-list">No kills recorded yet.</div>';
 }
 function settings() {
   $('sighting-toggle').checked = state.settings.sightingAlerts; $('sighting-audio-toggle').checked = state.settings.sightingAudio;
-  $('socket-path').value = state.settings.socketPath;
   $('audio-toggle').checked = state.settings.audio; $('preview-sound').disabled = !state.settings.audio;
   $('motion-toggle').checked = state.settings.reducedMotion; $('topmost-toggle').checked = state.settings.topmost;
   $('lead-select').value = String(state.settings.leadSeconds); document.body.classList.toggle('reduce-motion', state.settings.reducedMotion);
@@ -246,7 +245,7 @@ const observer = new ClientObserver(records, {
   kill: observedKill,
   sighting: fact => {
     if (!ready || blocked || !state.settings.sightingAlerts || !fact.candidates.some(record => state.favorites.includes(record.id))) return false;
-    const text = `${fact.name} · ${fact.map}${fact.candidates.length > 1 ? ' (part unknown)' : ''} · alive in camera view`;
+    const text = `${fact.name} · ${fact.map}${fact.candidates.length > 1 ? ' (part unknown)' : ''} · alive in client view`;
     toast(text); if (bridge) send({ type: 'sightingAlert', message: text, audio: state.settings.sightingAudio }); else if (state.settings.sightingAudio) chime();
     return true;
   },
@@ -265,11 +264,23 @@ function clientStatus(message) {
   $('connect-client').disabled = connecting || connected; $('disconnect-client').disabled = !connecting && !connected;
 }
 $('favorite-filter').onclick = () => { ui.favorites = !ui.favorites; $('favorite-filter').setAttribute('aria-pressed', String(ui.favorites)); $('favorite-filter').classList.toggle('active', ui.favorites); renderList(); };
-$('socket-path').onchange = event => { state.settings.socketPath = event.target.value.trim(); save(); };
+$('refresh-clients').onclick = () => {
+  if (!bridge) { toast('Game observation is available in the Windows desktop app.'); return; }
+  $('refresh-clients').disabled = true; send({ type: 'refreshClients' });
+};
+function clientList(clients) {
+  const selected = $('game-process').value;
+  $('game-process').innerHTML = clients.length ? clients.map(item => `<option value="${Number(item.pid)}" ${item.supported ? '' : 'disabled'}>${escaped(item.label)}</option>`).join('') : '<option value="">No Main.exe found · start the game and refresh</option>';
+  const supported = clients.filter(item => item.supported);
+  if (supported.some(item => String(item.pid) === selected)) $('game-process').value = selected;
+  else $('game-process').value = supported.length ? String(supported[0].pid) : '';
+  $('refresh-clients').disabled = false;
+}
 $('connect-client').onclick = () => {
-  if (!bridge) { toast('The client connection is available in the Windows desktop app.'); return; }
-  state.settings.socketPath = $('socket-path').value.trim(); save();
-  clientStatus({ status: 'connecting', message: 'Connecting to the local client…' }); send({ type: 'connectClient', path: state.settings.socketPath });
+  if (!bridge) { toast('Game observation is available in the Windows desktop app.'); return; }
+  const pid = Number($('game-process').value);
+  if (!Number.isSafeInteger(pid) || pid <= 0) { toast('Start the game and refresh the client list first.'); return; }
+  clientStatus({ status: 'connecting', message: 'Checking the installed client build…' }); send({ type: 'connectClient', pid });
 };
 $('disconnect-client').onclick = () => send({ type: 'disconnectClient' });
 $('review-list').onclick = event => {
@@ -289,6 +300,7 @@ if (bridge) {
     else if (message.type === 'alertError' && !blocked) warn(message.message);
     else if (message.type === 'alert') toast(message.message);
     else if (message.type === 'clientStatus') clientStatus(message);
+    else if (message.type === 'clientList') clientList(message.clients);
     else if (message.type === 'clientSnapshot') observer.snapshot(message.payload);
     else if (message.type === 'clientEvents') observer.events(message.payload.events);
     else if (message.type === 'flushState') { save(); send({ type: 'flushComplete', requestId: message.requestId }); }

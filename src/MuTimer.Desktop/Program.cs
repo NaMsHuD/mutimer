@@ -102,7 +102,8 @@ public sealed class TimerWindow : Window
                     Send(new { type = "stateSaved" }); break;
                 case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
                 case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 860 : 1240; Height = message.GetProperty("enabled").GetBoolean() ? 650 : 900; break;
-                case "connectClient": await ConnectClient(message.GetProperty("path").GetString() ?? ""); break;
+                case "refreshClients": Send(new { type = "clientList", clients = await Task.Run(BlessProcessClient.Discover) }); break;
+                case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
                 case "sightingAlert":
                     if (!accepted || blocked) break;
@@ -123,18 +124,18 @@ public sealed class TimerWindow : Window
         if (clientTask is not null) await clientTask;
         clientCancellation?.Dispose(); clientCancellation = null; clientTask = null;
     }
-    private async Task ConnectClient(string path)
+    private async Task ConnectClient(int pid)
     {
         if (!accepted || blocked) { Send(new { type = "clientStatus", status = "disconnected", message = "Resolve the storage error before automatic recording." }); return; }
         await StopClient();
         clientCancellation = new CancellationTokenSource(); var cancellation = clientCancellation.Token;
-        Send(new { type = "clientStatus", status = "connecting", message = "Connecting to the local client…" });
+        Send(new { type = "clientStatus", status = "connecting", message = "Checking the installed client build…" });
         clientTask = Task.Run(async () => {
             void Publish(object value) => Dispatcher.BeginInvoke(new Action(() => { if (!quitting && !cancellation.IsCancellationRequested) Send(value); }));
-            using var client = new ControlSocketClient(Publish);
-            try { await client.RunAsync(path, cancellation); }
+            using var client = new BlessProcessClient(Publish);
+            try { await client.RunAsync(pid, cancellation); }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-            catch (Exception error) { Publish(new { type = "clientStatus", status = "disconnected", message = "Observation stopped: " + error.Message + " A compatible socket-enabled client must be running. Missed kills are unknown." }); }
+            catch (Exception error) { Publish(new { type = "clientStatus", status = "disconnected", message = "Observation stopped: " + error.Message }); }
         });
     }
     private void Export(JsonElement payload)

@@ -1,0 +1,67 @@
+# Analysis of the supplied Bless executables
+
+These findings supersede the assumption that sven-n/MuMain is the exact installed source. Analysis was static: neither uploaded executable was launched. Native functions were disassembled with Capstone and decompiled with Ghidra; the launcher's managed code was decompiled with ILSpy. This recovers relevant behavior, not the original complete source project or symbols.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Main.exe | 6,324,224 | `cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7` |
+| Launcher.exe | 1,367,040 | `a18e98f406f1031fa5b416f5734d55be0a4103df742e4df93fc444ee95050314` |
+
+Main is native x86 MSVC code, with PE image base `00400000`, stripped relocations and image size `08858000`. The launcher is mixed native / C++/CLI .NET code. Its launch handlers start Main.exe without enabling a developer socket.
+
+## Death and removal are different operations
+
+The native death handler at **00651b30** reads the victim's network object key, calls the lookup at **0069a250**, and writes the floating-point value **1.0** at character offset **0x34**. Initialization at **00692980** writes zero to that field. The character lookup iterates **400** entries, with a **0x570 (1,392 byte)** stride, using the character pointer at **077c2860** and object key at offset **0x7a**.
+
+The decisive instruction sequence at **00651b4f** is:
+
+```text
+read packet victim key from bytes 3/4
+call 0069a250
+imul edi, eax, 570
+add edi, [077c2860]
+mov dword ptr [edi+34], 3f800000  ; float 1.0
+```
+
+Viewport removal at **00651960** calls **00699750** with the removed object's key. That function finds its allocated character entry and clears object Live at **character+308**. It does not assign the death counter. Consequently, removal alone provides no evidence of death.
+
+## Recovered character layout
+
+Offsets below are hexadecimal and relative to each character, except the global addresses.
+
+| Field | Address / offset | Evidence |
+| --- | --- | --- |
+| Character array pointer | `077c2860` | Character lookup, initialization and render loops |
+| Hero pointer | `077c2864` | Death handler compares victim with hero |
+| Map number | `009ea03c` | Native map branches and death handler |
+| Scene number | `009ea174`, world = `5` | World rendering branches, including `004a55d0` |
+| Death counter | `34`, float | `00651b30`, `00692980` |
+| Name | `4a`, 32 ANSI bytes | `006bdce0` copies the runtime monster name here; movement byte begins at `6a` |
+| Object key | `7a`, signed 16-bit nonnegative | `0069a250` |
+| Monster type | `80`, unsigned 16-bit | Monster lookup `0069a290` |
+| Tile X / Y | `b4` / `b8`, 32-bit integers | Initialization `00692980` |
+| Allocated/live flag | `308`, byte | Initialization and removal |
+| Render-visible flag | `310`, byte | Initialization and render loops, including `0044db80` |
+| Kind | `31a`, monster = `2` | Assignments at `006bddc0`, `006bdeed`, `006be027`; render branch in `0069af50` |
+
+These are an exact-build profile, not transferable offsets for other Main.exe versions. Runtime English monster names are matched to the timer catalogue; no boss type numbers or Dungeon boundaries are guessed. A living instance must have been sampled before its death state can start a timer.
+
+## Bless map names
+
+Map-name function **007b2c40** has literal custom names: **46 Bless Arena**, **106 Ruined Lorencia**, **107 Hell Dungeon**, **108 Snowstorm Devias**, **109 Jungle Noria**, **110 Arkania**, **118 Land of Trial 2**, **119 Land of Trial 3**. Other relevant maps use localized text IDs. For example, map 31 uses text ID `3b`; map 51 uses `73d`; map 56 uses `73e`.
+
+Text lookup **00423880** searches the `std::map<int,std::string>` at **0851c988**. Nodes use left/parent/right pointers at 0/4/8, nil byte at `d`, key at `10`, and string at `14`. String length/capacity are at node `24`/`28`; capacity below 16 uses the inline buffer. The adapter reads those labels from the running English client. Unknown or unreadable labels do not produce automatic timers.
+
+The executable does not establish the user-defined dividing boundary between Dungeon parts 1 and 2. Reference warp coordinates still cannot assign those timers automatically.
+
+## Launcher messages and network records
+
+The launcher accepts WM_COPYDATA notifications and stores its window handle in Settings.ini. Main's death handler sends a notification only when the victim equals the hero: the recovered text is **“You have been killed!”**. This is player-death IPC, not a boss telemetry feed.
+
+Main contains `BLESS-RECORD-V2`, `BLESS-CLIENT-PROOF-V2`, and session direction labels. The recovered receive wrapper at **00640f50** authenticates version-2 records, checks counters, and copies their payload from offset 14 with a trailing 32-byte authenticator removed. This establishes an authenticated wrapper; it does **not** establish that every payload is encrypted. Inner MU C3/C4 frames can still involve legacy encryption. No session keys or login credentials were extracted. A generic classic-MU packet parser would need additional framing support and live validation.
+
+The implemented adapter instead reads decoded state using Windows VM_READ / QUERY_LIMITED_INFORMATION access. It does not patch the game, inject code, request debug rights, write to its process, alter launcher IPC, or require a packet-capture driver.
+
+## Validation limits
+
+Static evidence supports the listed fields and their distinction. Automated fixture tests cover state transitions and parsing. The Linux cloud environment cannot validate Windows process permissions, the live game's name population, every boss's death handling, sighting behavior, or missed events under load. This is a candidate integration for the supplied build, pending live Windows testing. The client cannot reveal kills the server does not send to it; polling can also miss transitions between samples.

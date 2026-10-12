@@ -27,8 +27,9 @@ class ClientObserver {
       // A corpse present at startup is not a new observed death.
       if (object.alive === false) this.dead.add(object.id);
       const candidates = this.candidates(object.name);
-      if (this.armed && !tracked.sighted && !tracked.dead && object.alive === true && object.pixel &&
-          Number.isFinite(object.pixel.x) && Number.isFinite(object.pixel.y) && candidates.length) {
+      const inView = object.in_view === true || (object.in_view === undefined && object.pixel &&
+        Number.isFinite(object.pixel.x) && Number.isFinite(object.pixel.y));
+      if (this.armed && !tracked.sighted && !tracked.dead && object.alive === true && inView && candidates.length) {
         tracked.sighted = this.callbacks.sighting({ name: object.name, map: this.map, candidates, objectId: object.id });
       }
     }
@@ -58,7 +59,8 @@ class ClientObserver {
       this.dead.add(victim.id);
       const tracked = this.objects.get(victim.id); if (tracked) tracked.dead = true;
       const fact = { id: `${this.session}:${event.seq}`, name: victim.name, map: this.map, at, objectId: victim.id,
-        position: victim.position ?? null, candidates: candidates.map(record => record.id) };
+        position: victim.position ?? null, candidates: candidates.map(record => record.id),
+        captureMethod: event.capture_method ?? 'control-socket', timing: event.timing ?? 'client-event', pollMs: event.poll_ms ?? null };
       if (candidates.length === 1) this.callbacks.kill(candidates[0].id, fact);
       else this.callbacks.review(fact); // No guessed Dungeon region.
     }

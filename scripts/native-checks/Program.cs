@@ -1,0 +1,78 @@
+using System.Buffers.Binary;
+using System.Text;
+using System.Text.Json;
+using MuTimer;
+
+int checks = 0;
+void Check(bool condition, string name) { if (!condition) throw new Exception(name); checks++; Console.WriteLine("PASS " + name); }
+byte[] Table(float dead = 0, int slot = 1, int id = 20, string name = "Bullfighter Conqueror", byte live = 1, byte kind = 2)
+{
+    var bytes = new byte[BlessClientProfile.TableSize]; int offset = slot * BlessClientProfile.CharacterSize;
+    BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(offset + BlessClientProfile.Key), (short)id);
+    BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(offset + BlessClientProfile.MonsterType), 799);
+    BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(offset + BlessClientProfile.Dead), BitConverter.SingleToInt32Bits(dead));
+    BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(offset + BlessClientProfile.TileX), 125);
+    BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(offset + BlessClientProfile.TileY), 130);
+    Encoding.ASCII.GetBytes(name).CopyTo(bytes, offset + BlessClientProfile.Name);
+    bytes[offset + BlessClientProfile.Live] = live; bytes[offset + BlessClientProfile.Kind] = kind;
+    bytes[offset + BlessClientProfile.Visible] = 1; return bytes;
+}
+var alive = Table(); var corpse = Table(1); var absent = Table(live: 0);
+List<MonsterObservation> Parse(byte[] a, byte[]? b = null) => BlessMemoryParser.ParseStable(a, b ?? a);
+var monster = Parse(alive).Single();
+Check(monster.Alive && monster.Visible && monster.Id == 20 && monster.Name == "Bullfighter Conqueror" && monster.X == 125, "actual x86 layout decodes alive monster");
+Check(!Parse(corpse).Single().Alive && Parse(absent).Count == 0 && Parse(Table(kind: 1)).Count == 0, "dead, removed and player states stay distinct");
+Check(Parse(alive, corpse).Count == 0 && Parse(alive, Table(id: 21)).Count == 0 && Parse(alive, Table(name: "Soldier")).Count == 0, "torn death or identity reads rejected");
+Check(Parse(Table(float.NaN)).Count == 0 && Parse(Table(-1)).Count == 0, "invalid death fields rejected");
+bool incomplete = false; try { Parse(new byte[10]); } catch (InvalidDataException) { incomplete = true; }
+Check(incomplete, "partial tables rejected");
+var duplicate = (byte[])alive.Clone(); alive.AsSpan(BlessClientProfile.CharacterSize, BlessClientProfile.CharacterSize).CopyTo(duplicate.AsSpan(2 * BlessClientProfile.CharacterSize));
+bool duplicateRejected = false; try { Parse(duplicate); } catch (InvalidDataException) { duplicateRejected = true; }
+Check(duplicateRejected, "duplicate live IDs rejected");
+
+DateTimeOffset utc = DateTimeOffset.Parse("2026-10-12T10:00:00Z");
+ObservationBatch Sample(BlessObservationTracker tracker, byte[] bytes, long tick, int map = 106, ulong hero = 123, int scene = 5, bool active = true) =>
+    tracker.Observe(scene, map, map == 106 ? "Ruined Lorencia" : "Dungeon", hero, active, Parse(bytes), tick, utc.AddMilliseconds(tick));
+string[] Events(ObservationBatch batch) => JsonSerializer.SerializeToElement(batch.Events).EnumerateArray().Select(item => item.GetProperty("event").GetString()!).ToArray();
+var tracker = new BlessObservationTracker();
+Check(Sample(tracker, corpse, 100).DeathCount == 0, "startup corpse is baseline only");
+Sample(tracker, alive, 200);
+var killed = Sample(tracker, corpse, 300);
+Check(killed.DeathCount == 1 && Events(killed).Contains("killed") && Sample(tracker, Table(2), 400).DeathCount == 0, "one death per alive to dead transition");
+Check(Sample(tracker, absent, 500).DeathCount == 0 && Sample(tracker, corpse, 600).DeathCount == 0, "disappearance and returning corpse never count as kills");
+Sample(tracker, alive, 700); Check(Sample(tracker, corpse, 800).DeathCount == 1, "new alive generation can die again");
+Sample(tracker, alive, 900); Check(Sample(tracker, corpse, 2500).DeathCount == 0, "long polling gap discards baseline");
+Sample(tracker, alive, 2600); Check(Sample(tracker, corpse, 2700, map: 1).DeathCount == 0, "map changes do not replay deaths");
+Sample(tracker, alive, 2800); Check(Sample(tracker, corpse, 2900, hero: 456).DeathCount == 0, "character changes discard baseline");
+Sample(tracker, alive, 3000); Check(Sample(tracker, Table(1, slot: 2), 3100).DeathCount == 0, "slot reuse cannot inherit prior identity");
+Sample(tracker, alive, 3200); Check(Sample(tracker, Table(1, name: "Soldier"), 3300).DeathCount == 0, "name change cannot inherit prior identity");
+Sample(tracker, alive, 3400); var noWorld = Sample(tracker, corpse, 3500, scene: 4);
+Check(noWorld.DeathCount == 0 && JsonSerializer.SerializeToElement(noWorld.Snapshot).GetProperty("nearby").GetArrayLength() == 0, "character selection scene clears observations");
+var hidden = Sample(new BlessObservationTracker(), alive, 100, active: false);
+Check(!JsonSerializer.SerializeToElement(hidden.Snapshot).GetProperty("nearby")[0].GetProperty("in_view").GetBoolean(), "background game cannot produce sighting notifications");
+var localEvent = JsonSerializer.SerializeToElement(killed.Events).EnumerateArray().Single(item => item.GetProperty("event").GetString() == "killed");
+Check(localEvent.GetProperty("timing").GetString() == "local-observation" && localEvent.GetProperty("time").GetString() == utc.AddMilliseconds(300).ToString("O"), "death timestamp explicitly uses local observation time");
+
+// Exercise the installed client's std::map<int,std::string> text lookup with real node offsets.
+var memory = new Dictionary<uint, byte[]>(); uint head = 0x10000, root = 0x20000, right = 0x30000, text = 0x40000;
+byte[] Header(uint parent) { var b = new byte[12]; BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(4), parent); return b; }
+byte[] Node(int key, string name, uint next = 0)
+{
+    var b = new byte[0x2c]; BinaryPrimitives.WriteUInt32LittleEndian(b, head);
+    BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(8), next == 0 ? head : next);
+    BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(0x10), key);
+    BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(0x24), name.Length);
+    BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(0x28), name.Length < 16 ? 15 : 31);
+    if (name.Length < 16) Encoding.ASCII.GetBytes(name).CopyTo(b, 0x14);
+    else { BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(0x14), text); memory[text] = Encoding.ASCII.GetBytes(name); }
+    return b;
+}
+var tree = new byte[4]; BinaryPrimitives.WriteUInt32LittleEndian(tree, head); memory[BlessClientProfile.TextTree] = tree;
+memory[head] = Header(root); memory[root] = Node(31, "Dungeon", right); memory[right] = Node(37, "Abyssal Sanctuary");
+byte[] Read(uint address, int size) => memory[address].AsSpan(0, size).ToArray();
+Check(BlessMapNames.Resolve(1, Read) == "Dungeon" && BlessMapNames.Resolve(7, Read) == "Abyssal Sanctuary", "localized map lookup handles inline and heap strings");
+Check(BlessMapNames.Resolve(106, (_, _) => throw new Exception()) == "Ruined Lorencia" && BlessMapNames.Resolve(118, Read) == "Land of Trial 2", "Bless custom map IDs use binary-derived labels");
+Check(BlessMapNames.Resolve(2, Read) is null && BlessMapNames.Resolve(200, Read) is null, "unknown map label never guessed");
+BinaryPrimitives.WriteUInt32LittleEndian(memory[root].AsSpan(8), root);
+Check(BlessMapNames.Resolve(7, Read) is null, "cyclic text tree fails closed");
+Console.WriteLine($"{checks}/{checks} native model checks passed. Windows process reads remain untested here.");

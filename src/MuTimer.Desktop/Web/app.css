@@ -211,7 +211,7 @@
     .favorite-star.active { color: var(--mint); }
     .filters { flex-wrap: wrap; }
     .connection-row { padding: 20px 0; }
-    .connection-row input { width: 100%; margin: 13px 0; background: #141b17; color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 10px; }
+    .connection-row input, .connection-row select { width: 100%; margin: 13px 0; background: #141b17; color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 10px; }
     .connection-row .setting-actions { justify-content: flex-start; margin-bottom: 10px; }
     .review-row { border-color: #695839; margin-bottom: 14px; }
     .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
