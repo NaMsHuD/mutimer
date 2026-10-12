@@ -1,0 +1,2 @@
+76e4f3035626cdefbf9d58f5187b7844ccc8514f9adf7f59dddbfd967102edf4  MuTimer-0.3.0-windows-x64.zip
+7fd3523148a80f282edfbc14a602ad265933bf1ce7c31f6068ad753a0350b904  MuTimer-0.3.0-source.zip
