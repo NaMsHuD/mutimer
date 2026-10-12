@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Dungeon",
+    "sub": "Dungeon",
+    "gate": 2,
+    "flag": 2,
+    "map": 1,
+    "rectangle": [
+      107,
+      247,
+      110,
+      247
+    ],
+    "target_gate": 0
+  },
+  {
+    "name": "Dungeon2",
+    "sub": "Dungeon2",
+    "gate": 6,
+    "flag": 2,
+    "map": 1,
+    "rectangle": [
+      231,
+      126,
+      234,
+      127
+    ],
+    "target_gate": 0
+  },
+  {
+    "name": "Dungeon3",
+    "sub": "Dungeon3",
+    "gate": 10,
+    "flag": 2,
+    "map": 1,
+    "rectangle": [
+      3,
+      83,
+      4,
+      86
+    ],
+    "target_gate": 0
+  }
+]

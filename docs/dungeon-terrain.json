@@ -1,0 +1,57 @@
+{
+  "asset_sha256": "28ceef72610a7ab87b53167469a1c34afeefb5cf49358eca0156945e9c82b97f",
+  "header": [
+    0,
+    2,
+    255,
+    255
+  ],
+  "counts": {
+    "4": 11994,
+    "12": 4660,
+    "8": 21592,
+    "0": 27289,
+    "14": 1
+  },
+  "integrity_sentinel_227_120": 4,
+  "dungeon_part_boundary": "unverified",
+  "reference_warp_destinations": [
+    {
+      "name": "Dungeon",
+      "gate": 2,
+      "map": 1,
+      "rectangle": [
+        107,
+        247,
+        110,
+        247
+      ]
+    },
+    {
+      "name": "Dungeon2",
+      "gate": 6,
+      "map": 1,
+      "rectangle": [
+        231,
+        126,
+        234,
+        127
+      ]
+    },
+    {
+      "name": "Dungeon3",
+      "gate": 10,
+      "map": 1,
+      "rectangle": [
+        3,
+        83,
+        4,
+        86
+      ]
+    }
+  ],
+  "reference_asset_hashes": {
+    "gate.bmd": "dfcd55e110a49985ded2fda42b9bdf43274bf9929f5590b594c9566b747f8640",
+    "MoveReq_eng.bmd": "bbd2c2ec01842f9b296fe21ca0f8d4e815e95ac025277edeec6161afbe74c81c"
+  }
+}

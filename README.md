@@ -1,0 +1,52 @@
+# MuTimer — Asgard / English
+
+Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
+
+## Run
+
+Extract the complete Windows ZIP and open **MuTimer.exe**. The package includes .NET. Microsoft Edge **WebView2 Evergreen Runtime** is required and normally present on Windows 11; if missing, use Microsoft's official WebView2 installer. This is an unsigned build. Native launch and tray behavior need testing on Windows; the build and interface checks run in Linux.
+
+Select a location, then a boss, and record a kill. Closing the window hides it to the tray and keeps reminders running; choose **Quit** from the tray menu to stop it. Timers, settings and backup files live in `%LOCALAPPDATA%\MuTimer`.
+
+## Location rules
+
+- Maps are grouped alphabetically, with natural part numbering. Within a map, shorter configured intervals come first.
+- Dungeon **1 and 2 each have one Ancient Lord E and one Ancient Lord D**. Recording one affects that part only. The user confirmed that their split differs from the reference Dungeon/Dungeon2/Dungeon3 warp sections; those labels do not determine the timer parts.
+- Other Dungeon bosses remain under the general Dungeon heading. Their parts were not supplied.
+- The user confirmed Ancient Lord A's unnumbered Land of Trial means **Land of Trial 1**.
+- Condor Beast uses the supplied **approximate 3–7 hour window**. Window opening/closing never asserts a confirmed spawn.
+- Asteroth is **Daily**, with its exact spawn time unknown. No kill-relative 24-hour countdown is invented.
+- `~` and the supplied Pyrelord/Sea Shogun uncertainty markers are retained. No numeric probability is inferred.
+- Ragehorn `1.3h` equals **1 h 18 min**.
+
+Existing compatible timer timestamps retain their saved rule snapshots. Older undivided Dungeon E/D records are preserved for review, rather than copied into both new parts. Exports retain the original older state. Unsupported or damaged saved data is not overwritten.
+
+**Optional automatic observations are implemented through MuMain's local control socket.** Star bosses to favorite them, then enable sighting notifications/beeps in Settings. Death events automatically record matched bosses; viewport removal never counts as a kill. This requires a compatible client built with `ENABLE_CONTROL_SOCKET=ON`, launched with `MU_CONTROL_SOCKET`, and the included extended-death patch applied. Installing this timer alone does not enable detection in an ordinary game build.
+
+See [automatic-detection.md](docs/automatic-detection.md) for source evidence, the client patch and Windows connection instructions. Live Bless behavior and Windows launch remain untested. Coverage is limited to events this client receives; realm-wide 100% detection needs a server feed. Dungeon part boundaries are unverified, so Dungeon Ancient Lord deaths preserve their timestamp in History until you choose a part. Map timers represent the latest observed kill, not every independent spawn instance.
+
+## Development
+
+Install the pinned .NET SDK **10.0.401**. The UI has no framework or runtime package dependencies. WebView2 SDK **1.0.4258.31** is pinned in the desktop project.
+
+```sh
+python3 scripts/build-catalogue.py
+python3 scripts/sync-web.py
+dotnet build src/MuTimer.Desktop/MuTimer.Desktop.csproj -c Release
+```
+
+On Windows:
+
+```powershell
+dotnet run --project src/MuTimer.Desktop/MuTimer.Desktop.csproj
+```
+
+Linux cross-publish:
+
+```sh
+bash scripts/publish-windows.sh
+```
+
+Browser regression checks use Node with Playwright 1.62.1 and Chromium. Run `node scripts/ui-checks.cjs` (set `MUTIMER_CHROMIUM` if Chromium is not at `/usr/bin/chromium`). After that, run `dotnet run --project scripts/state-checks/StateChecks.csproj -- artifacts/UI-state.json` for native persistence and reminder checks using the actual interface's state. Observer checks: `node scripts/observer-ui-checks.cjs` and `dotnet run --project scripts/observer-checks/ObserverChecks.csproj`. These use controlled fixtures and actual local sockets; they do not validate a live Bless connection.
+
+The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.

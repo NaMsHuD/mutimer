@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>MU Timer · Asgard</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="concept-banner"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Asgard · English · local companion</div>
+  <div class="app" id="app">
+    <aside class="sidebar" aria-label="Application navigation">
+      <div class="brand"><span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 16V7l7 9 7-9v9M5 7v10M19 7v10"/><path d="M9 20h6"/></svg></span><div class="brand-text"><div class="brand-name">MU TIMER</div><div class="brand-sub">A QUIETER HUNT</div></div></div>
+      <nav class="nav" aria-label="Main">
+        <button class="nav-button active" data-page="timers" aria-current="page" title="Timers"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><span>Timers</span><span class="nav-counter" id="nav-count">81</span></button>
+        <button class="nav-button" data-page="history" title="History"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7a9 9 0 1 1-1 9M4 3v5h5M12 7v5l3 2"/></svg><span>History</span></button>
+        <button class="nav-button" data-page="settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 3-.5 3-2 .9-2.5-1.1-2 3 2 2v2.4l-2 2 2 3L7.5 17l2 .9.5 3h4l.5-3 2-.9 2.5 1.1 2-3-2-2v-2.4l2-2-2-3-2.5 1.1-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
+      </nav>
+      <div class="nav-label">YOUR PROFILE</div>
+      <div class="profile"><div class="profile-name"><span class="realm-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 7 4v6c0 4-7 8-7 8s-7-4-7-8V7Z"/><path d="m9 12 2 2 4-4"/></svg></span>Asgard</div><div class="profile-meta">Bless GS · English client</div></div>
+      <div class="sidebar-foot"><strong>Built around your game.</strong>Observation first.<br>Less clicking, more playing.</div>
+    </aside>
+    <main class="content">
+      <div class="topbar"><div class="breadcrumb"><span>WORKSPACE</span><span class="slash">/</span><strong>Asgard</strong><span class="slash">/</span><span id="breadcrumb-page">Timers</span></div><button class="button" id="focus-toggle" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>Focus view</span></button></div>
+
+      <section id="timers-page" aria-labelledby="timers-heading">
+        <div class="page-heading"><div><div class="eyebrow">YOUR BOSS ROTATION</div><h1 id="timers-heading">By location.</h1><p class="subtitle">The timings that matter, without the noise.</p></div><div class="clock"><div class="clock-value" id="display-clock"></div><div class="clock-label">Local time · Europe/Riga</div></div></div>
+        <div class="watcher paused" id="watcher"><div class="watcher-left"><div><div class="watcher-title"><span class="status-dot"></span><span id="observer-title">Manual timer mode</span></div><div class="watcher-sub" id="observer-message">Connect a compatible client in Settings to observe kills and favorite bosses.</div></div></div><span class="demo-chip" id="storage-indicator">Loading…</span></div><div id="storage-warning" class="storage-warning" role="alert" hidden></div>
+        <div class="workspace">
+          <div class="list-panel">
+            <div class="list-toolbar"><div class="filters" aria-label="Boss categories"><button class="filter active" data-filter="all" aria-pressed="true">All</button><button class="filter" data-filter="ancient" aria-pressed="false">Ancient / Set</button><button class="filter" data-filter="shard" aria-pressed="false">Condor shards</button><button class="filter" data-filter="high-value" aria-pressed="false">High value</button><button class="filter favorite-filter" id="favorite-filter" aria-pressed="false">☆ Favorites</button></div></div>
+<div class="location-toolbar"><label class="location-select-label">Location<select id="location-filter" aria-label="Spawn location"><option value="all">All locations</option></select></label><label class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="boss-search" type="search" placeholder="Find a boss or location" aria-label="Find a boss or location"></label></div>
+            <div class="list-labels"><span>BOSS / SPAWN LOCATION</span><span>NEXT STATUS</span></div>
+            <div class="boss-list" id="boss-list" aria-label="Boss and map group timers"></div>
+            <div class="compact-actions"><button class="button primary" id="compact-record">Record kill now</button><button class="button" id="compact-correct">Correct time</button></div><div class="list-summary"><span id="list-summary"></span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Separate timers for each location</span></div>
+          </div>
+          <aside class="inspector" id="inspector" aria-label="Selected boss details"></aside>
+        </div>
+        <div class="rules-footnote"><p>Intervals follow your supplied list. “~” stays approximate; Condor Beast uses the supplied 3–7 h window. Asteroth’s daily time is not specified. Timer expiry does not confirm a spawn.</p></div>
+</section>
+
+      <section id="history-page" class="history-panel" aria-labelledby="history-heading" hidden>
+        <div class="page-heading"><div><div class="eyebrow">NOTICE → TIMER → CORRECTION</div><h1 id="history-heading">Nothing hidden.</h1><p class="subtitle">See what changed. Put it back when a notice was wrong.</p></div><span class="demo-chip">LOCAL HISTORY</span></div>
+        <div class="section-heading"><div><h2>Recent observations</h2><p>Saved locally, including corrections and undo.</p></div></div>
+        <div id="review-list" class="history-list"></div><div class="history-list" id="history-list"></div>
+        <div class="rules-footnote"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><p>Undo restores the previous kill time. If a newer notice exists for the same boss, undo that one first. Each record belongs to one boss and location.</p></div>
+      </section>
+
+      <section id="settings-page" class="settings-panel" aria-labelledby="settings-heading" hidden>
+        <div class="page-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h1 id="settings-heading">Quiet by default.</h1><p class="subtitle">A few useful controls. The game stays front and center.</p></div><button class="button" id="export-backup">Export backup</button></div>
+        <div class="section-heading"><div><h2>Alerts</h2><p>One quiet reminder before a timer estimate or window opens.</p></div></div>
+        <div class="settings-group">
+          <div class="setting-row"><div><label for="audio-toggle" class="setting-title">Gentle audio alert</label><div class="setting-description">One short chime before the listed or approximate nominal estimate.</div></div><div class="setting-actions"><button class="button small" id="preview-sound" disabled>Play preview</button><input class="switch" id="audio-toggle" type="checkbox" aria-label="Gentle audio alert"></div></div>
+          <div class="setting-row"><div><label for="lead-select" class="setting-title">Timer heads-up</label><div class="setting-description">A reminder to prepare, rather than a claim that a boss has spawned.</div></div><select id="lead-select"><option value="60">1 minute</option><option value="180" selected>3 minutes</option><option value="300">5 minutes</option></select></div>
+        </div>
+        <div class="section-heading"><div><h2>Client observations</h2><p>Decoded death events start timers. Favorites can alert when alive and in camera view.</p></div></div>
+        <div class="settings-group">
+          <div class="setting-row"><div><label for="sighting-toggle" class="setting-title">Favorite sighting notifications</label><div class="setting-description">One alert per observed appearance. A sighting does not confirm a new spawn.</div></div><input class="switch" id="sighting-toggle" type="checkbox" aria-label="Favorite sighting notifications"></div>
+          <div class="setting-row"><div><label for="sighting-audio-toggle" class="setting-title">Beep for favorites</label><div class="setting-description">Separate from timer reminder audio.</div></div><input class="switch" id="sighting-audio-toggle" type="checkbox" aria-label="Beep for favorites"></div>
+          <div class="connection-row"><label for="socket-path" class="setting-title">Local client socket path</label><p class="setting-description">Requires a MuMain build with its control socket enabled and the extended death patch applied. Ordinary builds do not expose this connection.</p><input id="socket-path" type="text" maxlength="104" placeholder="C:\MuTimer\game.sock" autocomplete="off" spellcheck="false"><div class="setting-actions"><button class="button primary" id="connect-client">Connect client</button><button class="button" id="disconnect-client" disabled>Disconnect</button></div><p class="setting-description" id="connection-status" role="status">Not connected. No video is saved.</p></div>
+        </div>
+        <div class="section-heading"><div><h2>Display</h2><p>Readable in a quick glance, comfortable on a second screen.</p></div></div>
+        <div class="settings-group">
+          <div class="setting-row"><div><label for="topmost-toggle" class="setting-title">Stay on top</label><div class="setting-description">Keep the companion window above other windows.</div></div><input class="switch" id="topmost-toggle" type="checkbox" aria-label="Stay on top"></div>
+          <div class="setting-row"><div><label for="motion-toggle" class="setting-title">Reduce motion</label><div class="setting-description">Remove subtle UI transitions. Your system preference is also respected.</div></div><input class="switch" id="motion-toggle" type="checkbox" aria-label="Reduce motion"></div>
+        </div>
+        <div class="privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7Z"/><path d="m8 12 3 3 5-6"/></svg><div><h3>Local timers. No footage.</h3><p>Timer records and settings stay on this computer. The optional client connection reads decoded events and nearby monsters; account, inventory and chat are not saved. No footage is captured. Closing to the tray keeps the desktop app running; choose Quit in its tray menu to stop it.</p></div></div>
+        <div class="rules-footnote"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/><path d="M12 9v5M12 17h.01"/></svg><p>Your configuration takes precedence over the earlier research draft. Pyrelord Unchained and Sea Shogun retain the supplied uncertainty note.</p></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text" id="toast-text"></span><button class="button ghost small" id="toast-undo" hidden>Undo</button><button class="toast-close" id="toast-close" aria-label="Dismiss notification"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <dialog id="correction-dialog" aria-labelledby="correction-heading"><form id="correction-form"><h2 id="correction-heading">Correct the kill time.</h2><p>Record the kill time for this selected boss and location only.</p><label for="minutes-ago">How many minutes ago was the kill?</label><input id="minutes-ago" type="number" min="0" max="10080" step="0.1" value="0" required><div class="dialog-actions"><button class="button" id="cancel-correction" type="button">Cancel</button><button class="button primary" type="submit">Apply correction</button></div></form></dialog>
+  <script id="boss-catalogue" type="application/json">{{CATALOGUE}}</script>
+<script src="client-observer.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

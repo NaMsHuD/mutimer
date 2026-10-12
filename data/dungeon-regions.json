@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "status": "unverified",
+  "map_id": 1,
+  "terrain_folder": "World2",
+  "tile_bounds": [
+    0,
+    0,
+    255,
+    255
+  ],
+  "world_units_per_tile": 100,
+  "regions": [],
+  "note": "The user confirmed that Bless Dungeon 1/2 uses a different split from the reference Dungeon/Dungeon2/Dungeon3 warp sections. The actual region coordinates are still unverified. Reference warp destinations and the loader integrity sentinel (227,120) must not be used to assign parts. Automatic part assignment is disabled.",
+  "reference_commit": "21728b1e5b03e0763b38ef9e23f79645e0df7ad2",
+  "terrain_attribute_sha256": "28ceef72610a7ab87b53167469a1c34afeefb5cf49358eca0156945e9c82b97f",
+  "reference_warp_destinations": [
+    {
+      "name": "Dungeon",
+      "sub": "Dungeon",
+      "gate": 2,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        107,
+        247,
+        110,
+        247
+      ],
+      "target_gate": 0
+    },
+    {
+      "name": "Dungeon2",
+      "sub": "Dungeon2",
+      "gate": 6,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        231,
+        126,
+        234,
+        127
+      ],
+      "target_gate": 0
+    },
+    {
+      "name": "Dungeon3",
+      "sub": "Dungeon3",
+      "gate": 10,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        3,
+        83,
+        4,
+        86
+      ],
+      "target_gate": 0
+    }
+  ],
+  "reference_gates": [
+    {
+      "gate": 2,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        107,
+        247,
+        110,
+        247
+      ],
+      "target_gate": 0
+    },
+    {
+      "gate": 3,
+      "flag": 1,
+      "map": 1,
+      "rectangle": [
+        108,
+        248,
+        109,
+        248
+      ],
+      "target_gate": 4
+    },
+    {
+      "gate": 5,
+      "flag": 1,
+      "map": 1,
+      "rectangle": [
+        239,
+        149,
+        239,
+        150
+      ],
+      "target_gate": 6
+    },
+    {
+      "gate": 6,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        231,
+        126,
+        234,
+        127
+      ],
+      "target_gate": 0
+    },
+    {
+      "gate": 7,
+      "flag": 1,
+      "map": 1,
+      "rectangle": [
+        232,
+        127,
+        233,
+        128
+      ],
+      "target_gate": 8
+    },
+    {
+      "gate": 8,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        240,
+        148,
+        241,
+        151
+      ],
+      "target_gate": 0
+    },
+    {
+      "gate": 9,
+      "flag": 1,
+      "map": 1,
+      "rectangle": [
+        2,
+        17,
+        2,
+        18
+      ],
+      "target_gate": 10
+    },
+    {
+      "gate": 10,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        3,
+        83,
+        4,
+        86
+      ],
+      "target_gate": 0
+    },
+    {
+      "gate": 11,
+      "flag": 1,
+      "map": 1,
+      "rectangle": [
+        2,
+        84,
+        2,
+        85
+      ],
+      "target_gate": 12
+    },
+    {
+      "gate": 12,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        3,
+        16,
+        6,
+        17
+      ],
+      "target_gate": 0
+    },
+    {
+      "gate": 13,
+      "flag": 1,
+      "map": 1,
+      "rectangle": [
+        5,
+        34,
+        6,
+        34
+      ],
+      "target_gate": 14
+    },
+    {
+      "gate": 14,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        29,
+        125,
+        30,
+        126
+      ],
+      "target_gate": 0
+    },
+    {
+      "gate": 15,
+      "flag": 1,
+      "map": 1,
+      "rectangle": [
+        29,
+        127,
+        30,
+        127
+      ],
+      "target_gate": 16
+    },
+    {
+      "gate": 16,
+      "flag": 2,
+      "map": 1,
+      "rectangle": [
+        5,
+        32,
+        7,
+        33
+      ],
+      "target_gate": 0
+    }
+  ],
+  "reference_asset_hashes": {
+    "gate.bmd": "dfcd55e110a49985ded2fda42b9bdf43274bf9929f5590b594c9566b747f8640",
+    "MoveReq_eng.bmd": "bbd2c2ec01842f9b296fe21ca0f8d4e815e95ac025277edeec6161afbe74c81c"
+  },
+  "split_confirmation": {
+    "source": "user",
+    "date": "2026-10-12",
+    "relationship": "different_from_reference_warp_sections"
+  },
+  "automatic_part_assignment": false
+}

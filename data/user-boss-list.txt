@@ -1,0 +1,36 @@
+=== ANCIENT / SET ===
+Ancient Lord (E) - 30min - Dungeon 1, Dungeon 2, Ruined Lorencia, Land of Trial 1/2/3
+Ancient Lord (D) - 1h - Dungeon 1, Dungeon 2, Jungle Noria, Land of Trial 1/2/3
+Ancient Lord (C) - 3h - Snowstorm Devias, Land of Trial 1/2/3
+Ancient Lord (B) - 6h - Land of Trial 1/2
+Ancient Lord (A) - 13h - Land of Trial
+Relics of Kundun - 25h - Dungeon, Silent Grounds, Swamp of Peace, Land of Trial 1/2, Kalima 7
+
+=== SHARD OF CONDOR BOSSES ===
+Death Dealer - ~18h - Ruined Lorencia
+Ice Warrior - ~18h - Snowstorm Devias
+Rusthand - ~18h - Jungle Noria
+Pharaoh - 18h - Elbeland
+Elder Dragon - ~16h - Crywolf
+Condor Beast - ~3-7h - Swamp of Peace
+Pyrelord Unchained - ~5h - Balgass Refuge (not 100%)
+Sea Shogun - 6h - Abyssal Sanctuary (not 100%)
+Lava Demon - ~10h - Balgass Refuge
+Golemgeist - ~6h - Swamp of Peace
+
+=== OTHER HIGH VALUE ===
+Bullfighter Conqueror - 30min - Ruined Lorencia
+Corrupted Sylvan - 45min - Jungle Noria
+Ragehorn - 1.3h - Elbeland
+Frost Queen - 1h - Snowstorm Devias
+Metal Balrog - 10min - Ruined Lorencia, Snowstorm Devias
+Soldier - 30min - Arkania, Ruined Lorencia, Jungle Noria, Snowstorm Devias, Elbeland, Dungeon, Hell Dungeon, Kanturu Core, Land of Trial 1/2/3, Stadium, Bless Arena
+Bali - 1h - Arkania, Ruined Lorencia, Jungle Noria, Elbeland, Dungeon, Tarkan, Land of Trial 1/2/3, Stadium, Bless Arena
+Zaikan - 5h - Ruined Lorencia, Tarkan, Stadium
+Armored Goldsmith - 1h - Devias, Snowstorm Devias, Dungeon, Elbeland
+Erohim - 25h - Land of Trial 1/2/3, Bless Arena
+Asteroth - Daily - Bless Arena
+Wukong - 8h - Arkania, Elbeland
+Linhao - 7h - Arkania, Elbeland
+
+# User correction: one Ancient Lord E and one Ancient Lord D in each Dungeon part.

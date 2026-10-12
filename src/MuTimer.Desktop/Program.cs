@@ -1,0 +1,181 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Threading;
+using System.Windows;
+using System.Windows.Threading;
+using System.Collections.Generic;
+using System.Diagnostics;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+using Forms = System.Windows.Forms;
+
+namespace MuTimer;
+
+public static class Program
+{
+    [STAThread]
+    public static void Main() => new Application().Run(new TimerWindow());
+}
+public sealed class TimerWindow : Window
+{
+    private readonly WebView2 web = new();
+    private readonly string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MuTimer");
+    private string StatePath => Path.Combine(folder, "state.json");
+    private string AlertsPath => Path.Combine(folder, "alerts.json");
+    private readonly Forms.NotifyIcon tray;
+    private readonly DispatcherTimer poll;
+    private readonly LoadResult initial;
+    private readonly HashSet<string> delivered;
+    private JsonElement? latest;
+    private bool accepted, blocked, alertsBlocked, quitting, ready;
+    private TaskCompletionSource<bool>? flushing;
+    private string? flushId;
+    private CancellationTokenSource? clientCancellation;
+    private Task? clientTask;
+    public TimerWindow()
+    {
+        Title = "MuTimer · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
+        initial = Storage.Load(StatePath); latest = initial.State; blocked = initial.Blocked;
+        (delivered, alertsBlocked) = Storage.LoadAlerts(AlertsPath);
+        tray = new Forms.NotifyIcon { Text = "MuTimer", Icon = System.Drawing.SystemIcons.Application, Visible = true, ContextMenuStrip = new Forms.ContextMenuStrip() };
+        tray.ContextMenuStrip.Items.Add("Open MuTimer", null, (_, _) => Dispatcher.Invoke(Open));
+        tray.ContextMenuStrip.Items.Add("Quit", null, (_, _) => Dispatcher.InvokeAsync(Quit));
+        tray.DoubleClick += (_, _) => Dispatcher.Invoke(Open);
+        poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => Alerts(), Dispatcher);
+        Loaded += async (_, _) => await Initialize();
+        Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
+        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); tray.Dispose(); web.Dispose(); };
+    }
+    private static bool Local(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.Host == "mutimer.local";
+    private async Task Initialize()
+    {
+        try
+        {
+            var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: Path.Combine(folder, "WebView2"));
+            await web.EnsureCoreWebView2Async(environment);
+            var core = web.CoreWebView2;
+            core.SetVirtualHostNameToFolderMapping("mutimer.local", Path.Combine(AppContext.BaseDirectory, "Web"), CoreWebView2HostResourceAccessKind.DenyCors);
+            core.Settings.AreDevToolsEnabled = false; core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.IsPasswordAutosaveEnabled = false; core.Settings.IsGeneralAutofillEnabled = false;
+            core.NavigationStarting += (_, args) => { if (!Local(args.Uri)) args.Cancel = true; };
+            core.NewWindowRequested += (_, args) => args.Handled = true;
+            core.PermissionRequested += (_, args) => args.State = CoreWebView2PermissionState.Deny;
+            core.DownloadStarting += (_, args) => args.Cancel = true;
+            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += (_, args) => { if (!Local(args.Request.Uri)) args.Response = environment.CreateWebResourceResponse(null, 403, "External requests disabled", ""); };
+            core.WebMessageReceived += Receive;
+            core.ProcessFailed += (_, _) => MessageBox.Show(this, "The app display stopped. Quit from the tray and reopen it; saved data is preserved.", "MuTimer");
+            core.Navigate("https://mutimer.local/index.html");
+        }
+        catch (Exception error)
+        {
+            var text = "MuTimer could not open: " + error.Message + "\n\nInstall or repair Microsoft Edge WebView2 Runtime if it is missing, and extract the entire ZIP folder.";
+            MessageBox.Show(this, text, "MuTimer");
+            Content = new System.Windows.Controls.Button { Content = "Open official WebView2 download", Command = null };
+            ((System.Windows.Controls.Button)Content).Click += (_, _) => Process.Start(new ProcessStartInfo("https://developer.microsoft.com/en-us/microsoft-edge/webview2/") { UseShellExecute = true });
+        }
+    }
+    private void Send(object value) { if (ready && web.CoreWebView2 is not null) web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(value)); }
+    private async void Receive(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
+    {
+        if (!Local(args.Source)) return;
+        try
+        {
+            if (args.WebMessageAsJson.Length > 4 * 1024 * 1024) throw new InvalidDataException("State is too large.");
+            using var doc = JsonDocument.Parse(args.WebMessageAsJson, new JsonDocumentOptions { MaxDepth = 64 });
+            var message = doc.RootElement;
+            switch (message.GetProperty("type").GetString())
+            {
+                case "ready": ready = true; Send(new { type = "stateLoaded", payload = initial.State, error = initial.Warning, storageBlocked = blocked }); break;
+                case "stateAccepted":
+                    accepted = !blocked;
+                    if (latest is not null && latest.Value.GetProperty("settings").TryGetProperty("topmost", out var topmost)) Topmost = topmost.GetBoolean();
+                    if (alertsBlocked) Send(new { type = "alertError", message = "Reminder history is unreadable. Background reminders are paused; timer saving still works." });
+                    break;
+                case "stateRejected": accepted = false; blocked = true; break;
+                case "saveState":
+                    if (blocked) throw new InvalidDataException("The original saved file is unreadable. Export it before continuing.");
+                    var state = message.GetProperty("payload"); Storage.Save(StatePath, state); latest = state.Clone();
+                    Send(new { type = "stateSaved" }); break;
+                case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
+                case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 860 : 1240; Height = message.GetProperty("enabled").GetBoolean() ? 650 : 900; break;
+                case "connectClient": await ConnectClient(message.GetProperty("path").GetString() ?? ""); break;
+                case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
+                case "sightingAlert":
+                    if (!accepted || blocked) break;
+                    var sighting = message.GetProperty("message").GetString() ?? "Favorite boss in game view";
+                    if (sighting.Length > 200) throw new InvalidDataException("Invalid sighting alert.");
+                    tray.ShowBalloonTip(6000, "Favorite boss in view", sighting, Forms.ToolTipIcon.None);
+                    if (message.GetProperty("audio").GetBoolean()) System.Media.SystemSounds.Asterisk.Play();
+                    break;
+                case "exportBackup": Export(message.GetProperty("payload")); break;
+                case "flushComplete": if (message.GetProperty("requestId").GetString() == flushId) flushing?.TrySetResult(true); break;
+            }
+        }
+        catch (Exception error) { Send(new { type = "storageError", message = error.Message }); }
+    }
+    private async Task StopClient()
+    {
+        clientCancellation?.Cancel();
+        if (clientTask is not null) await clientTask;
+        clientCancellation?.Dispose(); clientCancellation = null; clientTask = null;
+    }
+    private async Task ConnectClient(string path)
+    {
+        if (!accepted || blocked) { Send(new { type = "clientStatus", status = "disconnected", message = "Resolve the storage error before automatic recording." }); return; }
+        await StopClient();
+        clientCancellation = new CancellationTokenSource(); var cancellation = clientCancellation.Token;
+        Send(new { type = "clientStatus", status = "connecting", message = "Connecting to the local client…" });
+        clientTask = Task.Run(async () => {
+            void Publish(object value) => Dispatcher.BeginInvoke(new Action(() => { if (!quitting && !cancellation.IsCancellationRequested) Send(value); }));
+            using var client = new ControlSocketClient(Publish);
+            try { await client.RunAsync(path, cancellation); }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+            catch (Exception error) { Publish(new { type = "clientStatus", status = "disconnected", message = "Observation stopped: " + error.Message + " A compatible socket-enabled client must be running. Missed kills are unknown." }); }
+        });
+    }
+    private void Export(JsonElement payload)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { FileName = "MuTimer-backup.json", Filter = "JSON backup (*.json)|*.json", AddExtension = true };
+        if (dialog.ShowDialog(this) != true) return;
+        foreach (var path in new[] { StatePath, StatePath + ".bak", AlertsPath, AlertsPath + ".bak" })
+            if (Path.GetFullPath(path).Equals(Path.GetFullPath(dialog.FileName), StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Choose an export location outside the active app files.");
+        var original = File.Exists(StatePath) ? StatePath : StatePath + ".bak";
+        File.WriteAllBytes(dialog.FileName, payload.ValueKind == JsonValueKind.Null ? File.ReadAllBytes(original) : JsonSerializer.SerializeToUtf8Bytes(payload));
+    }
+    private void Alerts()
+    {
+        if (!accepted || blocked || alertsBlocked || quitting || latest is null) return;
+        try
+        {
+            var due = Storage.Due(latest.Value, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), delivered);
+            if (due.Count == 0) return;
+            var pending = new HashSet<string>(delivered, StringComparer.Ordinal);
+            foreach (var timer in due) pending.Add(timer.GetProperty("eventId").GetString()!);
+            Storage.SaveAlerts(AlertsPath, pending); delivered.UnionWith(pending);
+            var text = due.Count > 1 ? due.Count + " respawn estimates need attention. Spawns are unconfirmed." : due[0].GetProperty("name").GetString() + " · " + due[0].GetProperty("map").GetString() + ": respawn estimate or window approaching. Spawn unconfirmed.";
+            tray.ShowBalloonTip(6000, "MuTimer", text, Forms.ToolTipIcon.None);
+            if (latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean()) System.Media.SystemSounds.Asterisk.Play();
+            Send(new { type = "alert", message = text });
+        }
+        catch (Exception error) { alertsBlocked = true; Send(new { type = "alertError", message = "Reminders paused: " + error.Message }); }
+    }
+    private void Open() { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
+    private async Task Quit()
+    {
+        if (quitting) return;
+        quitting = true;
+        if (ready) {
+            flushId = Guid.NewGuid().ToString("N"); flushing = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            Send(new { type = "flushState", requestId = flushId });
+            var completed = await Task.WhenAny(flushing.Task, Task.Delay(2000));
+            if ((blocked || completed != flushing.Task) && MessageBox.Show(this, "Some changes may be unsaved. Export a backup before quitting. Quit anyway?", "MuTimer", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) {
+                quitting = false; Open(); return;
+            }
+        }
+        Close(); Application.Current.Shutdown();
+    }
+}

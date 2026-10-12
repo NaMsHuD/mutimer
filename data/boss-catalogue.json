@@ -1,0 +1,1554 @@
+{
+  "schema_version": 3,
+  "profile": {
+    "realm": "Asgard",
+    "client_language": "English"
+  },
+  "source": {
+    "records_obtained_from": "user-supplied full mob list and Dungeon-part correction",
+    "date": "2026-10-12",
+    "independently_verified": false
+  },
+  "records": [
+    {
+      "id": "ancient-lord-e--dungeon-1",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Dungeon 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": 1,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-e--dungeon-2",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Dungeon 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": 1,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-e--ruined-lorencia",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Ruined Lorencia",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-e--land-of-trial",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Land of Trial 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-e--land-of-trial-2",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Land of Trial 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-e--land-of-trial-3",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Land of Trial 3",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-d--dungeon-1",
+      "boss_id": "ancient-lord-d",
+      "name": "Ancient Lord (D)",
+      "map": "Dungeon 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": 1,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-d--dungeon-2",
+      "boss_id": "ancient-lord-d",
+      "name": "Ancient Lord (D)",
+      "map": "Dungeon 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": 1,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-d--jungle-noria",
+      "boss_id": "ancient-lord-d",
+      "name": "Ancient Lord (D)",
+      "map": "Jungle Noria",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-d--land-of-trial",
+      "boss_id": "ancient-lord-d",
+      "name": "Ancient Lord (D)",
+      "map": "Land of Trial 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-d--land-of-trial-2",
+      "boss_id": "ancient-lord-d",
+      "name": "Ancient Lord (D)",
+      "map": "Land of Trial 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-d--land-of-trial-3",
+      "boss_id": "ancient-lord-d",
+      "name": "Ancient Lord (D)",
+      "map": "Land of Trial 3",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-c--snowstorm-devias",
+      "boss_id": "ancient-lord-c",
+      "name": "Ancient Lord (C)",
+      "map": "Snowstorm Devias",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "3h",
+        "approximate": false,
+        "nominal_seconds": 10800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-c--land-of-trial",
+      "boss_id": "ancient-lord-c",
+      "name": "Ancient Lord (C)",
+      "map": "Land of Trial 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "3h",
+        "approximate": false,
+        "nominal_seconds": 10800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-c--land-of-trial-2",
+      "boss_id": "ancient-lord-c",
+      "name": "Ancient Lord (C)",
+      "map": "Land of Trial 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "3h",
+        "approximate": false,
+        "nominal_seconds": 10800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-c--land-of-trial-3",
+      "boss_id": "ancient-lord-c",
+      "name": "Ancient Lord (C)",
+      "map": "Land of Trial 3",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "3h",
+        "approximate": false,
+        "nominal_seconds": 10800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-b--land-of-trial",
+      "boss_id": "ancient-lord-b",
+      "name": "Ancient Lord (B)",
+      "map": "Land of Trial 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "6h",
+        "approximate": false,
+        "nominal_seconds": 21600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-b--land-of-trial-2",
+      "boss_id": "ancient-lord-b",
+      "name": "Ancient Lord (B)",
+      "map": "Land of Trial 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "6h",
+        "approximate": false,
+        "nominal_seconds": 21600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ancient-lord-a--land-of-trial",
+      "boss_id": "ancient-lord-a",
+      "name": "Ancient Lord (A)",
+      "map": "Land of Trial 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "13h",
+        "approximate": false,
+        "nominal_seconds": 46800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "relics-of-kundun--dungeon",
+      "boss_id": "relics-of-kundun",
+      "name": "Relics of Kundun",
+      "map": "Dungeon",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "relics-of-kundun--silent-grounds",
+      "boss_id": "relics-of-kundun",
+      "name": "Relics of Kundun",
+      "map": "Silent Grounds",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "relics-of-kundun--swamp-of-peace",
+      "boss_id": "relics-of-kundun",
+      "name": "Relics of Kundun",
+      "map": "Swamp of Peace",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "relics-of-kundun--land-of-trial",
+      "boss_id": "relics-of-kundun",
+      "name": "Relics of Kundun",
+      "map": "Land of Trial 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "relics-of-kundun--land-of-trial-2",
+      "boss_id": "relics-of-kundun",
+      "name": "Relics of Kundun",
+      "map": "Land of Trial 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "relics-of-kundun--kalima-7",
+      "boss_id": "relics-of-kundun",
+      "name": "Relics of Kundun",
+      "map": "Kalima 7",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "death-dealer--ruined-lorencia",
+      "boss_id": "death-dealer",
+      "name": "Death Dealer",
+      "map": "Ruined Lorencia",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "~18h",
+        "approximate": true,
+        "nominal_seconds": 64800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ice-warrior--snowstorm-devias",
+      "boss_id": "ice-warrior",
+      "name": "Ice Warrior",
+      "map": "Snowstorm Devias",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "~18h",
+        "approximate": true,
+        "nominal_seconds": 64800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "rusthand--jungle-noria",
+      "boss_id": "rusthand",
+      "name": "Rusthand",
+      "map": "Jungle Noria",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "~18h",
+        "approximate": true,
+        "nominal_seconds": 64800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "pharaoh--elbeland",
+      "boss_id": "pharaoh",
+      "name": "Pharaoh",
+      "map": "Elbeland",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "18h",
+        "approximate": false,
+        "nominal_seconds": 64800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "elder-dragon--crywolf",
+      "boss_id": "elder-dragon",
+      "name": "Elder Dragon",
+      "map": "Crywolf",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "~16h",
+        "approximate": true,
+        "nominal_seconds": 57600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "condor-beast--swamp-of-peace",
+      "boss_id": "condor-beast",
+      "name": "Condor Beast",
+      "map": "Swamp of Peace",
+      "category": "shard",
+      "respawn": {
+        "kind": "window",
+        "raw": "~3-7h",
+        "approximate": true,
+        "nominal_seconds": null,
+        "minimum_seconds": 10800,
+        "maximum_seconds": 25200
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "pyrelord-unchained--balgass-refuge",
+      "boss_id": "pyrelord-unchained",
+      "name": "Pyrelord Unchained",
+      "map": "Balgass Refuge",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "~5h",
+        "approximate": true,
+        "nominal_seconds": 18000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": true,
+      "uncertainty_note": "Not 100% — clarification needed",
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "sea-shogun--abyssal-sanctuary",
+      "boss_id": "sea-shogun",
+      "name": "Sea Shogun",
+      "map": "Abyssal Sanctuary",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "6h",
+        "approximate": false,
+        "nominal_seconds": 21600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": true,
+      "uncertainty_note": "Not 100% — clarification needed",
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "lava-demon--balgass-refuge",
+      "boss_id": "lava-demon",
+      "name": "Lava Demon",
+      "map": "Balgass Refuge",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "~10h",
+        "approximate": true,
+        "nominal_seconds": 36000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "golemgeist--swamp-of-peace",
+      "boss_id": "golemgeist",
+      "name": "Golemgeist",
+      "map": "Swamp of Peace",
+      "category": "shard",
+      "respawn": {
+        "kind": "interval",
+        "raw": "~6h",
+        "approximate": true,
+        "nominal_seconds": 21600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bullfighter-conqueror--ruined-lorencia",
+      "boss_id": "bullfighter-conqueror",
+      "name": "Bullfighter Conqueror",
+      "map": "Ruined Lorencia",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "corrupted-sylvan--jungle-noria",
+      "boss_id": "corrupted-sylvan",
+      "name": "Corrupted Sylvan",
+      "map": "Jungle Noria",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "45min",
+        "approximate": false,
+        "nominal_seconds": 2700,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "ragehorn--elbeland",
+      "boss_id": "ragehorn",
+      "name": "Ragehorn",
+      "map": "Elbeland",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1.3h",
+        "approximate": false,
+        "nominal_seconds": 4680,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "frost-queen--snowstorm-devias",
+      "boss_id": "frost-queen",
+      "name": "Frost Queen",
+      "map": "Snowstorm Devias",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "metal-balrog--ruined-lorencia",
+      "boss_id": "metal-balrog",
+      "name": "Metal Balrog",
+      "map": "Ruined Lorencia",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "10min",
+        "approximate": false,
+        "nominal_seconds": 600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "metal-balrog--snowstorm-devias",
+      "boss_id": "metal-balrog",
+      "name": "Metal Balrog",
+      "map": "Snowstorm Devias",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "10min",
+        "approximate": false,
+        "nominal_seconds": 600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--arkania",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Arkania",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--ruined-lorencia",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Ruined Lorencia",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--jungle-noria",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Jungle Noria",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--snowstorm-devias",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Snowstorm Devias",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--elbeland",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Elbeland",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--dungeon",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Dungeon",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--hell-dungeon",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Hell Dungeon",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--kanturu-core",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Kanturu Core",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--land-of-trial",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Land of Trial 1",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--land-of-trial-2",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Land of Trial 2",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--land-of-trial-3",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Land of Trial 3",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--stadium",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Stadium",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "soldier--bless-arena",
+      "boss_id": "soldier",
+      "name": "Soldier",
+      "map": "Bless Arena",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--arkania",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Arkania",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--ruined-lorencia",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Ruined Lorencia",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--jungle-noria",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Jungle Noria",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--elbeland",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Elbeland",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--dungeon",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Dungeon",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--tarkan",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Tarkan",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--land-of-trial",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Land of Trial 1",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--land-of-trial-2",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Land of Trial 2",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--land-of-trial-3",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Land of Trial 3",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--stadium",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Stadium",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "bali--bless-arena",
+      "boss_id": "bali",
+      "name": "Bali",
+      "map": "Bless Arena",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "zaikan--ruined-lorencia",
+      "boss_id": "zaikan",
+      "name": "Zaikan",
+      "map": "Ruined Lorencia",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "5h",
+        "approximate": false,
+        "nominal_seconds": 18000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "zaikan--tarkan",
+      "boss_id": "zaikan",
+      "name": "Zaikan",
+      "map": "Tarkan",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "5h",
+        "approximate": false,
+        "nominal_seconds": 18000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "zaikan--stadium",
+      "boss_id": "zaikan",
+      "name": "Zaikan",
+      "map": "Stadium",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "5h",
+        "approximate": false,
+        "nominal_seconds": 18000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "armored-goldsmith--devias",
+      "boss_id": "armored-goldsmith",
+      "name": "Armored Goldsmith",
+      "map": "Devias",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "armored-goldsmith--snowstorm-devias",
+      "boss_id": "armored-goldsmith",
+      "name": "Armored Goldsmith",
+      "map": "Snowstorm Devias",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "armored-goldsmith--dungeon",
+      "boss_id": "armored-goldsmith",
+      "name": "Armored Goldsmith",
+      "map": "Dungeon",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "armored-goldsmith--elbeland",
+      "boss_id": "armored-goldsmith",
+      "name": "Armored Goldsmith",
+      "map": "Elbeland",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "1h",
+        "approximate": false,
+        "nominal_seconds": 3600,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "erohim--land-of-trial",
+      "boss_id": "erohim",
+      "name": "Erohim",
+      "map": "Land of Trial 1",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "erohim--land-of-trial-2",
+      "boss_id": "erohim",
+      "name": "Erohim",
+      "map": "Land of Trial 2",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "erohim--land-of-trial-3",
+      "boss_id": "erohim",
+      "name": "Erohim",
+      "map": "Land of Trial 3",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "erohim--bless-arena",
+      "boss_id": "erohim",
+      "name": "Erohim",
+      "map": "Bless Arena",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "25h",
+        "approximate": false,
+        "nominal_seconds": 90000,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "asteroth--bless-arena",
+      "boss_id": "asteroth",
+      "name": "Asteroth",
+      "map": "Bless Arena",
+      "category": "high-value",
+      "respawn": {
+        "kind": "daily",
+        "raw": "Daily",
+        "approximate": false,
+        "nominal_seconds": null,
+        "minimum_seconds": null,
+        "maximum_seconds": null,
+        "schedule_time": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "wukong--arkania",
+      "boss_id": "wukong",
+      "name": "Wukong",
+      "map": "Arkania",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "8h",
+        "approximate": false,
+        "nominal_seconds": 28800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "wukong--elbeland",
+      "boss_id": "wukong",
+      "name": "Wukong",
+      "map": "Elbeland",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "8h",
+        "approximate": false,
+        "nominal_seconds": 28800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "linhao--arkania",
+      "boss_id": "linhao",
+      "name": "Linhao",
+      "map": "Arkania",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "7h",
+        "approximate": false,
+        "nominal_seconds": 25200,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    },
+    {
+      "id": "linhao--elbeland",
+      "boss_id": "linhao",
+      "name": "Linhao",
+      "map": "Elbeland",
+      "category": "high-value",
+      "respawn": {
+        "kind": "interval",
+        "raw": "7h",
+        "approximate": false,
+        "nominal_seconds": 25200,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": null,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-12"
+    }
+  ]
+}

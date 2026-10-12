@@ -1,0 +1,62 @@
+{
+  "diagonal": true,
+  "components": 10,
+  "anchors": [
+    {
+      "name": "Dungeon",
+      "x": 107,
+      "y": 247,
+      "flag": 0,
+      "component": 5,
+      "component_tiles": 14392
+    },
+    {
+      "name": "Dungeon2",
+      "x": 231,
+      "y": 126,
+      "flag": 0,
+      "component": 0,
+      "component_tiles": 9426
+    },
+    {
+      "name": "Dungeon3",
+      "x": 3,
+      "y": 83,
+      "flag": 0,
+      "component": 4,
+      "component_tiles": 3415
+    },
+    {
+      "name": "gate5",
+      "x": 239,
+      "y": 149,
+      "flag": 0,
+      "component": 5,
+      "component_tiles": 14392
+    },
+    {
+      "name": "gate9",
+      "x": 2,
+      "y": 17,
+      "flag": 0,
+      "component": 0,
+      "component_tiles": 9426
+    },
+    {
+      "name": "gate13",
+      "x": 5,
+      "y": 34,
+      "flag": 0,
+      "component": 0,
+      "component_tiles": 9426
+    },
+    {
+      "name": "gate14",
+      "x": 29,
+      "y": 125,
+      "flag": 0,
+      "component": 4,
+      "component_tiles": 3415
+    }
+  ]
+}

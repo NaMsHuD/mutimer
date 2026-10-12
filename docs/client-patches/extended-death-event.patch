@@ -1,0 +1,29 @@
+--- a/src/source/Network/Server/WSclient.cpp
++++ b/src/source/Network/Server/WSclient.cpp
+@@ -5808,6 +5808,16 @@
+     return (TRUE);
+ }
+ 
++namespace
++{
++void MarkExtendedExperienceDeath(CHARACTER* killedObject, int killedId, int killerId)
++{
++    killedObject->Dead = 1;
++    killedObject->Movement = false;
++    App::Control::Events::RecordDeathOf(killedId, killerId);
++}
++} // namespace
++
+ BOOL ReceiveDieExpLarge(const BYTE* ReceiveBuffer, BOOL bEncrypted)
+ {
+     auto Data = (LPPRECEIVE_EXP_EXTENDED)ReceiveBuffer;
+@@ -5839,8 +5849,7 @@
+         CreatePoint(o->Position, damageOfLastHit, Light);
+     }
+ 
+-    killedObject->Dead = 1;
+-    killedObject->Movement = false;
++    MarkExtendedExperienceDeath(killedObject, killedId, killerId);
+ 
+     switch (experienceType)
+     {
