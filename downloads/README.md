@@ -1,9 +1,9 @@
 # MuTimer downloads
 
-**Latest: 0.5.0 — Events, public announcements, XP/hour and custom sounds.**
+**Latest: 0.6.0 — compact XP/overlay, MP3 alerts, target DPS and stat comparisons.**
 
-- **MuTimer-0.5.0-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
-- **MuTimer-0.5.0-source.zip**: source, documentation, logo assets and regression checks.
+- **MuTimer-0.6.0-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
+- **MuTimer-0.6.0-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
 - **SHA256SUMS.txt**: checksums for all retained packages.
 
 Sign in to GitHub with access to this private repository. Open the Windows ZIP and choose **Download raw file** or **View raw**.
@@ -14,4 +14,6 @@ Once storage is ready, start Bless normally, refresh the client list, select Mai
 
 Events has six configurable schedules. The connected client supplies class/level, XP counters and matching public gold announcements. Magic Treasure has a published map rotation; King of the Ring's next map is undocumented; Chaos Castle floors are assigned by the server. See [Events and XP](../docs/events-and-xp.md) for exact source limits, entry estimates and sound configuration. The storage fixes from 0.4.1 are retained.
 
-Older 0.4.1, 0.4.0 and 0.3.0 files remain available for comparison. Version 0.3.0 uses the earlier source-dependent socket adapter.
+XP now fits in a compact table and has a draggable topmost overlay. Notification sounds accept WAV and MP3. Target DPS estimates damage from the client's numeric records without distinguishing attackers; observed category shares are not exact personal proc rates. The stat tool uses the five linked Bless class pages, observed base stats and separate manual PvE/PvP gear/target scenarios. It cannot guarantee a fully optimized reset. See [combat and builds](../docs/combat-and-builds.md). Native Windows overlay, observation and audio remain untested here.
+
+Older 0.5.0, 0.4.1, 0.4.0 and 0.3.0 files remain available for comparison. Version 0.3.0 uses the earlier source-dependent socket adapter.

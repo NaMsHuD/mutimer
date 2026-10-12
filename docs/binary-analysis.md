@@ -64,6 +64,16 @@ Notice packet handler **00663090** routes opcode `0x0d`, result zero, to **00797
 
 Map-name function **007b2c40** also contains direct labels for **Blood Castle 1–7 at map IDs 11–17**, and **Chaos Castle 1–6 at 18–23**. Those literal mappings confirm the floor after entry. They do not establish pre-entry server admission rules.
 
+## Additional 0.6 stats and damage-number fields
+
+Character join/info function **0065a2c0** initializes base stat words at attribute **1c Strength, 1e Agility, 20 Vitality, 22 Energy, 24 Command**, maximum HP at **2c**, maximum mana at **34**, and maximum AG at **58**. Pointer arithmetic in the decompiler must account for its inferred `undefined8*` type; offsets here are byte offsets. The reader double-checks the relevant words/resource counters within a 64-byte slice starting at `+1c`, excludes transient current-resource fields from stability comparison, and rejects zero/uninitialized basic stats. It does not extract equipment proc totals.
+
+The installed client's protocol dispatcher **0066cfc0** routes **opcode dc** to damage handler **00648ad0**; generic reference opcodes `11`/`15` are not the matching dispatch entries. Damage uses a 32-bit value assembled from packet bytes 5/6 and 10/11; SD uses bytes 8/9 and 12/13. Packet byte 7 supplies **low six category bits**, **bit 6 double**, and **bit 7 an alternate/compact display path**. The category branches encode normal (orange), perfect (cyan), excellent (green/cyan), critical (blue), mirror/reflect (magenta), poison (green) and DOT (purple). This establishes visual categories, not the server's ignore-defense roll meaning or the proc overlap/ordering rules.
+
+Number creation **0075af80** writes 100 records at **084abce8**, **84 hex bytes** each, ending at **084af078**. Layout: live byte `0`, value DWORD `4`, scale float `10`, world XYZ floats `14/18/1c`, RGB floats `20/24/28`, and gravity float `54` initialized to 10. Source world XY is at character **40c/410**. Move function **0075b000** changes Z, scale and gravity; the checked constants are **0.3 gravity/frame**, **5 scale/frame**, and minimum scale 15. Amount/color/XY stability is checked across two reads; a live-slot gravity reset is one observation of a new render generation.
+
+The noncompact double branch creates a main number and two darker copies with the same value. Complete visual triples are collapsed. Alternate display helper **00640cc0** can split a double amount into integer half/remainder; **00640d10** stacks them at scale 100. This explains why the numeric count is not an independent hit count. The records do not retain an attacker, target key, original packet flag byte, sequence or timestamp. Nearby XY matching and palette classification are necessarily heuristic. A reliable personal DPS/proc feed cannot be reconstructed from these records alone. See [combat-and-builds.md](combat-and-builds.md).
+
 ## Launcher messages and network records
 
 The launcher accepts WM_COPYDATA notifications and stores its window handle in Settings.ini. Main's death handler sends a notification only when the victim equals the hero: the recovered text is **“You have been killed!”**. This is player-death IPC, not a boss telemetry feed.

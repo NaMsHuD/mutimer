@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+
+namespace MuTimer;
+
+public sealed class XpOverlay : Window
+{
+    private readonly Dictionary<string, TextBlock> values = new();
+    private readonly Action hidden;
+    private readonly Action<double, double> moved;
+    private bool disposing, locked;
+    private IntPtr handle;
+    private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(157, 173, 165));
+    public XpOverlay(Action hidden, Action<double, double> moved)
+    {
+        this.hidden = hidden; this.moved = moved;
+        Title = "MuTimer XP overlay"; Width = 326; SizeToContent = SizeToContent.Height;
+        WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; AllowsTransparency = true;
+        Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false; ShowActivated = false;
+        Left = Math.Max(SystemParameters.VirtualScreenLeft, SystemParameters.WorkArea.Right - Width - 20);
+        Top = SystemParameters.WorkArea.Top + 20;
+        var border = new Border { Background = new SolidColorBrush(Color.FromArgb(245, 19, 27, 23)), BorderBrush = new SolidColorBrush(Color.FromRgb(76, 100, 84)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 9, 12, 10) };
+        var content = new StackPanel(); border.Child = content; Content = border;
+        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 5), Cursor = Cursors.SizeAll };
+        var close = new Button { Content = "×", Width = 24, Height = 23, Background = Brushes.Transparent, Foreground = Muted, BorderThickness = new Thickness(0), ToolTip = "Hide overlay" };
+        close.Click += (_, _) => { Hide(); hidden(); }; DockPanel.SetDock(close, Dock.Right); header.Children.Add(close);
+        var title = new TextBlock { Text = "MuTimer · XP / hour", Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+        header.Children.Add(title);
+        title.MouseLeftButtonDown += (_, _) => { if (!locked) { DragMove(); moved(Left, Top); } };
+        content.Children.Add(header);
+        Add(content, "character", "", 11);
+        var grid = new Grid { Margin = new Thickness(0, 7, 0, 4) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition());
+        foreach (var item in new[] { ("rate", "Recent XP/h"), ("projection", "Next hour"), ("average", "Session XP/h"), ("net", "Net gained") })
+        {
+            int index = values.Count - 1; if (index % 2 == 0) grid.RowDefinitions.Add(new RowDefinition());
+            var cell = new StackPanel { Margin = new Thickness(0, 1, 8, 6) };
+            cell.Children.Add(new TextBlock { Text = item.Item2, Foreground = Muted, FontSize = 10 });
+            Add(cell, item.Item1, "—", item.Item1 == "rate" ? 22 : 16);
+            Grid.SetColumn(cell, index % 2); Grid.SetRow(cell, index / 2); grid.Children.Add(cell);
+        }
+        content.Children.Add(grid);
+        Add(content, "gross", "0 gained · 0 loss", 10);
+        Add(content, "next", "Next level — · observed 00:00", 10);
+        Add(content, "counter", "Waiting for XP counters", 10);
+        Add(content, "status", "Connect the game in Settings", 10);
+        SourceInitialized += (_, _) => { handle = new WindowInteropHelper(this).Handle; ApplyStyle(); };
+        Closing += (_, e) => { if (disposing) return; e.Cancel = true; Hide(); hidden(); };
+    }
+    private void Add(Panel panel, string key, string text, int size)
+    {
+        var block = new TextBlock { Text = text, Foreground = size >= 16 ? new SolidColorBrush(Color.FromRgb(172, 215, 189)) : Muted, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) };
+        values[key] = block; panel.Children.Add(block);
+    }
+    public void Update(JsonElement data)
+    {
+        foreach (var item in values)
+            if (data.TryGetProperty(item.Key, out var value) && value.ValueKind == JsonValueKind.String)
+            { var text = value.GetString()!; if (text.Length > 200) throw new ArgumentException("Overlay value is too long."); item.Value.Text = text; }
+    }
+    public void Configure(bool clickThrough, double opacity)
+    { locked = clickThrough; Opacity = Math.Clamp(opacity, 0.5, 1); ApplyStyle(); }
+    public void RestorePosition(double x, double y)
+    {
+        Left = Math.Clamp(x, SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenLeft + Math.Max(0, SystemParameters.VirtualScreenWidth - Width));
+        Top = Math.Clamp(y, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenTop + Math.Max(0, SystemParameters.VirtualScreenHeight - 240));
+    }
+    private void ApplyStyle()
+    {
+        if (handle == IntPtr.Zero) return;
+        long style = GetWindowLongPtr(handle, -20).ToInt64();
+        style = (style | 0x08000080) & ~0x20L; if (locked) style |= 0x20;
+        SetWindowLongPtr(handle, -20, new IntPtr(style));
+    }
+    public void DisposeOverlay() { disposing = true; Close(); }
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr window, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern IntPtr SetWindowLongPtr(IntPtr window, int index, IntPtr value);
+}

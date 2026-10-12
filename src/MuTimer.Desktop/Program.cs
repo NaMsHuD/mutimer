@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Windows.Media.Imaging;
+using System.Windows.Media;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Forms = System.Windows.Forms;
@@ -36,6 +37,9 @@ public sealed class TimerWindow : Window
     private readonly EventSchedule eventSchedule;
     private bool eventAlertsBlocked;
     private System.Media.SoundPlayer? sound;
+    private MediaPlayer? compressedSound;
+    private XpOverlay? xpOverlay;
+    private int combatTarget = -1;
     private JsonElement? latest => session.Current;
     private bool alertsBlocked, quitting, ready;
     private TaskCompletionSource<bool>? flushing;
@@ -44,7 +48,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.5.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.6.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);
@@ -58,7 +62,7 @@ public sealed class TimerWindow : Window
         poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); sound?.Dispose(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); xpOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private static bool Local(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.Host == "mutimer.local";
     private async Task Initialize()
@@ -104,6 +108,7 @@ public sealed class TimerWindow : Window
                 case "stateAccepted":
                     var archive = session.Accept(message.GetProperty("payload"), message.TryGetProperty("fromBackup", out var fromBackup) && fromBackup.GetBoolean());
                     if (latest is not null && latest.Value.GetProperty("settings").TryGetProperty("topmost", out var topmost)) Topmost = topmost.GetBoolean();
+                    ConfigureOverlay();
                     Send(new { type = "storageReady", archive, message = "Storage ready · timers can be saved on this PC" });
                     if (alertsBlocked) Send(new { type = "alertError", message = "Reminder history is unreadable. Background reminders are paused; timer saving still works." });
                     break;
@@ -119,6 +124,7 @@ public sealed class TimerWindow : Window
                     Send(new { type = "storageRecovery", archive = recovery }); break;
                 case "saveState":
                     session.Save(message.GetProperty("payload"));
+                    ConfigureOverlay();
                     Send(new { type = "stateSaved" }); break;
                 case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
                 case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 860 : 1240; Height = message.GetProperty("enabled").GetBoolean() ? 650 : 900; break;
@@ -127,6 +133,8 @@ public sealed class TimerWindow : Window
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
                 case "chooseSound": ChooseSound(); break;
                 case "previewSound": PlaySound(); break;
+                case "overlayMetrics": if (xpOverlay is not null && xpOverlay.IsVisible) xpOverlay.Update(message.GetProperty("payload")); break;
+                case "combatTarget": var selectedTarget=message.GetProperty("id").GetInt32(); if(selectedTarget is < -1 or > 32767)throw new ArgumentException("Invalid target."); Interlocked.Exchange(ref combatTarget,selectedTarget); break;
                 case "notification":
                     if (!session.Ready || session.Blocked) break;
                     var title = message.GetProperty("title").GetString() ?? "MuTimer";
@@ -152,7 +160,7 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification")
+            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "combatTarget")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
@@ -171,7 +179,7 @@ public sealed class TimerWindow : Window
         Send(new { type = "clientStatus", status = "connecting", message = "Checking the installed client build…" });
         clientTask = Task.Run(async () => {
             void Publish(object value) => Dispatcher.BeginInvoke(new Action(() => { if (!quitting && !cancellation.IsCancellationRequested) Send(value); }));
-            using var client = new BlessProcessClient(Publish);
+            using var client = new BlessProcessClient(Publish,()=>Volatile.Read(ref combatTarget));
             try { await client.RunAsync(pid, cancellation); }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
             catch (Exception error) { Publish(new { type = "clientStatus", status = "disconnected", message = "Observation stopped: " + error.Message }); }
@@ -223,25 +231,58 @@ public sealed class TimerWindow : Window
     }
     private void ChooseSound()
     {
-        var picker = new Microsoft.Win32.OpenFileDialog { Filter = "PCM WAV sounds (*.wav)|*.wav", Title = "Choose notification sound", CheckFileExists = true };
+        var picker = new Microsoft.Win32.OpenFileDialog { Filter = "Notification sounds (*.wav;*.mp3)|*.wav;*.mp3|PCM WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3", Title = "Choose notification sound", CheckFileExists = true };
         if (picker.ShowDialog(this) != true) return;
-        if (new FileInfo(picker.FileName).Length > 10485760) throw new InvalidDataException("Choose a WAV no larger than 10 MB.");
-        var bytes = File.ReadAllBytes(picker.FileName); NotificationWave.Validate(bytes);
-        var id = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() + ".wav";
+        if (new FileInfo(picker.FileName).Length > 10485760) throw new InvalidDataException("Choose a sound no larger than 10 MB.");
+        var extension = Path.GetExtension(picker.FileName).ToLowerInvariant();
+        var bytes = File.ReadAllBytes(picker.FileName); NotificationAudio.Validate(bytes, extension);
+        var id = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() + extension;
         var directory = Path.Combine(folder, "Sounds"); Directory.CreateDirectory(directory);
         File.WriteAllBytes(Path.Combine(directory, id), bytes);
         Send(new { type = "soundSelected", id, name = Path.GetFileName(picker.FileName) });
     }
+    private void ApplyOverlay()
+    {
+        if (latest is null || !session.Ready || session.Blocked) return;
+        var settings = latest.Value.GetProperty("settings");
+        bool enabled = settings.TryGetProperty("xpOverlay", out var visible) && visible.GetBoolean();
+        if (!enabled) { xpOverlay?.Hide(); return; }
+        if (xpOverlay is null)
+        {
+            xpOverlay = new XpOverlay(() => Send(new { type = "overlayHidden" }), (x, y) => Send(new { type = "overlayMoved", x, y }));
+            if (settings.TryGetProperty("overlayX", out var x) && x.ValueKind == JsonValueKind.Number && settings.TryGetProperty("overlayY", out var y) && y.ValueKind == JsonValueKind.Number)
+                xpOverlay.RestorePosition(x.GetDouble(), y.GetDouble());
+        }
+        xpOverlay.Configure(settings.TryGetProperty("xpOverlayLocked", out var locked) && locked.GetBoolean(), settings.TryGetProperty("xpOverlayOpacity", out var opacity) ? opacity.GetDouble() : 0.9);
+        if (!xpOverlay.IsVisible) xpOverlay.Show();
+    }
+    private void ConfigureOverlay()
+    {
+        try { ApplyOverlay(); }
+        catch(Exception error) { xpOverlay?.Hide(); Send(new {type="operationError",message="XP overlay unavailable: "+error.Message}); }
+    }
     private void PlaySound()
     {
+        sound?.Stop(); compressedSound?.Close(); compressedSound = null;
         var settings = latest?.GetProperty("settings");
         if (settings.HasValue && settings.Value.TryGetProperty("customSound", out var selected) && selected.ValueKind == JsonValueKind.String)
         {
             var id = selected.GetString()!;
-            if (Regex.IsMatch(id, @"\A[a-f0-9]{64}\.wav\z"))
+            if (Regex.IsMatch(id, @"\A[a-f0-9]{64}\.(?:wav|mp3)\z"))
             {
                 var path = Path.Combine(folder, "Sounds", id);
-                try { NotificationWave.Validate(File.ReadAllBytes(path)); sound?.Stop(); sound?.Dispose(); sound = new System.Media.SoundPlayer(path); sound.Load(); sound.Play(); return; }
+                try {
+                    NotificationAudio.Validate(File.ReadAllBytes(path), Path.GetExtension(id));
+                    if (id.EndsWith(".mp3", StringComparison.Ordinal))
+                    {
+                        var player = new MediaPlayer(); compressedSound = player; player.Volume = 0.8;
+                        player.MediaFailed += (_, failure) => { if (compressedSound != player) return; player.Close(); compressedSound = null; Send(new { type = "soundError", message = "MP3 playback failed; using the built-in sound. " + failure.ErrorException.Message }); System.Media.SystemSounds.Asterisk.Play(); };
+                        player.MediaOpened += (_, _) => { if (compressedSound != player) return; if (!player.NaturalDuration.HasTimeSpan || player.NaturalDuration.TimeSpan.TotalSeconds > 30.1) { player.Close(); compressedSound = null; Send(new {type="soundError",message="MP3 duration could not be validated; using the built-in sound."}); System.Media.SystemSounds.Asterisk.Play(); } else player.Play(); };
+                        player.MediaEnded += (_, _) => { player.Close(); if (compressedSound == player) compressedSound = null; };
+                        player.Open(new Uri(path)); return;
+                    }
+                    sound?.Dispose(); sound = new System.Media.SoundPlayer(path); sound.Load(); sound.Play(); return;
+                }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
                 { Send(new { type = "soundError", message = "Custom sound unavailable; using the built-in sound. " + error.Message }); }
             }

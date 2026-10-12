@@ -55,7 +55,9 @@ public sealed class BlessProcessClient : IDisposable
     private readonly byte[] first = new byte[BlessClientProfile.TableSize], second = new byte[BlessClientProfile.TableSize];
     private readonly Dictionary<int, string> mapNames = new();
     private readonly PublicNoticeTracker noticeTracker = new();
-    public BlessProcessClient(Action<object> publish) => this.publish = publish;
+    private readonly CombatPointTracker combatTracker = new();
+    private readonly Func<int> combatSelection;
+    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -1); }
 
     public static object[] Discover()
     {
@@ -130,13 +132,18 @@ public sealed class BlessProcessClient : IDisposable
             // Include the hero's object key so a same-map character change invalidates the baseline.
             ulong session = !worldSession ? 0 : (ulong)globals.Hero << 16;
             if (session != 0) session |= BinaryPrimitives.ReadUInt16LittleEndian(second.AsSpan(checked((int)(globals.Hero - globals.Table)) + BlessClientProfile.Key, 2));
-            PlayerObservation? player = null; var publicNotices = new List<string>();
+            PlayerObservation? player = null; ObservedStats? stats = null; var publicNotices = new List<string>();
+            var points = new List<DamagePoint>(); var targets = new List<CombatTarget>(); bool pointsReady=false;
             if (session != 0)
             {
                 try
                 {
                     uint attributes = BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer, 4), 0);
-                    if (BlessMapNames.ValidPointer(attributes)) player = ClientExtraParser.Player(Read(attributes + 0xb, 17), Read(attributes + 0xb, 17));
+                    if (BlessMapNames.ValidPointer(attributes)) {
+                        player = ClientExtraParser.Player(Read(attributes + 0xb, 17), Read(attributes + 0xb, 17));
+                        stats = CombatParser.Stats(Read(attributes + 0x1c, 64), Read(attributes + 0x1c, 64));
+                        if (attributes != BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer,4),0)) { player=null;stats=null; }
+                    }
                     int count = BlessMemoryParser.Int32(Read(ClientExtraParser.NoticeCount, 4), 0);
                     uint deadline = BlessMemoryParser.UInt32(Read(ClientExtraParser.NoticeDeadline, 4), 0);
                     int remaining = unchecked((int)(deadline - GetTickCount()));
@@ -148,17 +155,33 @@ public sealed class BlessProcessClient : IDisposable
                     }
                 }
                 catch (Exception error) when (error is Win32Exception or InvalidDataException) { }
+                try { points = CombatParser.Points(Read(CombatParser.PointsAddress,CombatParser.PointsSize),Read(CombatParser.PointsAddress,CombatParser.PointsSize)); targets=CombatParser.Targets(monsters,first,second); pointsReady=true; }
+                catch (Exception error) when (error is Win32Exception or InvalidDataException) { }
             }
             var sampledGlobals = ReadGlobals();
-            if (globals != sampledGlobals) { player = null; publicNotices.Clear(); session = 0; }
+            if (globals != sampledGlobals) { player = null; stats = null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
+            int selection=combatSelection(); CombatTarget? selected=targets.FirstOrDefault(item=>item.Id==selection);
+            if (selection<0&&globals.Map==110) { var worms=targets.Where(item=>item.Name.Equals("Worm",StringComparison.OrdinalIgnoreCase)||System.Text.RegularExpressions.Regex.IsMatch(item.Name,@"\A[0-9]+(?:\.[0-9]+)?[KM]?\s+DPS\z",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray(); if(worms.Length==1)selected=worms[0]; }
+            string combatSession=noticeSession+":"+session.ToString("X16")+":"+globals.Map;
+            if(!pointsReady)selected=null;
+            var hits=combatTracker.Observe(session==0?null:combatSession,selected,points,tick);
+            if(hits.Count>0&&selected is not null)publish(new {type="targetDamage",session=combatSession,target_id=selected.Id,target_type=selected.Type,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact})});
             if (tick - lastPlayerPublish >= 1000)
             {
                 publish(new { type = "playerObservation", player = player is null ? null : new { class_id = player.ClassId, level = player.Level, xp = player.Experience,
-                    next_xp = player.NextExperience, session = session.ToString("X16") }, world_active = session != 0, map = globals.Map, map_name = mapName, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+                    next_xp = player.NextExperience, session = session.ToString("X16"), stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, world_active = session != 0, map = globals.Map, map_name = mapName, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+                publish(new {type="combatSnapshot",session=combatSession,map=globals.Map,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),target=selected is null?null:new {id=selected.Id,type=selected.Type,name=selected.Name},targets=targets.Take(100).Select(item=>new {id=item.Id,type=item.Type,name=item.Name})});
                 lastPlayerPublish = tick;
             }
             foreach (string text in noticeTracker.Observe(session == 0 ? null : session.ToString("X16"), publicNotices, tick))
             {
+                if(globals.Map==110) {
+                    var label=System.Text.RegularExpressions.Regex.Match(text,@"\A([0-9]+(?:\.[0-9]+)?)([KM]?)\s+DPS\z",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    if(label.Success&&double.TryParse(label.Groups[1].Value,System.Globalization.NumberStyles.AllowDecimalPoint,System.Globalization.CultureInfo.InvariantCulture,out double reported)) {
+                        reported*=label.Groups[2].Value.Equals("K",StringComparison.OrdinalIgnoreCase)?1000:label.Groups[2].Value.Equals("M",StringComparison.OrdinalIgnoreCase)?1000000:1;
+                        if(double.IsFinite(reported)&&reported<=1e12)publish(new {type="wormDpsReport",dps=reported,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()});
+                    }
+                }
                 var fact = noticeParser.Parse(text); if (fact is null) continue;
                 publish(new { type = "publicNotice", id = "notice:" + noticeSession + ":" + ++noticeSequence, kind = fact.Kind, name = fact.Name, map = fact.Map,
                     phase = fact.Phase, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });

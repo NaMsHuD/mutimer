@@ -2,6 +2,8 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
+**New in 0.6.0:** compact XP statistics and a floating overlay, MP3 alerts, an estimated target DPS/category view, automatic class/base-stat observation and separate PvE/PvP formula comparison profiles. Target damage includes all attackers; it is not a complete personal proc log. Gear chances are manual inputs, and the optional damage scenario makes its assumptions explicit. See [combat-and-builds.md](docs/combat-and-builds.md).
+
 **New in 0.5.0:** separate Mobs, Events and XP views; six configurable event schedules; class-aware Blood Castle/Devil Square entry estimates; observed Chaos Castle floors; public boss/event announcements; measured XP/hour and one-hour projections; custom WAV notification sounds; a taskbar/tray logo; and **Created by namshud** in the footer. See [events-and-xp.md](docs/events-and-xp.md) for schedules, entry rules, source conflicts and observation limits.
 
 ## Run
@@ -56,5 +58,7 @@ Browser regression checks use Node with Playwright 1.62.1 and Chromium. Run `nod
 Run `node scripts/desktop-bridge-checks.cjs` for the Windows host handshake and storage recovery interface. Native storage checks use the same DesktopStateSession class as the desktop host.
 
 Run `node scripts/events-ui-checks.cjs` for Events/XP behavior, and `dotnet run --project scripts/feature-checks/FeatureChecks.csproj` for exact-build player/notice parsing, event reminders and WAV validation. These use fixtures; live Windows/Bless operation remains untested.
+
+For 0.6 features, run `node scripts/combat-ui-checks.cjs`, `node scripts/build-model-checks.cjs` and `dotnet run --project scripts/combat-checks/CombatChecks.csproj -c Release`. The last optionally accepts a path to a real MP3 fixture. Native WPF overlay and playback require Windows testing.
 
 The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.
