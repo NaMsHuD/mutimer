@@ -7,7 +7,7 @@ const legacyById = new Map(catalogue.migration_records.map(record => [record.id,
 const eventCatalogue = JSON.parse($('event-catalogue').textContent), eventLogic = new EventLogic(eventCatalogue), xpTracker = new XpTracker();
 const classCatalogue=JSON.parse($('class-formulas').textContent), buildAdvisor=new BuildAdvisor(classCatalogue), dpsTracker=new DpsTracker();
 const classNames = ['Dark Wizard', 'Dark Knight', 'Fairy Elf', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
-let playerState = null, playerMap = null, playerObservedAt = 0;
+let playerState = null, playerMap = null, playerMapName = null, playerObservedAt = 0;
 const bridge = window.chrome?.webview;
 const KEY = 'mu-timer.asgard.v2';
 const OLD_KEY = 'mu-timer.asgard.v1';
@@ -21,7 +21,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const emptyTimer = record => ({ id: record.id, name: record.name, map: record.map, killAt: null, eventId: null, rule: null, alertAt: null });
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
-    settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null },
+    settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null },
     eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], buildSettings:BuildAdvisor.defaults(),
     favorites: [], observations: [], timers: [], history: [], delivered: [], archived: [], legacyBackup: null };
 }
@@ -92,6 +92,8 @@ function settings() {
   $('custom-sound-name').textContent = state.settings.customSound ? `${state.settings.customSoundName || 'Custom WAV'} · used by enabled audio notifications` : 'Built-in chime · used by enabled audio notifications';
   $('event-lead').value = String(state.eventSettings.leadSeconds);
   $('xp-overlay-toggle').textContent=state.settings.xpOverlay?'Hide overlay':'Show overlay'; $('xp-overlay-toggle').setAttribute('aria-pressed',String(state.settings.xpOverlay));
+  $('dps-overlay-toggle').textContent=state.settings.dpsOverlay?'Hide overlay':'Show overlay'; $('dps-overlay-toggle').setAttribute('aria-pressed',String(state.settings.dpsOverlay));
+  $('dps-overlay-lock').checked=state.settings.dpsOverlayLocked; $('dps-overlay-opacity').value=String(state.settings.dpsOverlayOpacity);
   $('xp-overlay-lock').checked=state.settings.xpOverlayLocked; $('xp-overlay-opacity').value=String(state.settings.xpOverlayOpacity);
   $('motion-toggle').checked = state.settings.reducedMotion; $('topmost-toggle').checked = state.settings.topmost;
   $('lead-select').value = String(state.settings.leadSeconds); document.body.classList.toggle('reduce-motion', state.settings.reducedMotion);
@@ -157,6 +159,8 @@ function validate(value) {
   value.settings.sightingAlerts ??= true; value.settings.sightingAudio ??= false; value.settings.socketPath ??= '';
   value.settings.eventAudio ??= false; value.settings.bossAnnouncements ??= true; value.settings.customSound ??= ''; value.settings.customSoundName ??= '';
   value.settings.xpOverlay ??= false; value.settings.xpOverlayLocked ??= false; value.settings.xpOverlayOpacity ??= 0.9; value.settings.overlayX ??= null; value.settings.overlayY ??= null;
+  value.settings.dpsOverlay ??= false; value.settings.dpsOverlayLocked ??= false; value.settings.dpsOverlayOpacity ??= 0.9; value.settings.dpsOverlayX ??= null; value.settings.dpsOverlayY ??= null;
+  if(typeof value.settings.dpsOverlay!=='boolean'||typeof value.settings.dpsOverlayLocked!=='boolean'||!Number.isFinite(value.settings.dpsOverlayOpacity)||value.settings.dpsOverlayOpacity<0.5||value.settings.dpsOverlayOpacity>1||['dpsOverlayX','dpsOverlayY'].some(key=>value.settings[key]!==null&&(!Number.isFinite(value.settings[key])||Math.abs(value.settings[key])>100000)))throw Error('Invalid DPS overlay settings.');
   if(typeof value.settings.xpOverlay!=='boolean'||typeof value.settings.xpOverlayLocked!=='boolean'||!Number.isFinite(value.settings.xpOverlayOpacity)||value.settings.xpOverlayOpacity<0.5||value.settings.xpOverlayOpacity>1||['overlayX','overlayY'].some(key=>value.settings[key]!==null&&(!Number.isFinite(value.settings[key])||Math.abs(value.settings[key])>100000)))throw Error('Invalid XP overlay settings.');
   value.eventSettings ??= fresh().eventSettings; value.eventNotices ??= [];
   value.buildSettings ??= BuildAdvisor.defaults();BuildAdvisor.validate(value.buildSettings);
@@ -357,12 +361,12 @@ if (bridge) {
     else if (message.type === 'operationError') { $('refresh-clients').disabled = false; toast(message.message); }
     else if (message.type === 'soundSelected') {state.settings.customSound=message.id;state.settings.customSoundName=message.name;settings();save();}
     else if (message.type === 'soundError') toast(message.message);
-    else if (message.type === 'overlayHidden') {state.settings.xpOverlay=false;settings();save();}
-    else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){state.settings.overlayX=message.x;state.settings.overlayY=message.y;save();}}
+    else if (message.type === 'overlayHidden') {state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
+    else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;save();}}
     else if (message.type === 'combatSnapshot') window.MuCombat?.snapshot(message);
     else if (message.type === 'targetDamage') {dpsTracker.observe(message);window.MuCombat?.render();}
     else if (message.type === 'wormDpsReport') window.MuCombat?.worm(message);
-    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
+    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
     else if (message.type === 'publicNotice') publicNotice(message);
     else if (message.type === 'alertError' && !blocked) warn(message.message);
     else if (message.type === 'alert') toast(message.message);
@@ -438,3 +442,5 @@ $('event-list').onclick=event=>{
   else {const times=button.closest('[data-event]').querySelector('[data-event-times]').value.split(',').map(value=>value.trim()).filter(Boolean);if(!times.length||times.length>48||times.some(time=>!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))||new Set(times).size!==times.length){toast('Enter unique times as HH:mm, separated by commas.');return;}state.eventSettings.overrides[id]=times.sort();}
   save();renderEvents();toast('Event schedule saved.');
 };
+
+for(const kind of ['xp','dps'])$(`${kind}-overlay-reset`).onclick=()=>{if(!bridge){toast('Overlays require the Windows app.');return;}state.settings[kind==='dps'?'dpsOverlayX':'overlayX']=null;state.settings[kind==='dps'?'dpsOverlayY':'overlayY']=null;save();send({type:'resetOverlayPosition',kind});};

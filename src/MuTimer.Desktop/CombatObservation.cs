@@ -8,7 +8,7 @@ namespace MuTimer;
 public sealed record ObservedStats(int Strength, int Agility, int Vitality, int Energy, int Command, uint MaxHp, uint MaxMana, uint MaxAg);
 public sealed record CombatTarget(int Id, int Type, string Name, float X, float Y);
 public sealed record DamagePoint(int Slot, uint Value, float X, float Y, float Z, float R, float G, float B, float Scale, float Gravity);
-public sealed record TargetHit(uint Damage, string Kind, bool DoubleVisual, bool Compact);
+public sealed record TargetHit(uint Damage, string Kind, bool DoubleVisual, bool Compact, int TargetId = -1, int TargetType = -1, string TargetName = "");
 
 public static class CombatParser
 {
@@ -67,12 +67,20 @@ public sealed class CombatPointTracker
     public IReadOnlyList<TargetHit> Observe(string? identity, CombatTarget? target, IReadOnlyList<DamagePoint> points, long tick)
     {
         string? next=target is null||identity is null?null:$"{identity}:{target.Id}:{target.Type}";
+        return ObserveCore(next,target is null ? Array.Empty<CombatTarget>() : new[] { target },points,tick);
+    }
+    public IReadOnlyList<TargetHit> ObserveAll(string? identity, IReadOnlyList<CombatTarget> targets, IReadOnlyList<DamagePoint> points, long tick)
+        => ObserveCore(identity is null ? null : identity + ":visible",targets,points,tick);
+    private IReadOnlyList<TargetHit> ObserveCore(string? next, IReadOnlyList<CombatTarget> targets, IReadOnlyList<DamagePoint> points, long tick)
+    {
         bool prime=next is null||next!=context||lastTick==0||tick-lastTick>1000||tick<=lastTick;
         var fresh=new List<DamagePoint>();
-        if(!prime&&target is not null)foreach(var p in points)
+        var owners = new Dictionary<int, CombatTarget>();
+        if(!prime)foreach(var p in points)
         {
             bool born=!previous.TryGetValue(p.Slot,out var before)||p.Gravity>before.Gravity+0.5f;
-            if(born&&Math.Abs(p.X-target.X)<=3&&Math.Abs(p.Y-target.Y)<=3)fresh.Add(p);
+            var matches = targets.Where(target=>Math.Abs(p.X-target.X)<=3&&Math.Abs(p.Y-target.Y)<=3).Take(2).ToArray();
+            if(born&&matches.Length==1){fresh.Add(p);owners[p.Slot]=matches[0];}
         }
         var result=new List<TargetHit>();var used=new HashSet<int>();
         foreach(var p in fresh.OrderBy(item=>item.Slot))
@@ -88,7 +96,7 @@ public sealed class CombatPointTracker
                 stacked=dark is not null&&middle is not null;
                 if(stacked){used.Add(dark!.Slot);used.Add(middle!.Slot);}
             }
-            used.Add(p.Slot);result.Add(new(p.Value,kind,stacked,compact));
+            used.Add(p.Slot);var owner=owners[p.Slot]; result.Add(new(p.Value,kind,stacked,compact,owner.Id,owner.Type,owner.Name));
         }
         // Keep every live point as a baseline, even if it isn't on the selected target.
         previous=points.ToDictionary(point=>point.Slot);context=next;lastTick=tick;return result;

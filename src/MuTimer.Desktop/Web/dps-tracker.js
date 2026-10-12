@@ -1,7 +1,7 @@
 'use strict';
 class DpsTracker {
   constructor(){this.reset();}
-  reset(){this.context=null;this.target=null;this.lastAt=null;this.seconds=0;this.total=0;this.count=0;this.compact=0;this.double=0;this.kinds={};this.recent=[];this.intervals=[];this.active=false;}
+  reset(){this.context=null;this.target=null;this.lastAt=null;this.seconds=0;this.total=0;this.count=0;this.compact=0;this.double=0;this.kinds={};this.monsters={};this.recent=[];this.intervals=[];this.active=false;}
   snapshot(message){const context=message.target?`${message.session}:${message.target.id}:${message.target.type}`:null;
     if(context&&context!==this.context){this.reset();this.context=context;}
     this.active=Boolean(context);this.target=message.target;
@@ -13,12 +13,13 @@ class DpsTracker {
     for(const sample of message.samples){if(!Number.isSafeInteger(sample.damage)||sample.damage<=0||sample.damage>=0x80000000||!['normal','perfect','excellent','critical','reflect','poison','dot'].includes(sample.kind))continue;
       this.total+=sample.damage;this.count++;this.compact+=sample.compact?1:0;this.double+=sample.double_visual?1:0;
       const row=this.kinds[sample.kind]??={count:0,damage:0};row.count++;row.damage+=sample.damage;this.recent.push({at:message.at,damage:sample.damage});
+      const key=Number.isInteger(sample.mob_type)?String(sample.mob_type):String(message.target_type),mob=this.monsters[key]??={name:typeof sample.mob_name==='string'?sample.mob_name.slice(0,100):this.target?.name||'Monster',count:0,damage:0};mob.count++;mob.damage+=sample.damage;
     }
     this.recent=this.recent.filter(item=>item.at>=message.at-30000);
   }
   pause(){this.active=false;this.lastAt=null;}
   metrics(now){const seconds=this.intervals.filter(item=>item.at>=now-30000).reduce((sum,item)=>sum+item.seconds,0),recent=this.recent.filter(item=>item.at>=now-30000).reduce((sum,item)=>sum+item.damage,0);
-    return {active:this.active,total:this.total,count:this.count,seconds:this.seconds,average:this.seconds>=3?this.total/this.seconds:null,recent:this.active&&seconds>=3?recent/seconds:null,kinds:this.kinds,double:this.double,compact:this.compact};
+    return {active:this.active,total:this.total,count:this.count,seconds:this.seconds,average:this.seconds>=3?this.total/this.seconds:null,recent:this.active&&seconds>=3?recent/seconds:null,kinds:this.kinds,double:this.double,compact:this.compact,monsters:this.monsters,projection:this.active&&seconds>=3?recent/seconds*3600:null};
   }
 }
 window.DpsTracker=DpsTracker;

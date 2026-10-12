@@ -132,7 +132,7 @@ public sealed class BlessProcessClient : IDisposable
             // Include the hero's object key so a same-map character change invalidates the baseline.
             ulong session = !worldSession ? 0 : (ulong)globals.Hero << 16;
             if (session != 0) session |= BinaryPrimitives.ReadUInt16LittleEndian(second.AsSpan(checked((int)(globals.Hero - globals.Table)) + BlessClientProfile.Key, 2));
-            PlayerObservation? player = null; ObservedStats? stats = null; var publicNotices = new List<string>();
+            PlayerObservation? player = null; ObservedStats? stats = null; BonusSnapshot? bonuses = null; var publicNotices = new List<string>();
             var points = new List<DamagePoint>(); var targets = new List<CombatTarget>(); bool pointsReady=false;
             if (session != 0)
             {
@@ -143,6 +143,23 @@ public sealed class BlessProcessClient : IDisposable
                         player = ClientExtraParser.Player(Read(attributes + 0xb, 17), Read(attributes + 0xb, 17));
                         stats = CombatParser.Stats(Read(attributes + 0x1c, 64), Read(attributes + 0x1c, 64));
                         if (attributes != BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer,4),0)) { player=null;stats=null; }
+                    }
+                    if (player is not null && BlessMapNames.ValidPointer(attributes))
+                    {
+                        try
+                        {
+                            uint root = BlessMemoryParser.UInt32(Read(BonusParser.RootPointer, 4), 0);
+                            if (BlessMapNames.ValidPointer(root))
+                            {
+                                uint buffer = BlessMemoryParser.UInt32(Read(root + 0x14, 4), 0);
+                                if (BlessMapNames.ValidPointer(buffer))
+                                {
+                                    bonuses = BonusParser.Parse(Read(buffer,BonusParser.Size),Read(buffer,BonusParser.Size),Read(attributes + 0x78,14),Read(attributes + 0x78,14),player.ClassId);
+                                    if (root != BlessMemoryParser.UInt32(Read(BonusParser.RootPointer,4),0) || buffer != BlessMemoryParser.UInt32(Read(root + 0x14,4),0) || attributes != BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer,4),0)) bonuses = null;
+                                }
+                            }
+                        }
+                        catch (Exception error) when (error is Win32Exception or InvalidDataException) { }
                     }
                     int count = BlessMemoryParser.Int32(Read(ClientExtraParser.NoticeCount, 4), 0);
                     uint deadline = BlessMemoryParser.UInt32(Read(ClientExtraParser.NoticeDeadline, 4), 0);
@@ -159,17 +176,18 @@ public sealed class BlessProcessClient : IDisposable
                 catch (Exception error) when (error is Win32Exception or InvalidDataException) { }
             }
             var sampledGlobals = ReadGlobals();
-            if (globals != sampledGlobals) { player = null; stats = null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
+            if (globals != sampledGlobals) { player = null; stats = null; bonuses = null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
             int selection=combatSelection(); CombatTarget? selected=targets.FirstOrDefault(item=>item.Id==selection);
             if (selection<0&&globals.Map==110) { var worms=targets.Where(item=>item.Name.Equals("Worm",StringComparison.OrdinalIgnoreCase)||System.Text.RegularExpressions.Regex.IsMatch(item.Name,@"\A[0-9]+(?:\.[0-9]+)?[KM]?\s+DPS\z",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray(); if(worms.Length==1)selected=worms[0]; }
             string combatSession=noticeSession+":"+session.ToString("X16")+":"+globals.Map;
+            if(selection==-2 && pointsReady && session!=0)selected=new CombatTarget(-2,-2,"Visible monsters",0,0);
             if(!pointsReady)selected=null;
-            var hits=combatTracker.Observe(session==0?null:combatSession,selected,points,tick);
-            if(hits.Count>0&&selected is not null)publish(new {type="targetDamage",session=combatSession,target_id=selected.Id,target_type=selected.Type,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact})});
+            var hits=selection==-2 ? combatTracker.ObserveAll(session==0||!pointsReady?null:combatSession,targets,points,tick) : combatTracker.Observe(session==0?null:combatSession,selected,points,tick);
+            if(hits.Count>0&&selected is not null)publish(new {type="targetDamage",session=combatSession,target_id=selected.Id,target_type=selected.Type,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
             if (tick - lastPlayerPublish >= 1000)
             {
                 publish(new { type = "playerObservation", player = player is null ? null : new { class_id = player.ClassId, level = player.Level, xp = player.Experience,
-                    next_xp = player.NextExperience, session = session.ToString("X16"), stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, world_active = session != 0, map = globals.Map, map_name = mapName, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+                    next_xp = player.NextExperience, session = session.ToString("X16"), bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=false }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, world_active = session != 0, map = globals.Map, map_name = mapName, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
                 publish(new {type="combatSnapshot",session=combatSession,map=globals.Map,at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),target=selected is null?null:new {id=selected.Id,type=selected.Type,name=selected.Name},targets=targets.Take(100).Select(item=>new {id=item.Id,type=item.Type,name=item.Name})});
                 lastPlayerPublish = tick;
             }

@@ -1,9 +1,39 @@
 'use strict';
+
+class BonusLedger {
+  static fields = {
+    strength:['Strength',65535],agility:['Agility',65535],vitality:['Vitality',65535],energy:['Energy',65535],command:['Command',65535],
+    physicalFlat:['Physical damage · flat',4294967295],magicFlat:['Wizardry damage · flat',4294967295],damagePercent:['Damage %',1000],physicalPercent:['Physical damage %',1000],magicPercent:['Wizardry damage %',1000],
+    defenseFlat:['Defense · flat',4294967295],defensePercent:['Defense %',1000],speedFlat:['Attack speed · flat',10000],hpFlat:['HP · flat',4294967295],hpPercent:['HP %',1000],manaFlat:['Mana · flat',4294967295],manaPercent:['Mana %',1000],
+    excellent:['Excellent chance · percentage points',100],critical:['Critical chance · percentage points',100],double:['Double chance · percentage points',100],ignore:['Ignore defense chance · percentage points',100],
+    excellentBonus:['Excellent damage · flat',4294967295],criticalBonus:['Critical damage · flat',4294967295],reduction:['Damage reduction · percentage points',100],truePvpDamage:['True PvP damage · flat',4294967295],xpPercent:['Experience %',1000],
+    reflect:['Reflect chance % · recorded only',100],sdIgnore:['SD ignore chance % · recorded only',100],ravenPercent:['Dark Raven damage % · recorded only',1000],level:['Buff / set points · recorded only',2000000000]
+  };
+  static validate(sources){if(!Array.isArray(sources)||sources.length>60)throw Error('Too many bonus sources.');const ids=new Set();for(const s of sources){
+    if(!s||typeof s.id!=='string'||!/^[a-zA-Z0-9_-]{1,60}$/.test(s.id)||ids.has(s.id)||typeof s.name!=='string'||s.name.length>100||typeof s.enabled!=='boolean'||!['gear','ancient','set','power','guild','wings','pet','harmony','socket','skill','consumable','siege','other'].includes(s.category)||!['both','pve','pvp'].includes(s.scope)||!s.values||typeof s.values!=='object'||Array.isArray(s.values))throw Error('Invalid bonus source.');ids.add(s.id);
+    for(const [key,value] of Object.entries(s.values))if(!this.fields[key]||(value!==null&&(!Number.isFinite(value)||value<0||value>this.fields[key][1])))throw Error('Invalid bonus value.');
+  }return sources;}
+  static totals(sources){const values={},unknown=[];for(const s of sources){for(const [key,value] of Object.entries(s.values)){if(value===null){unknown.push(s.name+': '+key);continue;}values[key]=(values[key]||0)+value;}}return {values,unknown};}
+  static apply(profile,sources,mode,observedResources=false){const {values:v,unknown}=this.totals(sources),p={...profile,bonuses:{...profile.bonuses},rates:{...profile.rates}};
+    for(const key of ['strength','agility','vitality','energy','command'])p.bonuses[key]+=v[key]||0;
+    const flat=(mode==='magic'?v.magicFlat:v.physicalFlat)||0;p.weaponMin+=flat;p.weaponMax+=flat;p.defenseBonus+=v.defenseFlat||0;p.speedBonus+=v.speedFlat||0;
+    for(const key of ['excellentBonus','criticalBonus'])p[key]+=v[key]||0;
+    for(const key of ['excellent','critical','double','ignore'])p.rates[key]=p.rates[key]===null?null:Math.min(100,p.rates[key]+(v[key]||0));
+    p.damageReduction=p.damageReduction===null?null:Math.min(100,p.damageReduction+(v.reduction||0));p.truePvpDamage=p.truePvpDamage===null?null:p.truePvpDamage+(v.truePvpDamage||0);
+    p.damagePercent=(v.damagePercent||0)+(mode==='magic'?v.magicPercent||0:v.physicalPercent||0);p.defensePercent=v.defensePercent||0;
+    // Live HP/mana are final client counters: never add listed buffs to them again.
+    if(!observedResources){if(p.maxHp>0)p.maxHp=(p.maxHp+(v.hpFlat||0))*(1+(v.hpPercent||0)/100);if(p.maxMana>0)p.maxMana=(p.maxMana+(v.manaFlat||0))*(1+(v.manaPercent||0)/100);}
+    p.hpBonus=(1+p.hpBonus/100)*(1+(v.hpPercent||0)/100)*100-100;
+    p.bonusTotals=v;p.bonusUnknown=unknown;return p;
+  }
+}
+window.BonusLedger=BonusLedger;
+
 class BuildAdvisor {
-  static defaults(){const profile=goal=>({useObserved:true,mode:'physical',goal,useSkill:false,baseline:{strength:0,agility:0,vitality:0,energy:0,command:0},bonuses:{strength:0,agility:0,vitality:0,energy:0,command:0},minimums:{strength:0,agility:0,vitality:0,energy:0,command:0},requirementsChecked:false,maxHp:0,maxMana:0,maxAg:0,comboAg:null,manaPerEnergy:0,hpBonus:0,freePoints:0,defenseRate:null,rates:{excellent:null,critical:null,double:null,ignore:null},damageReduction:null,truePvpDamage:null,weaponMin:0,weaponMax:0,speedBonus:0,speedCap:null,defenseBonus:0,scenario:false,targetDefense:null,targetReduction:null,excellentMultiplier:1.2,doubleMultiplier:2,criticalBonus:0,excellentBonus:0,hitsPerSecond:null});return {focus:'pve',classId:'auto',profiles:{pve:profile('damage'),pvp:profile('hp')}};}
+  static defaults(){const profile=goal=>({useObserved:true,mode:'physical',goal,useSkill:false,baseline:{strength:0,agility:0,vitality:0,energy:0,command:0},bonuses:{strength:0,agility:0,vitality:0,energy:0,command:0},minimums:{strength:0,agility:0,vitality:0,energy:0,command:0},requirementsChecked:false,maxHp:0,maxMana:0,maxAg:0,comboAg:null,manaPerEnergy:0,hpBonus:0,freePoints:0,defenseRate:null,rates:{excellent:null,critical:null,double:null,ignore:null},damageReduction:null,truePvpDamage:null,weaponMin:0,weaponMax:0,speedBonus:0,speedCap:null,defenseBonus:0,scenario:false,targetDefense:null,targetReduction:null,excellentMultiplier:1.2,doubleMultiplier:2,criticalBonus:0,excellentBonus:0,hitsPerSecond:null,bonusSources:[]});return {focus:'pve',classId:'auto',profiles:{pve:profile('damage'),pvp:profile('hp')}};}
   static validate(value){const keys=['strength','agility','vitality','energy','command'],number=(x,max)=>Number.isFinite(x)&&x>=0&&x<=max;
     if(!value||!['pve','pvp'].includes(value.focus)||(value.classId!=='auto'&&![0,1,2,3,4].includes(value.classId))||!value.profiles)throw Error('Invalid build profiles.');
-    for(const purpose of ['pve','pvp']){const p=value.profiles[purpose];if(!p||typeof p.useObserved!=='boolean'||typeof p.useSkill!=='boolean'||typeof p.requirementsChecked!=='boolean'||!['physical','magic'].includes(p.mode)||!['damage','defense','hp'].includes(p.goal))throw Error('Invalid build profile.');
+    for(const purpose of ['pve','pvp']){const p=value.profiles[purpose];if(p){p.bonusSources??=[];BonusLedger.validate(p.bonusSources);}if(!p||typeof p.useObserved!=='boolean'||typeof p.useSkill!=='boolean'||typeof p.requirementsChecked!=='boolean'||!['physical','magic'].includes(p.mode)||!['damage','defense','hp'].includes(p.goal))throw Error('Invalid build profile.');
       for(const group of ['baseline','bonuses','minimums'])if(!p[group]||keys.some(key=>!number(p[group][key],group==='minimums'?32767:65535)||!Number.isInteger(p[group][key])))throw Error('Invalid profile stats.');
       for(const key of ['maxHp','maxMana','maxAg','freePoints'])if(!number(p[key],4294967295))throw Error('Invalid profile resource.');
       if(p.comboAg!==null&&!number(p.comboAg,4294967295))throw Error('Invalid DL combo AG term.');
@@ -27,13 +57,14 @@ class BuildAdvisor {
     let min=dot(damage.min),max=dot(damage.max);if(min!==null&&allMax&&physical)min+=options.freePoints/8;if(max!==null&&allMax&&physical)max+=options.freePoints/4;
     const skill=cls.skill?cls.skill.base+effective.energy*cls.skill.energy:100;
     const average=min===null||max===null?null:(min+max)/2, multiplier=options.useSkill?skill/100:1;
-    const baseDamage=average===null?null:(average+(options.weaponMin+options.weaponMax)/2)*multiplier,maximum=max===null?null:(max+options.weaponMax)*multiplier;
+    const damageFactor=1+(options.damagePercent||0)/100;
+    const baseDamage=average===null?null:(average+(options.weaponMin+options.weaponMax)/2)*multiplier*damageFactor,maximum=max===null?null:(max+options.weaponMax)*multiplier*damageFactor;
     let expected=null;
     if(baseDamage!==null&&options.targetDefense!==null&&options.targetReduction!==null&&Object.values(options.rates).every(value=>value!==null)&&options.rates.excellent+options.rates.critical<=100){
       const c=options.rates.critical/100,e=options.rates.excellent/100,d=options.rates.double/100,i=options.rates.ignore/100,armor=value=>(1-i)*Math.max(0,value-options.targetDefense)+i*value;
       expected=((1-c-e)*armor(baseDamage)+c*armor(maximum+options.criticalBonus)+e*armor(maximum*options.excellentMultiplier+options.excellentBonus))*(1+d*(options.doubleMultiplier-1))*(1-options.targetReduction/100);
     }
-    const result={min,max,average,baseDamage,expected,damage:options.scenario?expected:baseDamage,expectedDps:expected===null||options.hitsPerSecond===null?null:expected*options.hitsPerSecond,skill,defense:dot(cls.defense)+options.defenseBonus+(allMax?options.freePoints/2:0),hp,mana,
+    const result={min,max,average,baseDamage,expected,damage:options.scenario?expected:baseDamage,expectedDps:expected===null||options.hitsPerSecond===null?null:expected*options.hitsPerSecond,skill,defense:(dot(cls.defense)+options.defenseBonus+(allMax?options.freePoints/2:0))*(1+(options.defensePercent||0)/100),hp,mana,
       speed:Math.min(options.speedCap??Infinity,Math.floor(effective.agility/cls.speed_divisor)+options.speedBonus),combo:dot(cls.combo),special:Object.fromEntries(Object.entries(cls.special).map(([key,value])=>[key,dot(value)])),allMax,
       ehp:hp===null||options.damageReduction===null||options.damageReduction>=100?null:hp/(1-options.damageReduction/100)};
     if(classId===0)result.nova=mana===null?null:[1,4,8,20].map(factor=>(effective.strength+mana)/10*factor);

@@ -289,3 +289,6 @@
     #build-formulas p { margin:8px 0;overflow-wrap:anywhere; }
     @media(max-width:760px) { .compact-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }.compact-metrics>div { border-bottom:1px solid var(--line); }.build-columns { grid-template-columns:1fr;gap:12px; }.input-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:540px) { .sidebar { flex-wrap:wrap;gap:8px; }.nav { flex-wrap:wrap; }.nav-button { padding:7px; } }
+
+    .compact-table .bonus-values { white-space:normal;min-width:240px;font-size:10px;line-height:1.6;max-width:540px; }
+    #bonus-name { background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:7px; }

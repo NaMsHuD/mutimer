@@ -29,4 +29,25 @@ var tagged=new byte[mp3.Length+14];"ID3"u8.CopyTo(tagged);tagged[3]=4;tagged[9]=
 bool Reject(byte[] data,string extension){try{NotificationAudio.Validate(data,extension);return false;}catch(InvalidDataException){return true;}}
 Check(Reject(mp3[..^10],".mp3"),"truncated MP3 rejected");Check(Reject(Mp3(1200),".mp3"),"over-30-second MP3 rejected");Check(Reject(mp3,".exe"),"non-audio extension rejected");tagged[9]=0xff;Check(Reject(tagged,".mp3"),"invalid ID3 synchsafe length rejected");
 if(args.Length>0){NotificationAudio.Validate(File.ReadAllBytes(args[0]),".mp3");Check(true,"real encoder-generated VBR MP3 accepted");}
+var otherTarget = new CombatTarget(2,3,"Goblin",1400,3400);
+var farm = new CombatPointTracker(); farm.ObserveAll("farm",new[]{target,otherTarget},Array.Empty<DamagePoint>(),100);
+var farmingHits=farm.ObserveAll("farm",new[]{target,otherTarget},new[]{point,point with {Slot=1,X=1400}},200);
+Check(farmingHits.Count==2 && farmingHits.Select(hit=>hit.TargetId).Distinct().Count()==2,"farming associates independent hits with distinct monsters");
+Check(farm.ObserveAll("farm",new[]{target,otherTarget},new[]{point,point with {Slot=1,X=1400}},300).Count==0,"farming points not replayed");
+farm.ObserveAll("farm",new[]{target},Array.Empty<DamagePoint>(),400);
+Check(farm.ObserveAll("farm",new[]{target,target with {Id=3,X=1201}},new[]{point},500).Count==0,"ambiguous overlapping monsters skipped");
+var bonusBytes=new byte[BonusParser.Size];void B(int at,int value)=>BinaryPrimitives.WriteInt32LittleEndian(bonusBytes.AsSpan(at,4),value);
+B(0xc,5);B(0x10,15);B(0x18,200);B(0x20,1500);B(0x48,500);B(0x3c,15);B(0x40,15);B(0x44,15);B(0x4c,375);B(0x50,4500);B(0x54,100);B(0x5c,40);B(0x60,300);B(0x9c,7);B(0x8c,20);B(0x90,30);
+var speedBytes=new byte[14];BinaryPrimitives.WriteUInt16LittleEndian(speedBytes,150);BinaryPrimitives.WriteUInt16LittleEndian(speedBytes.AsSpan(12),180);
+var observedBonus=BonusParser.Parse(bonusBytes,bonusBytes,speedBytes,speedBytes,3)!;
+Check(observedBonus.AttackSpeed==150 && observedBonus.MagicSpeed==180,"exact animation speed counters parsed separately");
+Check(observedBonus.Sources.Single(s=>s.Id=="power").Values["damagePercent"]==15,"Power Buff percent and amount preserved");
+Check(observedBonus.Sources.Single(s=>s.Id=="set").Values["hpFlat"]==4500 && observedBonus.Sources.Single(s=>s.Id=="set").Values["criticalBonus"]==375,"Set Bonus tooltip example preserved");
+Check(observedBonus.Sources.Single(s=>s.Id=="guild").Values["excellentBonus"]==300 && !observedBonus.Sources.Single(s=>s.Id=="guild").Values.ContainsKey("excellent"),"Guild excellent damage is an amount, not a proc chance");
+Check(observedBonus.Sources.Single(s=>s.Id=="twohand").Values["magicPercent"]==20 && observedBonus.Sources.Single(s=>s.Id=="twohand").Values["physicalPercent"]==30,"MG two-handed branches remain distinct");
+var bonusTorn=(byte[])bonusBytes.Clone();bonusTorn[0x40]++;
+Check(!BonusParser.Parse(bonusBytes,bonusTorn,speedBytes,speedBytes,3)!.Sources.Any(s=>s.Id=="set"),"torn source omitted without suppressing stable sources");
+Check(BonusParser.Parse(bonusBytes,bonusBytes,speedBytes,speedBytes[..^1],3) is null,"incomplete speed read rejected");
+Check(BonusParser.Parse(new byte[BonusParser.Size],new byte[BonusParser.Size],speedBytes,speedBytes,3)!.Sources.Count==0,"empty cached buff slots never invent active bonuses");
+B(0x88,12);Check(BonusParser.Parse(bonusBytes,bonusBytes,speedBytes,speedBytes,4)!.Sources.Single(s=>s.Id=="twohand").Values.ContainsKey("ravenPercent"),"DL Raven bonus not applied to player physical damage");
 Console.WriteLine($"{checks}/{checks} combat/audio model checks passed. Live Windows reads and decoding remain untested.");

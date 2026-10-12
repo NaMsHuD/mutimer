@@ -38,7 +38,7 @@ public sealed class TimerWindow : Window
     private bool eventAlertsBlocked;
     private System.Media.SoundPlayer? sound;
     private MediaPlayer? compressedSound;
-    private XpOverlay? xpOverlay;
+    private XpOverlay? xpOverlay, dpsOverlay;
     private int combatTarget = -1;
     private JsonElement? latest => session.Current;
     private bool alertsBlocked, quitting, ready;
@@ -48,7 +48,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.6.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.7.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);
@@ -62,7 +62,7 @@ public sealed class TimerWindow : Window
         poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); xpOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private static bool Local(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.Host == "mutimer.local";
     private async Task Initialize()
@@ -133,8 +133,13 @@ public sealed class TimerWindow : Window
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
                 case "chooseSound": ChooseSound(); break;
                 case "previewSound": PlaySound(); break;
-                case "overlayMetrics": if (xpOverlay is not null && xpOverlay.IsVisible) xpOverlay.Update(message.GetProperty("payload")); break;
-                case "combatTarget": var selectedTarget=message.GetProperty("id").GetInt32(); if(selectedTarget is < -1 or > 32767)throw new ArgumentException("Invalid target."); Interlocked.Exchange(ref combatTarget,selectedTarget); break;
+                case "overlayMetrics":
+                    var overlay = message.TryGetProperty("kind", out var kind) && kind.GetString() == "dps" ? dpsOverlay : xpOverlay;
+                    if (overlay is not null && overlay.IsVisible) overlay.Update(message.GetProperty("payload")); break;
+                case "resetOverlayPosition":
+                    if (message.GetProperty("kind").GetString() == "dps") dpsOverlay?.RestorePosition(SystemParameters.WorkArea.Right - 346, SystemParameters.WorkArea.Top + 285);
+                    else xpOverlay?.RestorePosition(SystemParameters.WorkArea.Right - 346, SystemParameters.WorkArea.Top + 20); break;
+                case "combatTarget": var selectedTarget=message.GetProperty("id").GetInt32(); if(selectedTarget is < -2 or > 32767)throw new ArgumentException("Invalid target."); Interlocked.Exchange(ref combatTarget,selectedTarget); break;
                 case "notification":
                     if (!session.Ready || session.Blocked) break;
                     var title = message.GetProperty("title").GetString() ?? "MuTimer";
@@ -160,7 +165,7 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "combatTarget")
+            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
@@ -241,25 +246,30 @@ public sealed class TimerWindow : Window
         File.WriteAllBytes(Path.Combine(directory, id), bytes);
         Send(new { type = "soundSelected", id, name = Path.GetFileName(picker.FileName) });
     }
-    private void ApplyOverlay()
+    private void ConfigureOverlay()
     {
         if (latest is null || !session.Ready || session.Blocked) return;
         var settings = latest.Value.GetProperty("settings");
-        bool enabled = settings.TryGetProperty("xpOverlay", out var visible) && visible.GetBoolean();
-        if (!enabled) { xpOverlay?.Hide(); return; }
-        if (xpOverlay is null)
+        foreach (bool dps in new[] { false, true })
         {
-            xpOverlay = new XpOverlay(() => Send(new { type = "overlayHidden" }), (x, y) => Send(new { type = "overlayMoved", x, y }));
-            if (settings.TryGetProperty("overlayX", out var x) && x.ValueKind == JsonValueKind.Number && settings.TryGetProperty("overlayY", out var y) && y.ValueKind == JsonValueKind.Number)
-                xpOverlay.RestorePosition(x.GetDouble(), y.GetDouble());
+            string prefix = dps ? "dpsOverlay" : "xpOverlay", xKey = dps ? "dpsOverlayX" : "overlayX", yKey = dps ? "dpsOverlayY" : "overlayY";
+            var overlay = dps ? dpsOverlay : xpOverlay;
+            try
+            {
+                if (!settings.TryGetProperty(prefix, out var enabled) || !enabled.GetBoolean()) { overlay?.Hide(); continue; }
+                if (overlay is null)
+                {
+                    overlay = new XpOverlay(() => Send(new { type = "overlayHidden", kind = dps ? "dps" : "xp" }),
+                        (x, y) => Send(new { type = "overlayMoved", kind = dps ? "dps" : "xp", x, y }), dps);
+                    if (dps) dpsOverlay = overlay; else xpOverlay = overlay;
+                    if (settings.TryGetProperty(xKey, out var x) && x.ValueKind == JsonValueKind.Number && settings.TryGetProperty(yKey, out var y) && y.ValueKind == JsonValueKind.Number)
+                        overlay.RestorePosition(x.GetDouble(), y.GetDouble());
+                }
+                overlay.Configure(settings.TryGetProperty(prefix + "Locked", out var locked) && locked.GetBoolean(), settings.TryGetProperty(prefix + "Opacity", out var opacity) ? opacity.GetDouble() : 0.9);
+                if (!overlay.IsVisible) overlay.Show();
+            }
+            catch (Exception error) { overlay?.Hide(); Send(new { type = "operationError", message = (dps ? "DPS" : "XP") + " overlay unavailable: " + error.Message }); }
         }
-        xpOverlay.Configure(settings.TryGetProperty("xpOverlayLocked", out var locked) && locked.GetBoolean(), settings.TryGetProperty("xpOverlayOpacity", out var opacity) ? opacity.GetDouble() : 0.9);
-        if (!xpOverlay.IsVisible) xpOverlay.Show();
-    }
-    private void ConfigureOverlay()
-    {
-        try { ApplyOverlay(); }
-        catch(Exception error) { xpOverlay?.Hide(); Send(new {type="operationError",message="XP overlay unavailable: "+error.Message}); }
     }
     private void PlaySound()
     {

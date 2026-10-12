@@ -1,9 +1,9 @@
 # MuTimer downloads
 
-**Latest: 0.6.0 — compact XP/overlay, MP3 alerts, target DPS and stat comparisons.**
+**Latest: 0.7.0 — farming DPS, XP/DPS overlays and live bonus breakdowns.**
 
-- **MuTimer-0.6.0-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
-- **MuTimer-0.6.0-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
+- **MuTimer-0.7.0-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
+- **MuTimer-0.7.0-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
 - **SHA256SUMS.txt**: checksums for all retained packages.
 
 Sign in to GitHub with access to this private repository. Open the Windows ZIP and choose **Download raw file** or **View raw**.
@@ -16,4 +16,6 @@ Events has six configurable schedules. The connected client supplies class/level
 
 XP now fits in a compact table and has a draggable topmost overlay. Notification sounds accept WAV and MP3. Target DPS estimates damage from the client's numeric records without distinguishing attackers; observed category shares are not exact personal proc rates. The stat tool uses the five linked Bless class pages, observed base stats and separate manual PvE/PvP gear/target scenarios. It cannot guarantee a fully optimized reset. See [combat and builds](../docs/combat-and-builds.md). Native Windows overlay, observation and audio remain untested here.
 
-Older 0.5.0, 0.4.1, 0.4.0 and 0.3.0 files remain available for comparison. Version 0.3.0 uses the earlier source-dependent socket adapter.
+Older 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 files remain available for comparison. Version 0.3.0 uses the earlier source-dependent socket adapter.
+
+Version 0.7.0 adds visible-monster farming totals, per-monster damage, next-hour projections, independent movable/lockable XP and DPS overlays, live bonus tooltip values and a per-source gear/buff ledger. Cached live buffs need activity confirmation; unknown equipment, proc flags and server stacking are not guessed. See [gear and overlays](../docs/gear-and-overlays.md).

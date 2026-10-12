@@ -18,27 +18,27 @@ public sealed class XpOverlay : Window
     private bool disposing, locked;
     private IntPtr handle;
     private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(157, 173, 165));
-    public XpOverlay(Action hidden, Action<double, double> moved)
+    public XpOverlay(Action hidden, Action<double, double> moved, bool dps = false)
     {
         this.hidden = hidden; this.moved = moved;
-        Title = "MuTimer XP overlay"; Width = 326; SizeToContent = SizeToContent.Height;
+        Title = dps ? "MuTimer DPS overlay" : "MuTimer XP overlay"; Width = 326; SizeToContent = SizeToContent.Height;
         WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; AllowsTransparency = true;
         Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false; ShowActivated = false;
         Left = Math.Max(SystemParameters.VirtualScreenLeft, SystemParameters.WorkArea.Right - Width - 20);
-        Top = SystemParameters.WorkArea.Top + 20;
+        Top = SystemParameters.WorkArea.Top + (dps ? 285 : 20);
         var border = new Border { Background = new SolidColorBrush(Color.FromArgb(245, 19, 27, 23)), BorderBrush = new SolidColorBrush(Color.FromRgb(76, 100, 84)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 9, 12, 10) };
         var content = new StackPanel(); border.Child = content; Content = border;
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 5), Cursor = Cursors.SizeAll };
         var close = new Button { Content = "×", Width = 24, Height = 23, Background = Brushes.Transparent, Foreground = Muted, BorderThickness = new Thickness(0), ToolTip = "Hide overlay" };
         close.Click += (_, _) => { Hide(); hidden(); }; DockPanel.SetDock(close, Dock.Right); header.Children.Add(close);
-        var title = new TextBlock { Text = "MuTimer · XP / hour", Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+        var title = new TextBlock { Text = dps ? "MuTimer · monster DPS" : "MuTimer · XP / hour", Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
         header.Children.Add(title);
-        title.MouseLeftButtonDown += (_, _) => { if (!locked) { DragMove(); moved(Left, Top); } };
+        header.MouseLeftButtonDown += (_, e) => { if (!locked && !close.IsMouseOver) { DragMove(); moved(Left, Top); } };
         content.Children.Add(header);
         Add(content, "character", "", 11);
         var grid = new Grid { Margin = new Thickness(0, 7, 0, 4) };
         grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition());
-        foreach (var item in new[] { ("rate", "Recent XP/h"), ("projection", "Next hour"), ("average", "Session XP/h"), ("net", "Net gained") })
+        foreach (var item in dps ? new[] { ("rate", "Recent 30s DPS"), ("projection", "Next hour damage"), ("average", "Session DPS"), ("net", "Observed damage") } : new[] { ("rate", "Recent XP/h"), ("projection", "Next hour"), ("average", "Session XP/h"), ("net", "Net gained") })
         {
             int index = values.Count - 1; if (index % 2 == 0) grid.RowDefinitions.Add(new RowDefinition());
             var cell = new StackPanel { Margin = new Thickness(0, 1, 8, 6) };
@@ -47,9 +47,9 @@ public sealed class XpOverlay : Window
             Grid.SetColumn(cell, index % 2); Grid.SetRow(cell, index / 2); grid.Children.Add(cell);
         }
         content.Children.Add(grid);
-        Add(content, "gross", "0 gained · 0 loss", 10);
-        Add(content, "next", "Next level — · observed 00:00", 10);
-        Add(content, "counter", "Waiting for XP counters", 10);
+        Add(content, "gross", dps ? "No damage samples" : "0 gained · 0 loss", 10);
+        Add(content, "next", dps ? "Excellent / critical shares —" : "Next level — · observed 00:00", 10);
+        Add(content, "counter", dps ? "Double patterns — · ignore unknown" : "Waiting for XP counters", 10);
         Add(content, "status", "Connect the game in Settings", 10);
         SourceInitialized += (_, _) => { handle = new WindowInteropHelper(this).Handle; ApplyStyle(); };
         Closing += (_, e) => { if (disposing) return; e.Cancel = true; Hide(); hidden(); };
