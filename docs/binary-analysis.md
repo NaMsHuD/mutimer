@@ -54,6 +54,16 @@ Text lookup **00423880** searches the `std::map<int,std::string>` at **0851c988*
 
 The executable does not establish the user-defined dividing boundary between Dungeon parts 1 and 2. Reference warp coordinates still cannot assign those timers automatically.
 
+## Additional 0.5 player and announcement fields
+
+The normal XP receive function **00651e40** increments a 32-bit counter at **CharacterAttribute+14** (hex). Join/info function **0065a2c0** initializes that counter and the next-level counter at **+18**. Level-up function **0065be70** writes the 16-bit level at **+e**; GUI function **005b4fa0** reads class at **+b** and level at **+e**. The attribute pointer global is **0851c970**. The normal-XP handler checks master-mode function **00422380**, whose body in this executable simply returns zero.
+
+The reader samples only the 17-byte slice beginning at attribute+`b`, skipping the name, and rejects mismatched double reads, invalid class/level values and incoherent XP counters. Class family is the lower three bits. These counters are normal XP in this build, not a generic 64-bit experience or master-XP layout.
+
+Notice packet handler **00663090** routes opcode `0x0d`, result zero, to **007971a0(text, 0)**. Guild result two uses color/type one. Function **007971a0** appends to a six-slot queue and calls **007a3220** to shift it when full. Count is **0859d428**, array **0859d430**, stride **108** hex; each slot has 256 text bytes and a color/type byte at **+104**. Deadline **085b0110** is set to `timeGetTime()+6000`. The adapter checks that deadline against the wrapping 32-bit Windows tick counter, double-reads the queue, and accepts public color zero only. It parses catalogue boss/map death announcements and six event names, dropping raw text and player names before publication to the interface.
+
+Map-name function **007b2c40** also contains direct labels for **Blood Castle 1–7 at map IDs 11–17**, and **Chaos Castle 1–6 at 18–23**. Those literal mappings confirm the floor after entry. They do not establish pre-entry server admission rules.
+
 ## Launcher messages and network records
 
 The launcher accepts WM_COPYDATA notifications and stores its window handle in Settings.ini. Main's death handler sends a notification only when the victim equals the hero: the recovered text is **“You have been killed!”**. This is player-death IPC, not a boss telemetry feed.

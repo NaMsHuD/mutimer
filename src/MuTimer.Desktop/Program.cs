@@ -7,6 +7,9 @@ using System.Windows;
 using System.Windows.Threading;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using System.Windows.Media.Imaging;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Forms = System.Windows.Forms;
@@ -29,6 +32,10 @@ public sealed class TimerWindow : Window
     private readonly DesktopStateSession session;
     private LoadResult initial => session.Initial;
     private readonly HashSet<string> delivered;
+    private readonly HashSet<string> eventDelivered;
+    private readonly EventSchedule eventSchedule;
+    private bool eventAlertsBlocked;
+    private System.Media.SoundPlayer? sound;
     private JsonElement? latest => session.Current;
     private bool alertsBlocked, quitting, ready;
     private TaskCompletionSource<bool>? flushing;
@@ -37,18 +44,21 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.4.1 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.5.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
+        Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);
         (delivered, alertsBlocked) = Storage.LoadAlerts(AlertsPath);
-        tray = new Forms.NotifyIcon { Text = "MuTimer", Icon = System.Drawing.SystemIcons.Application, Visible = true, ContextMenuStrip = new Forms.ContextMenuStrip() };
+        (eventDelivered, eventAlertsBlocked) = Storage.LoadAlerts(Path.Combine(folder, "event-alerts.json"));
+        eventSchedule = EventSchedule.Load(Path.Combine(AppContext.BaseDirectory, "Web", "event-catalogue.json"));
+        tray = new Forms.NotifyIcon { Text = "MuTimer · created by namshud", Icon = new System.Drawing.Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")), Visible = true, ContextMenuStrip = new Forms.ContextMenuStrip() };
         tray.ContextMenuStrip.Items.Add("Open MuTimer", null, (_, _) => Dispatcher.Invoke(Open));
         tray.ContextMenuStrip.Items.Add("Quit", null, (_, _) => Dispatcher.InvokeAsync(Quit));
         tray.DoubleClick += (_, _) => Dispatcher.Invoke(Open);
-        poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => Alerts(), Dispatcher);
+        poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); sound?.Dispose(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private static bool Local(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.Host == "mutimer.local";
     private async Task Initialize()
@@ -115,12 +125,22 @@ public sealed class TimerWindow : Window
                 case "refreshClients": Send(new { type = "clientList", clients = await Task.Run(BlessProcessClient.Discover) }); break;
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
+                case "chooseSound": ChooseSound(); break;
+                case "previewSound": PlaySound(); break;
+                case "notification":
+                    if (!session.Ready || session.Blocked) break;
+                    var title = message.GetProperty("title").GetString() ?? "MuTimer";
+                    var body = message.GetProperty("message").GetString() ?? "";
+                    if (title.Length > 64 || body.Length > 200) throw new InvalidDataException("Invalid notification.");
+                    tray.ShowBalloonTip(6000, title, body, Forms.ToolTipIcon.None);
+                    if (message.GetProperty("audio").GetBoolean()) PlaySound();
+                    break;
                 case "sightingAlert":
                     if (!session.Ready || session.Blocked) break;
                     var sighting = message.GetProperty("message").GetString() ?? "Favorite boss in game view";
                     if (sighting.Length > 200) throw new InvalidDataException("Invalid sighting alert.");
                     tray.ShowBalloonTip(6000, "Favorite boss in view", sighting, Forms.ToolTipIcon.None);
-                    if (message.GetProperty("audio").GetBoolean()) System.Media.SystemSounds.Asterisk.Play();
+                    if (message.GetProperty("audio").GetBoolean()) PlaySound();
                     break;
                 case "exportBackup": Export(message.GetProperty("payload")); break;
                 case "flushComplete": if (message.GetProperty("requestId").GetString() == flushId) flushing?.TrySetResult(true); break;
@@ -132,7 +152,7 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert")
+            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
@@ -178,10 +198,55 @@ public sealed class TimerWindow : Window
             Storage.SaveAlerts(AlertsPath, pending); delivered.UnionWith(pending);
             var text = due.Count > 1 ? due.Count + " respawn estimates need attention. Spawns are unconfirmed." : due[0].GetProperty("name").GetString() + " · " + due[0].GetProperty("map").GetString() + ": respawn estimate or window approaching. Spawn unconfirmed.";
             tray.ShowBalloonTip(6000, "MuTimer", text, Forms.ToolTipIcon.None);
-            if (latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean()) System.Media.SystemSounds.Asterisk.Play();
+            if (latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean()) PlaySound();
             Send(new { type = "alert", message = text });
         }
         catch (Exception error) { alertsBlocked = true; Send(new { type = "alertError", message = "Reminders paused: " + error.Message }); }
+    }
+    private void EventAlerts()
+    {
+        if (!session.Ready || session.Blocked || eventAlertsBlocked || quitting || latest is null) return;
+        try
+        {
+            var due = eventSchedule.Due(latest.Value, DateTimeOffset.UtcNow, eventDelivered); if (due.Count == 0) return;
+            var pending = new HashSet<string>(eventDelivered);
+            foreach (var item in due) pending.Add(item.Key);
+            Storage.SaveAlerts(Path.Combine(folder, "event-alerts.json"), pending); eventDelivered.UnionWith(pending);
+            foreach (var item in due)
+            {
+                var text = item.Name + " · " + item.Marker.ToLowerInvariant() + (item.At > DateTimeOffset.UtcNow ? " soon" : " now (scheduled)") + (item.Map is null ? "" : " · expected " + item.Map);
+                tray.ShowBalloonTip(6000, "Event reminder", text, Forms.ToolTipIcon.None); Send(new { type = "alert", message = text });
+            }
+            if (latest.Value.GetProperty("settings").TryGetProperty("eventAudio", out var audio) && audio.GetBoolean()) PlaySound();
+        }
+        catch (Exception error) { eventAlertsBlocked = true; Send(new { type = "alertError", message = "Event reminders paused: " + error.Message }); }
+    }
+    private void ChooseSound()
+    {
+        var picker = new Microsoft.Win32.OpenFileDialog { Filter = "PCM WAV sounds (*.wav)|*.wav", Title = "Choose notification sound", CheckFileExists = true };
+        if (picker.ShowDialog(this) != true) return;
+        if (new FileInfo(picker.FileName).Length > 10485760) throw new InvalidDataException("Choose a WAV no larger than 10 MB.");
+        var bytes = File.ReadAllBytes(picker.FileName); NotificationWave.Validate(bytes);
+        var id = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() + ".wav";
+        var directory = Path.Combine(folder, "Sounds"); Directory.CreateDirectory(directory);
+        File.WriteAllBytes(Path.Combine(directory, id), bytes);
+        Send(new { type = "soundSelected", id, name = Path.GetFileName(picker.FileName) });
+    }
+    private void PlaySound()
+    {
+        var settings = latest?.GetProperty("settings");
+        if (settings.HasValue && settings.Value.TryGetProperty("customSound", out var selected) && selected.ValueKind == JsonValueKind.String)
+        {
+            var id = selected.GetString()!;
+            if (Regex.IsMatch(id, @"\A[a-f0-9]{64}\.wav\z"))
+            {
+                var path = Path.Combine(folder, "Sounds", id);
+                try { NotificationWave.Validate(File.ReadAllBytes(path)); sound?.Stop(); sound?.Dispose(); sound = new System.Media.SoundPlayer(path); sound.Load(); sound.Play(); return; }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
+                { Send(new { type = "soundError", message = "Custom sound unavailable; using the built-in sound. " + error.Message }); }
+            }
+        }
+        System.Media.SystemSounds.Asterisk.Play();
     }
     private void Open() { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
     private async Task Quit()

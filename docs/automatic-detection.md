@@ -34,6 +34,12 @@ A favorite alert requires an alive matched monster with the client's render-visi
 
 Ancient Lords E and D remain independent in Dungeon 1 and Dungeon 2. Bless's split differs from the reference warp sections and its actual boundary has not been supplied. An observed Dungeon Ancient Lord death therefore retains its timestamp in **History** until you select its part. Neither part's timer changes before selection. Other Dungeon bosses use the general Dungeon map. Land of Trial's unnumbered label maps to Land of Trial 1, as confirmed by the user.
 
+## Public announcements and player observations in 0.5
+
+Alongside monster state, the exact-build reader now samples class, level, normal XP, next-level XP and the public gold announcement queue. A catalogue boss death announcement with a recognized explicit map can start a timer outside the viewport; ambiguous Dungeon parts still require History selection. Public announcements and native death states remain distinct History sources. Existing queue contents are discarded at connection/context changes. Guild text and ordinary chat are excluded; only parsed semantic facts reach the UI.
+
+Events show expected BC/DS brackets, the actual observed BC/CC map after entry, and a feed of recognized event announcements. The XP tab measures counter changes and pauses when the player is unavailable. See [events-and-xp.md](events-and-xp.md) for schedules, uncertainty, sound configuration and detailed measurement rules. Optional unreadable player/notice data does not stop the existing monster death reader.
+
 ## Coverage and testing
 
 This watcher can only see state present in this client. A kill elsewhere in Asgard may not be transmitted to your game. A death and removal between samples, or object reuse with identical fields between samples, can be missed or ambiguous. A server event feed is required for authoritative realm-wide coverage.

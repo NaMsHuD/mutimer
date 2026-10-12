@@ -24,7 +24,10 @@ public static class BlessClientProfile
         [108] = "Snowstorm Devias", [109] = "Jungle Noria", [110] = "Arkania",
         [118] = "Land of Trial 2", [119] = "Land of Trial 3",
         [24] = "Kalima 1", [25] = "Kalima 2", [26] = "Kalima 3", [27] = "Kalima 4",
-        [28] = "Kalima 5", [29] = "Kalima 6"
+        [28] = "Kalima 5", [29] = "Kalima 6",
+        [11] = "Blood Castle 1", [12] = "Blood Castle 2", [13] = "Blood Castle 3", [14] = "Blood Castle 4",
+        [15] = "Blood Castle 5", [16] = "Blood Castle 6", [17] = "Blood Castle 7",
+        [18] = "Chaos Castle 1", [19] = "Chaos Castle 2", [20] = "Chaos Castle 3", [21] = "Chaos Castle 4", [22] = "Chaos Castle 5", [23] = "Chaos Castle 6"
     };
     public static readonly IReadOnlyDictionary<int, int> MapTextIds = new Dictionary<int, int>
     {

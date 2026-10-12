@@ -2,6 +2,8 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
+**New in 0.5.0:** separate Mobs, Events and XP views; six configurable event schedules; class-aware Blood Castle/Devil Square entry estimates; observed Chaos Castle floors; public boss/event announcements; measured XP/hour and one-hour projections; custom WAV notification sounds; a taskbar/tray logo; and **Created by namshud** in the footer. See [events-and-xp.md](docs/events-and-xp.md) for schedules, entry rules, source conflicts and observation limits.
+
 ## Run
 
 Extract the complete Windows ZIP and open **MuTimer.exe**. The package includes .NET. Microsoft Edge **WebView2 Evergreen Runtime** is required and normally present on Windows 11; if missing, use Microsoft's official WebView2 installer. This is an unsigned build. Native launch and tray behavior need testing on Windows; the build and interface checks run in Linux.
@@ -52,5 +54,7 @@ bash scripts/publish-windows.sh
 Browser regression checks use Node with Playwright 1.62.1 and Chromium. Run `node scripts/ui-checks.cjs` (set `MUTIMER_CHROMIUM` if Chromium is not at `/usr/bin/chromium`). After that, run `dotnet run --project scripts/state-checks/StateChecks.csproj -- artifacts/UI-state.json` for persistence and reminder checks using the actual interface's state. Observer checks: `node scripts/observer-ui-checks.cjs` and `dotnet run --project scripts/native-checks/NativeChecks.csproj`. The native checks exercise the actual-build layout and death state machine with synthetic memory fixtures; they do not validate live Windows process reads. The retained `scripts/observer-checks` suite tests the legacy reference-client socket adapter.
 
 Run `node scripts/desktop-bridge-checks.cjs` for the Windows host handshake and storage recovery interface. Native storage checks use the same DesktopStateSession class as the desktop host.
+
+Run `node scripts/events-ui-checks.cjs` for Events/XP behavior, and `dotnet run --project scripts/feature-checks/FeatureChecks.csproj` for exact-build player/notice parsing, event reminders and WAV validation. These use fixtures; live Windows/Bless operation remains untested.
 
 The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.

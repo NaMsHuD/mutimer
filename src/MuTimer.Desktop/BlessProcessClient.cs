@@ -54,6 +54,7 @@ public sealed class BlessProcessClient : IDisposable
     private readonly BlessObservationTracker tracker = new();
     private readonly byte[] first = new byte[BlessClientProfile.TableSize], second = new byte[BlessClientProfile.TableSize];
     private readonly Dictionary<int, string> mapNames = new();
+    private readonly PublicNoticeTracker noticeTracker = new();
     public BlessProcessClient(Action<object> publish) => this.publish = publish;
 
     public static object[] Discover()
@@ -98,12 +99,14 @@ public sealed class BlessProcessClient : IDisposable
         var proof = Convert.FromHexString("0fb64b030fb64304c1e10803c851e8ee86040069f870050000b800010000033d60287c07c747340000803f");
         if (!Read(0x00651b4f, proof.Length).AsSpan().SequenceEqual(proof)) throw new InvalidDataException("Loaded death-handler code differs from the analyzed executable. Observations stopped.");
         publish(new { type = "clientStatus", status = "connected", message = $"Watching Main.exe · PID {pid} · waiting for a world session" });
-        long lastStatus = 0; int deathCount = 0;
+        long lastStatus = 0, lastPlayerPublish = 0; int deathCount = 0;
+        var noticeParser = PublicNoticeParser.FromCatalogue(Path.Combine(AppContext.BaseDirectory, "Web", "boss-catalogue.json"));
+        var noticeSession = Guid.NewGuid().ToString("N"); long noticeSequence = 0;
         while (!cancellation.IsCancellationRequested)
         {
             var clock = Stopwatch.GetTimestamp();
             var globals = ReadGlobals();
-            var monsters = new List<MonsterObservation>(); string? mapName = null;
+            var monsters = new List<MonsterObservation>(); string? mapName = null; bool worldSession = false;
             if (globals.Scene == BlessClientProfile.WorldScene && BlessMapNames.ValidPointer(globals.Table) && globals.Hero >= globals.Table &&
                 globals.Hero < globals.Table + BlessClientProfile.TableSize && (globals.Hero - globals.Table) % BlessClientProfile.CharacterSize == 0)
             {
@@ -113,6 +116,7 @@ public sealed class BlessProcessClient : IDisposable
                 int heroOffset = checked((int)(globals.Hero - globals.Table));
                 if (globals == after && first[heroOffset + BlessClientProfile.Live] == 1 && second[heroOffset + BlessClientProfile.Live] == 1)
                 {
+                    worldSession = true;
                     if (!mapNames.TryGetValue(globals.Map, out mapName))
                     {
                         mapName = BlessMapNames.Resolve(globals.Map, Read);
@@ -124,8 +128,41 @@ public sealed class BlessProcessClient : IDisposable
             bool activeView = ActiveView(pid);
             long tick = (long)(Stopwatch.GetTimestamp() * (1000.0 / Stopwatch.Frequency));
             // Include the hero's object key so a same-map character change invalidates the baseline.
-            ulong session = mapName is null ? 0 : (ulong)globals.Hero << 16;
+            ulong session = !worldSession ? 0 : (ulong)globals.Hero << 16;
             if (session != 0) session |= BinaryPrimitives.ReadUInt16LittleEndian(second.AsSpan(checked((int)(globals.Hero - globals.Table)) + BlessClientProfile.Key, 2));
+            PlayerObservation? player = null; var publicNotices = new List<string>();
+            if (session != 0)
+            {
+                try
+                {
+                    uint attributes = BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer, 4), 0);
+                    if (BlessMapNames.ValidPointer(attributes)) player = ClientExtraParser.Player(Read(attributes + 0xb, 17), Read(attributes + 0xb, 17));
+                    int count = BlessMemoryParser.Int32(Read(ClientExtraParser.NoticeCount, 4), 0);
+                    uint deadline = BlessMemoryParser.UInt32(Read(ClientExtraParser.NoticeDeadline, 4), 0);
+                    int remaining = unchecked((int)(deadline - GetTickCount()));
+                    if (count is > 0 and <= 6 && remaining is > 0 and <= 10000)
+                    {
+                        var a = Read(ClientExtraParser.NoticeArray, 6 * ClientExtraParser.NoticeStride);
+                        var b = Read(ClientExtraParser.NoticeArray, a.Length);
+                        if (count == BlessMemoryParser.Int32(Read(ClientExtraParser.NoticeCount, 4), 0)) publicNotices = ClientExtraParser.PublicNotices(a, b, count);
+                    }
+                }
+                catch (Exception error) when (error is Win32Exception or InvalidDataException) { }
+            }
+            var sampledGlobals = ReadGlobals();
+            if (globals != sampledGlobals) { player = null; publicNotices.Clear(); session = 0; }
+            if (tick - lastPlayerPublish >= 1000)
+            {
+                publish(new { type = "playerObservation", player = player is null ? null : new { class_id = player.ClassId, level = player.Level, xp = player.Experience,
+                    next_xp = player.NextExperience, session = session.ToString("X16") }, world_active = session != 0, map = globals.Map, map_name = mapName, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+                lastPlayerPublish = tick;
+            }
+            foreach (string text in noticeTracker.Observe(session == 0 ? null : session.ToString("X16"), publicNotices, tick))
+            {
+                var fact = noticeParser.Parse(text); if (fact is null) continue;
+                publish(new { type = "publicNotice", id = "notice:" + noticeSession + ":" + ++noticeSequence, kind = fact.Kind, name = fact.Name, map = fact.Map,
+                    phase = fact.Phase, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+            }
             var batch = tracker.Observe(globals.Scene, globals.Map, mapName, session, activeView, monsters, tick, DateTimeOffset.UtcNow);
             deathCount += batch.DeathCount;
             if (batch.Events.Count != 0) publish(new { type = "clientEvents", payload = new { events = batch.Events } });
@@ -171,6 +208,7 @@ public sealed class BlessProcessClient : IDisposable
     }
     public void Dispose() => handle?.Dispose();
     [DllImport("kernel32.dll", SetLastError = true)] private static extern SafeProcessHandle OpenProcess(uint access, bool inherit, int processId);
+    [DllImport("kernel32.dll")] private static extern uint GetTickCount();
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool ReadProcessMemory(SafeProcessHandle process, nint address, [Out] byte[] buffer, nuint size, out nuint read);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool QueryFullProcessImageName(SafeProcessHandle process, uint flags, StringBuilder name, ref int size);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();

@@ -8,7 +8,7 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
  const context = await browser.newContext();
  await context.route('https://mutimer.test/**', route => {
   const file = new URL(route.request().url()).pathname.slice(1) || 'index.html';
-  if (!['index.html','app.js','client-observer.js','app.css'].includes(file)) return route.fulfill({status:404});
+  if (!['index.html','app.js','client-observer.js','event-logic.js','xp-tracker.js','app-icon.png','app.css'].includes(file)) return route.fulfill({status:404});
   return route.fulfill({body:fs.readFileSync(path.join(web,file)),contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
  await context.addInitScript(() => {
@@ -16,7 +16,7 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
   window.chrome.webview = {addEventListener:(name,callback)=>{listener=callback;},postMessage:message=>window.nativeMessages.push(structuredClone(message))};
   window.nativeSend = message => listener({data:message});
  });
- const page = await context.newPage(); const errors=[]; page.on('pageerror',error=>errors.push(error.message));
+ const page = await context.newPage(); const errors=[]; page.on('pageerror',error=>errors.push(error.message)); await page.clock.install();
  await page.goto('https://mutimer.test');
  assert.equal((await page.evaluate(()=>nativeMessages))[0].type,'ready');
  await page.evaluate(()=>nativeSend({type:'stateLoaded',payload:null,storageBlocked:false}));
@@ -29,6 +29,20 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
  await page.evaluate(()=>nativeSend({type:'clientList',clients:[{pid:8972,label:'Main.exe · supported build',supported:true}]}));
  await page.locator('#connect-client').click();
  assert.ok((await page.evaluate(()=>nativeMessages)).some(message=>message.type==='connectClient' && message.pid===8972));
+
+ // Sound selection persists only an app-owned ID, and preview uses the native host.
+ await page.locator('#choose-sound').click();assert.equal((await page.evaluate(()=>nativeMessages)).at(-1).type,'chooseSound');
+ await page.evaluate(()=>nativeSend({type:'soundSelected',id:'a'.repeat(64)+'.wav',name:'My notification.wav'}));
+ assert.equal(await page.evaluate(()=>state.settings.customSound),'a'.repeat(64)+'.wav');
+ assert.match(await page.locator('#custom-sound-name').textContent(),/My notification.wav/);
+ await page.locator('#preview-sound').click();assert.equal((await page.evaluate(()=>nativeMessages)).at(-1).type,'previewSound');
+ await page.locator('#clear-sound').click();assert.equal(await page.evaluate(()=>state.settings.customSound),'');
+
+ // A short torn player sample keeps the profile; prolonged unreadable data pauses XP.
+ await page.evaluate(()=>nativeSend({type:'playerObservation',world_active:true,map:8,at:Date.now(),player:{class_id:4,level:120,xp:10000,next_xp:20000,session:'player-fixture'}}));
+ await page.evaluate(()=>nativeSend({type:'playerObservation',world_active:true,map:8,at:Date.now(),player:null}));
+ assert.equal(await page.evaluate(()=>playerState.level),120);
+ await page.clock.runFor(6000);assert.equal(await page.evaluate(()=>playerState),null);assert.equal(await page.evaluate(()=>xpTracker.metrics().active),false);
 
  // A write error appears beside the watcher, pauses it and permits a safe retry.
  await page.evaluate(()=>nativeSend({type:'storageError',message:'Access to state.json was denied.',path:'C:\\Users\\Player\\AppData\\Local\\MuTimer\\state.json'}));

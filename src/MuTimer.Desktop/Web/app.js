@@ -4,6 +4,9 @@ const catalogue = JSON.parse($('boss-catalogue').textContent);
 const records = catalogue.records;
 const byId = new Map(records.map(record => [record.id, record]));
 const legacyById = new Map(catalogue.migration_records.map(record => [record.id, record]));
+const eventCatalogue = JSON.parse($('event-catalogue').textContent), eventLogic = new EventLogic(eventCatalogue), xpTracker = new XpTracker();
+const classNames = ['Dark Wizard', 'Dark Knight', 'Fairy Elf', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
+let playerState = null, playerMap = null, playerObservedAt = 0;
 const bridge = window.chrome?.webview;
 const KEY = 'mu-timer.asgard.v2';
 const OLD_KEY = 'mu-timer.asgard.v1';
@@ -17,7 +20,8 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const emptyTimer = record => ({ id: record.id, name: record.name, map: record.map, killAt: null, eventId: null, rule: null, alertAt: null });
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
-    settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "" },
+    settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '' },
+    eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [],
     favorites: [], observations: [], timers: [], history: [], delivered: [], archived: [], legacyBackup: null };
 }
 function timerFor(id) { return state.timers.find(timer => timer.id === id) ?? emptyTimer(byId.get(id)); }
@@ -78,11 +82,14 @@ function renderInspector() {
 }
 function renderHistory() {
   renderReviews();
-  $('history-list').innerHTML = state.history.length ? [...state.history].reverse().map(event => `<div class="history-row${event.undone ? ' undone' : ''}"><div><div class="history-item-title">${escaped(event.name)} · ${escaped(event.map)}</div><div class="history-item-meta">${timeWithDate(event.killAt)} · ${event.type === 'clientKill' ? event.source?.captureMethod === 'native-state' ? 'Observed death state · local observation time' : 'Client-confirmed death · client UTC time' : event.type === 'manualCorrection' ? 'Correction' : 'Manual kill'}</div></div>${event.undone ? '<span class="history-state">Undone</span>' : timerFor(event.bossId).eventId === event.id ? `<button class="button small" data-undo="${event.id}">Undo</button>` : '<span class="history-state">Earlier record</span>'}</div>`).join('') : '<div class="empty-list">No kills recorded yet.</div>';
+  $('history-list').innerHTML = state.history.length ? [...state.history].reverse().map(event => `<div class="history-row${event.undone ? ' undone' : ''}"><div><div class="history-item-title">${escaped(event.name)} · ${escaped(event.map)}</div><div class="history-item-meta">${timeWithDate(event.killAt)} · ${event.type === 'clientKill' ? event.source?.captureMethod === 'native-state' ? 'Observed death state · local observation time' : event.source?.captureMethod === 'public-announcement' ? 'Public death announcement · local observation time' : 'Client-confirmed death · client UTC time' : event.type === 'manualCorrection' ? 'Correction' : 'Manual kill'}</div></div>${event.undone ? '<span class="history-state">Undone</span>' : timerFor(event.bossId).eventId === event.id ? `<button class="button small" data-undo="${event.id}">Undo</button>` : '<span class="history-state">Earlier record</span>'}</div>`).join('') : '<div class="empty-list">No kills recorded yet.</div>';
 }
 function settings() {
   $('sighting-toggle').checked = state.settings.sightingAlerts; $('sighting-audio-toggle').checked = state.settings.sightingAudio;
-  $('audio-toggle').checked = state.settings.audio; $('preview-sound').disabled = !state.settings.audio;
+  $('audio-toggle').checked = state.settings.audio; $('preview-sound').disabled = false;
+  $('event-audio-toggle').checked = state.settings.eventAudio; $('boss-notice-toggle').checked = state.settings.bossAnnouncements;
+  $('custom-sound-name').textContent = state.settings.customSound ? `${state.settings.customSoundName || 'Custom WAV'} · used by enabled audio notifications` : 'Built-in chime · used by enabled audio notifications';
+  $('event-lead').value = String(state.eventSettings.leadSeconds);
   $('motion-toggle').checked = state.settings.reducedMotion; $('topmost-toggle').checked = state.settings.topmost;
   $('lead-select').value = String(state.settings.leadSeconds); document.body.classList.toggle('reduce-motion', state.settings.reducedMotion);
 }
@@ -145,6 +152,12 @@ function validate(value) {
   value = clone(value);
   value.favorites ??= []; value.observations ??= [];
   value.settings.sightingAlerts ??= true; value.settings.sightingAudio ??= false; value.settings.socketPath ??= '';
+  value.settings.eventAudio ??= false; value.settings.bossAnnouncements ??= true; value.settings.customSound ??= ''; value.settings.customSoundName ??= '';
+  value.eventSettings ??= fresh().eventSettings; value.eventNotices ??= [];
+  const eventIds = eventCatalogue.events.map(event=>event.id), validTimes = times => Array.isArray(times) && times.length > 0 && times.length <= 48 && times.every(time=>typeof time==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) && new Set(times).size===times.length;
+  if (typeof value.settings.eventAudio !== 'boolean' || typeof value.settings.bossAnnouncements !== 'boolean' || typeof value.settings.customSound !== 'string' || (value.settings.customSound!==''&&!/^[a-f0-9]{64}\.wav$/.test(value.settings.customSound)) || typeof value.settings.customSoundName!=='string' || value.settings.customSoundName.length>255) throw Error('Invalid notification settings.');
+  if (!value.eventSettings || !Array.isArray(value.eventSettings.enabled) || value.eventSettings.enabled.some(id=>!eventIds.includes(id)) || new Set(value.eventSettings.enabled).size!==value.eventSettings.enabled.length || ![60,180,300].includes(value.eventSettings.leadSeconds) || !value.eventSettings.overrides || typeof value.eventSettings.overrides!=='object' || Array.isArray(value.eventSettings.overrides) || Object.entries(value.eventSettings.overrides).some(([id,times])=>!eventIds.includes(id)||!validTimes(times)) || !Array.isArray(value.eventSettings.delivered) || value.eventSettings.delivered.length>10000 || value.eventSettings.delivered.some(key=>typeof key!=='string')) throw Error('Invalid event schedule settings.');
+  if (!Array.isArray(value.eventNotices) || value.eventNotices.length>300 || value.eventNotices.some(item=>!item||typeof item.id!=='string'||!eventCatalogue.events.some(event=>event.name===item.name)||!timestamp(item.at)||(item.map!==null&&typeof item.map!=='string')||!['notice','upcoming','active','open','ended'].includes(item.phase))) throw Error('Invalid event observation history.');
   if (!Array.isArray(value.favorites) || value.favorites.some(id => !byId.has(id)) || new Set(value.favorites).size !== value.favorites.length) throw Error('Invalid favorite list.');
   if (typeof value.settings.sightingAlerts !== 'boolean' || typeof value.settings.sightingAudio !== 'boolean' || typeof value.settings.socketPath !== 'string' || value.settings.socketPath.length > 104) throw Error('Invalid client settings.');
   if (!Array.isArray(value.observations) || value.observations.length > 1000 || value.observations.some(item => !item || typeof item.id !== 'string' || !timestamp(item.at) || !Array.isArray(item.candidates) || item.candidates.length < 1 || item.candidates.some(id => !byId.has(id)) || typeof item.resolved !== 'boolean')) throw Error('Invalid client observation history.');
@@ -205,7 +218,7 @@ function loaded(value, error = null, storageBlocked = false, fromBackup = false)
   ready = true; document.body.dataset.ready = 'true'; $('storage-indicator').textContent = blocked ? 'Storage error' : bridge ? 'Checking storage…' : value ? 'Saved locally' : 'No saved timers';
   $('connect-client').disabled = Boolean(bridge) && !storageReady;
   storagePanel();
-  settings(); renderList(); renderHistory(); tick();
+  settings(); renderList(); renderHistory(); renderEvents(); tick();
   if (!bridge && value?.schemaVersion === 1 && !blocked) save();
 }
 function chime() {
@@ -216,10 +229,17 @@ function chime() {
   oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + .3);
 }
 function tick() {
+  if (playerState && playerObservedAt && Date.now() - playerObservedAt > 5000) {playerState=null;playerMap=null;xpTracker.observe(null,Date.now());}
   $('display-clock').textContent = clock(Date.now());
+  eventTicks(); renderXp();
   document.querySelectorAll('[data-boss]').forEach(row => { const item = status(row.dataset.boss); row.querySelector('.time-value').textContent = item.value; row.querySelector('.time-value').className = `time-value ${item.css}`; row.querySelector('.time-caption').textContent = item.caption; });
   if ($('detail-countdown')) { const item = status(state.selectedGroupId); $('detail-countdown').textContent = item.detail; $('detail-countdown').className = `detail-countdown ${['untracked', 'daily', 'expired', 'window-open', 'window-passed'].includes(item.css) ? 'phrase' : ''} ${item.css}`; $('detail-caption').textContent = item.note; }
   if (bridge || !ready || blocked) return;
+  for (const event of eventCatalogue.events.filter(event=>state.eventSettings.enabled.includes(event.id))) {
+    for (const slot of eventLogic.slots(event,Date.now(),state.eventSettings)) if(slot.at-Date.now()>=-30000 && slot.at-Date.now()<=state.eventSettings.leadSeconds*1000 && !state.eventSettings.delivered.includes(slot.key)) {
+      state.eventSettings.delivered.push(slot.key); state.eventSettings.delivered=state.eventSettings.delivered.slice(-10000); save(); toast(`${event.name} · ${event.marker.toLowerCase()} soon${slot.map?' · expected '+slot.map:''}`); if(state.settings.eventAudio)chime();
+    }
+  }
   const due = state.timers.filter(timer => timer.alertAt !== null && Date.now() >= timer.alertAt - state.settings.leadSeconds * 1000 && !state.delivered.includes(timer.eventId));
   if (due.length) { state.delivered.push(...due.map(timer => timer.eventId)); save(); if (state.settings.audio) chime(); toast(due.length > 1 ? `${due.length} respawn estimates need attention.` : `${due[0].name} · ${due[0].map}: estimate or window approaching.`); }
 }
@@ -228,7 +248,7 @@ function exportState() {
   const url = URL.createObjectURL(new Blob([blocked && originalRaw !== null ? originalRaw : JSON.stringify(state, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = 'MuTimer-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'history', 'settings'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => item.classList.toggle('active', item === button)); $('breadcrumb-page').textContent = ui.page; $('focus-toggle').hidden = ui.page !== 'timers'; });
+document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'history', 'settings'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('breadcrumb-page').textContent = ui.page==='timers'?'Mobs':ui.page; $('focus-toggle').hidden = ui.page !== 'timers'; });
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { ui.category = button.dataset.filter; renderList(); $('boss-list').scrollTop = 0; });
 const maps = [...new Set(records.map(record => record.map))].sort(collator.compare);
 $('location-filter').innerHTML += maps.map(map => `<option value="${escaped(map)}">${escaped(map)}</option>`).join('');
@@ -241,8 +261,10 @@ $('compact-record').onclick = () => recordKill(state.selectedGroupId, Date.now()
 $('history-list').onclick = event => { const button = event.target.closest('[data-undo]'); if (button) undo(button.dataset.undo); };
 $('toast-close').onclick = () => { $('toast').hidden = true; }; $('cancel-correction').onclick = () => $('correction-dialog').close();
 $('correction-form').onsubmit = event => { event.preventDefault(); const minutes = Number($('minutes-ago').value); if (!Number.isFinite(minutes) || minutes < 0 || minutes > 10080) return; recordKill(state.selectedGroupId, Math.round(Date.now() - minutes * 60000), 'manualCorrection'); $('correction-dialog').close(); };
-for (const [id, key] of [['sighting-toggle', 'sightingAlerts'], ['sighting-audio-toggle', 'sightingAudio'], ['audio-toggle', 'audio'], ['motion-toggle', 'reducedMotion'], ['topmost-toggle', 'topmost']]) $(id).onchange = event => { state.settings[key] = event.target.checked; settings(); save(); if (key === 'topmost') send({ type: 'setTopmost', enabled: event.target.checked }); };
-$('lead-select').onchange = event => { state.settings.leadSeconds = Number(event.target.value); save(); }; $('preview-sound').onclick = chime; $('export-backup').onclick = exportState;
+for (const [id, key] of [['event-audio-toggle','eventAudio'],['boss-notice-toggle','bossAnnouncements'],['sighting-toggle', 'sightingAlerts'], ['sighting-audio-toggle', 'sightingAudio'], ['audio-toggle', 'audio'], ['motion-toggle', 'reducedMotion'], ['topmost-toggle', 'topmost']]) $(id).onchange = event => { state.settings[key] = event.target.checked; settings(); save(); if (key === 'topmost') send({ type: 'setTopmost', enabled: event.target.checked }); };
+$('lead-select').onchange = event => { state.settings.leadSeconds = Number(event.target.value); save(); }; $('preview-sound').onclick = () => bridge?send({type:'previewSound'}):chime(); $('export-backup').onclick = exportState;
+$('choose-sound').onclick = () => bridge?send({type:'chooseSound'}):toast('Custom WAV selection is available in the Windows app.');
+$('clear-sound').onclick = () => {state.settings.customSound='';state.settings.customSoundName='';settings();save();};
 document.onkeydown = event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') { event.preventDefault(); $('boss-search').focus(); } };
 
 function toggleFavorite(id) {
@@ -255,6 +277,8 @@ function renderReviews() {
 }
 function observedKill(id, fact) {
   if (!ready || blocked || state.history.some(item => item.source?.id === fact.id)) return;
+  const current=timerFor(id), previous=state.history.find(item=>item.id===current.eventId);
+  if(previous?.type==='clientKill' && previous.source?.captureMethod!==fact.captureMethod && ['native-state','public-announcement'].includes(previous.source?.captureMethod) && ['native-state','public-announcement'].includes(fact.captureMethod) && Math.abs(previous.killAt-fact.at)<=5000) return;
   if (timerFor(id).killAt !== null && timerFor(id).killAt >= fact.at) { toast('Earlier client death preserved; the newer timer stays in place.'); return; }
   recordKill(id, fact.at, 'clientKill', fact);
 }
@@ -274,7 +298,7 @@ const observer = new ClientObserver(records, {
 });
 function clientStatus(message) {
   const connected = message.status === 'connected', connecting = message.status === 'connecting';
-  if (!connected) observer.reset(); else observer.armed = true;
+  if (!connected) {observer.reset();playerState=null;playerMap=null;xpTracker.observe(null,Date.now());} else observer.armed = true;
   $('observer-title').textContent = connected ? 'Client observations active' : connecting ? 'Connecting client' : 'Manual timer mode';
   $('observer-message').textContent = $('connection-status').textContent = message.message;
   $('watcher').classList.toggle('paused', !connected);
@@ -324,6 +348,10 @@ if (bridge) {
     else if (message.type === 'stateSaved') $('storage-indicator').textContent = 'Saved on this PC';
     else if (message.type === 'storageError') storageFailure(message.message + (message.path ? ` · ${message.path}` : ''));
     else if (message.type === 'operationError') { $('refresh-clients').disabled = false; toast(message.message); }
+    else if (message.type === 'soundSelected') {state.settings.customSound=message.id;state.settings.customSoundName=message.name;settings();save();}
+    else if (message.type === 'soundError') toast(message.message);
+    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
+    else if (message.type === 'publicNotice') publicNotice(message);
     else if (message.type === 'alertError' && !blocked) warn(message.message);
     else if (message.type === 'alert') toast(message.message);
     else if (message.type === 'clientStatus') clientStatus(message);
@@ -337,3 +365,60 @@ if (bridge) {
   catch (error) { loaded(null, error.message, true); }
 }
 setInterval(tick, 1000);
+
+function renderEvents() {
+  $('event-list').innerHTML=eventCatalogue.events.map(event=>`<article class="event-card" data-event="${event.id}"><div class="event-card-header"><h2>${escaped(event.name)}</h2><input type="checkbox" class="switch" data-event-enabled="${event.id}" aria-label="Notify for ${escaped(event.name)}" ${state.eventSettings.enabled.includes(event.id)?'checked':''}></div><strong class="event-countdown" data-event-countdown></strong><p data-event-when></p><strong class="entry-label" data-event-entry></strong><p data-event-entry-note></p><p data-event-location></p><p data-event-observed></p><details><summary>Schedule and rules</summary><p>${escaped(event.note)}</p>${event.locations?`<p>${event.locations.map(location=>`${escaped(location.map)} ${location.x},${location.y}`).join(' · ')}</p>`:''}<label class="setting-description">Times in Europe/Riga<input type="text" data-event-times="${event.id}" value="${escaped((state.eventSettings.overrides[event.id]||event.times).join(', '))}" aria-label="${escaped(event.name)} schedule times"></label><div class="review-actions"><button class="button small" data-save-schedule="${event.id}">Save times</button><button class="button ghost small" data-reset-schedule="${event.id}">Published times</button></div></details></article>`).join('');
+  renderEventNotices(); eventTicks();
+}
+function eventTicks() {
+  $('event-clock').textContent=clock(Date.now());
+  $('event-character').textContent=playerState?`${classNames[playerState.class_id]||'Unknown class'} · level ${playerState.level}`:'Connect the game to read your class and level';
+  document.querySelectorAll('[data-event]').forEach(card=>{
+    const event=eventCatalogue.events.find(event=>event.id===card.dataset.event), now=Date.now(), next=eventLogic.next(event,now,state.eventSettings);
+    card.querySelector('[data-event-countdown]').textContent=next?duration(next.at-now):'Schedule unavailable';
+    card.querySelector('[data-event-when]').textContent=next?`${event.marker} · ${timeWithDate(next.at)} · published estimate`:'Set your subserver times in the schedule.';
+    const entry=eventLogic.entry(event.id,playerState,playerMap);
+    card.querySelector('[data-event-entry]').textContent=entry?.label||''; card.querySelector('[data-event-entry-note]').textContent=entry?.note||'';
+    card.querySelector('[data-event-location]').textContent=next?.map?`Expected map: ${next.map} · chest coordinates unknown`:event.id==='king-ring'?'Next location: wait for the server announcement':'';
+    const last=[...state.eventNotices].reverse().find(item=>item.name===event.name);
+    card.querySelector('[data-event-observed]').textContent=last?`Last observed: ${last.phase}${last.map?' · '+last.map:''} · ${timeWithDate(last.at)}${event.id==='king-ring'?' (not a next-map prediction)':''}`:'No matching client announcement observed yet.';
+  });
+}
+function renderEventNotices() {
+  $('event-observations').innerHTML=state.eventNotices.length?[...state.eventNotices].reverse().slice(0,30).map(item=>`<div class="history-row"><div><div class="history-item-title">${escaped(item.name)}${item.map?' · '+escaped(item.map):''}</div><div class="history-item-meta">${escaped(item.phase)} · ${timeWithDate(item.at)} · client announcement observed</div></div></div>`).join(''):'<div class="empty-list">No event announcements observed. The published schedule still provides reminders.</div>';
+}
+function publicNotice(message) {
+  if(!ready||blocked||!Number.isSafeInteger(message.at)||message.at<0||message.at>Date.now()+300000)return;
+  if(message.kind==='bossKill'&&state.settings.bossAnnouncements) {
+    const map=message.map==='Land of Trial'?'Land of Trial 1':message.map;
+    const candidates=records.filter(record=>record.name===message.name&&(record.map===map||(map==='Dungeon'&&['Dungeon 1','Dungeon 2'].includes(record.map))));
+    if(!candidates.length)return;
+    const fact={id:message.id,name:message.name,map,at:message.at,objectId:null,position:null,candidates:candidates.map(record=>record.id),captureMethod:'public-announcement',timing:'local-observation',pollMs:100};
+    if(candidates.length===1)observedKill(candidates[0].id,fact);else if(!state.observations.some(item=>item.id===fact.id)){if(state.observations.length>=1000){toast('Observation history is full. Export a backup before recording more.');return;}state.observations.push({...fact,resolved:false});save();renderHistory();}
+    const text=`${message.name} · ${map} · public death announcement observed`;toast(text);send({type:'notification',title:'Boss killed',message:text,audio:state.settings.audio});
+  } else if(message.kind==='event') {
+    const event=eventCatalogue.events.find(event=>event.name===message.name);if(!event||state.eventNotices.some(item=>item.id===message.id))return;
+    state.eventNotices.push({id:message.id,name:message.name,map:message.map||null,phase:message.phase,at:message.at});state.eventNotices=state.eventNotices.slice(-300);save();renderEventNotices();eventTicks();
+    if(state.eventSettings.enabled.includes(event.id)){const text=`${message.name} · ${message.phase}${message.map?' · '+message.map:''}`;toast(text);send({type:'notification',title:'Event observed',message:text,audio:state.settings.eventAudio});}
+  }
+}
+function renderXp() {
+  const metrics=xpTracker.metrics(), number=value=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(value);
+  $('xp-character').textContent=playerState?`${classNames[playerState.class_id]||'Unknown class'} · level ${playerState.level}`:'Waiting for client observation';
+  $('xp-status').textContent=metrics.message; $('xp-elapsed').textContent=duration(metrics.seconds*1000);
+  $('xp-rate').textContent=metrics.rate===null?'Collecting…':number(metrics.rate);$('xp-projection').textContent=metrics.projection===null?'Collecting…':number(metrics.projection);
+  $('xp-net').textContent=number(metrics.net);$('xp-gross').textContent=`${number(metrics.gained)} gained · ${number(metrics.lost)} counter loss`;
+  $('xp-average').textContent=metrics.sessionRate===null?'Collecting…':number(metrics.sessionRate);
+  $('xp-next').textContent=metrics.nextSeconds===null?'—':duration(metrics.nextSeconds*1000);
+  $('xp-next-info').textContent=playerState?`${number(playerState.xp)} current XP · ${number(playerState.next_xp)} next-level counter · estimate at recent pace`:'Waiting for the next-level counter.';
+}
+$('reset-xp').onclick=()=>{xpTracker.reset();renderXp();};
+$('event-lead').onchange=event=>{state.eventSettings.leadSeconds=Number(event.target.value);save();};
+$('event-list').onchange=event=>{const id=event.target.dataset.eventEnabled;if(!id||blocked)return;state.eventSettings.enabled=event.target.checked?[...new Set([...state.eventSettings.enabled,id])]:state.eventSettings.enabled.filter(item=>item!==id);save();};
+$('event-list').onclick=event=>{
+  const button=event.target.closest('[data-save-schedule],[data-reset-schedule]');if(!button||blocked)return;
+  const id=button.dataset.saveSchedule||button.dataset.resetSchedule;
+  if(button.dataset.resetSchedule)delete state.eventSettings.overrides[id];
+  else {const times=button.closest('[data-event]').querySelector('[data-event-times]').value.split(',').map(value=>value.trim()).filter(Boolean);if(!times.length||times.length>48||times.some(time=>!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))||new Set(times).size!==times.length){toast('Enter unique times as HH:mm, separated by commas.');return;}state.eventSettings.overrides[id]=times.sort();}
+  save();renderEvents();toast('Event schedule saved.');
+};
