@@ -237,5 +237,20 @@
     "date": "2026-10-12",
     "relationship": "different_from_reference_warp_sections"
   },
-  "automatic_part_assignment": false
+  "automatic_part_assignment": false,
+  "exact_client_inspection": {
+    "sha256": "cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7",
+    "map_id": 1,
+    "terrain_folder": "World2",
+    "monster_tile_offsets": [
+      "0xb4",
+      "0xb8"
+    ],
+    "terrain_loader": "0080d960",
+    "coordinate_function": "00692980",
+    "gate_path": "Data/Gate.bmd",
+    "move_path": "Data/Local/movereq.bmd",
+    "deployed_assets_supplied": false,
+    "part_boundary": "unverified"
+  }
 }

@@ -480,6 +480,22 @@
   "Current website schedule uses odd hours at :08; the older Wiki lists fewer slots at :10. No location rotation is documented. Wait for an observed server announcement; the possible rings below are not a predicted next location.": "Сайт указывает нечётные часы :08; старая Wiki содержит меньше запусков в :10. Ротация локаций не опубликована. Ждите объявления сервера; перечисленные арены не предсказывают следующую карту."
 };
  const lexicon={
+  "Dungeon deaths recorded · choose part in History": "смертей в Dungeon записано · выберите часть в истории",
+  "Dungeon observations": "Наблюдения Dungeon",
+  "Copy Dungeon diagnostics": "Копировать диагностику Dungeon",
+  "Dungeon diagnostics copied": "Диагностика Dungeon скопирована",
+  "Exact monster names, IDs, coordinates and death counters read from the client. Copy after a missed kill.": "Имена, ID, координаты и счётчики смерти из клиента. Скопируйте после пропущенного убийства.",
+  "No Ancient Lord in the current observation": "Ancient Lord сейчас не наблюдается",
+  "No monsters in the current observation": "Монстры сейчас не наблюдаются",
+  "Dungeon deaths need a part selected in History.": "Для смертей в Dungeon нужно выбрать часть в истории.",
+  "Observed monster coordinates:": "Наблюдаемые координаты монстра:",
+  "Monster coordinates unavailable": "Координаты монстра недоступны",
+  "The Dungeon 1/2 boundary is not verified.": "Граница Dungeon 1/2 не подтверждена.",
+  "Its timer starts after you select the part.": "Таймер запускается после выбора части.",
+  "Death confirmed at": "Смерть подтверждена",
+  "choose part": "выберите часть",
+  "Map ID": "ID карты",
+  "death counter": "счётчик смерти",
   "Mobs": "Боссы",
   "Events": "События",
   "XP / hour": "Опыт / час",

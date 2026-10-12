@@ -157,7 +157,8 @@ public sealed class TimerWindow : Window
                     break;
                 case "copyText":
                     string copied = message.GetProperty("text").GetString() ?? "";
-                    if (copied.Length > 2000 || copied.IndexOf('\0') >= 0) throw new InvalidDataException("Invalid summary.");
+                    // A bounded Dungeon report can include 400 monster records.
+                    if (copied.Length > 256 * 1024 || copied.IndexOf('\0') >= 0) throw new InvalidDataException("Invalid summary.");
                     System.Windows.Clipboard.SetText(copied); break;
                 case "exportBackup": Export(message.GetProperty("payload")); break;
                 case "flushComplete": if (message.GetProperty("requestId").GetString() == flushId) flushing?.TrySetResult(true); break;

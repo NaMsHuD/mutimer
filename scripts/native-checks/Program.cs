@@ -20,6 +20,13 @@ byte[] Table(float dead = 0, int slot = 1, int id = 20, string name = "Bullfight
 var alive = Table(); var corpse = Table(1); var absent = Table(live: 0);
 List<MonsterObservation> Parse(byte[] a, byte[]? b = null) => BlessMemoryParser.ParseStable(a, b ?? a);
 var monster = Parse(alive).Single();
+var invalidPosition = Table(1, name: "Ancient Lord (E)");
+BinaryPrimitives.WriteInt32LittleEndian(invalidPosition.AsSpan(BlessClientProfile.CharacterSize + BlessClientProfile.TileX), -1);
+var noPosition = Parse(invalidPosition).Single();
+Check(!noPosition.Alive && !noPosition.HasPosition && JsonSerializer.SerializeToElement(noPosition.Wire(true)).GetProperty("position").ValueKind == JsonValueKind.Null, "invalid coordinates do not discard a stable death");
+var moving = Table();
+BinaryPrimitives.WriteInt32LittleEndian(moving.AsSpan(BlessClientProfile.CharacterSize + BlessClientProfile.TileX), 126);
+Check(!Parse(alive, moving).Single().HasPosition, "torn coordinates are omitted while stable identity and life state remain readable");
 Check(monster.Alive && monster.Visible && monster.Id == 20 && monster.Name == "Bullfighter Conqueror" && monster.X == 125, "actual x86 layout decodes alive monster");
 Check(!Parse(corpse).Single().Alive && Parse(absent).Count == 0 && Parse(Table(kind: 1)).Count == 0, "dead, removed and player states stay distinct");
 Check(Parse(alive, corpse).Count == 0 && Parse(alive, Table(id: 21)).Count == 0 && Parse(alive, Table(name: "Soldier")).Count == 0, "torn death or identity reads rejected");
@@ -35,6 +42,9 @@ ObservationBatch Sample(BlessObservationTracker tracker, byte[] bytes, long tick
     tracker.Observe(scene, map, map == 106 ? "Ruined Lorencia" : "Dungeon", hero, active, Parse(bytes), tick, utc.AddMilliseconds(tick));
 string[] Events(ObservationBatch batch) => JsonSerializer.SerializeToElement(batch.Events).EnumerateArray().Select(item => item.GetProperty("event").GetString()!).ToArray();
 var tracker = new BlessObservationTracker();
+var dungeonTracker = new BlessObservationTracker();
+Sample(dungeonTracker, Table(name: "Ancient Lord (E)"), 100, map: 1);
+Check(Sample(dungeonTracker, invalidPosition, 200, map: 1).DeathCount == 1, "Dungeon death transition survives an unavailable position");
 Check(Sample(tracker, corpse, 100).DeathCount == 0, "startup corpse is baseline only");
 Sample(tracker, alive, 200);
 var killed = Sample(tracker, corpse, 300);
@@ -70,7 +80,8 @@ byte[] Node(int key, string name, uint next = 0)
 var tree = new byte[4]; BinaryPrimitives.WriteUInt32LittleEndian(tree, head); memory[BlessClientProfile.TextTree] = tree;
 memory[head] = Header(root); memory[root] = Node(31, "Dungeon", right); memory[right] = Node(37, "Abyssal Sanctuary");
 byte[] Read(uint address, int size) => memory[address].AsSpan(0, size).ToArray();
-Check(BlessMapNames.Resolve(1, Read) == "Dungeon" && BlessMapNames.Resolve(7, Read) == "Abyssal Sanctuary", "localized map lookup handles inline and heap strings");
+Check(BlessMapNames.Resolve(1, (_, _) => throw new Exception()) == "Dungeon", "Dungeon native identity does not depend on readable localized text");
+Check(BlessMapNames.Resolve(7, Read) == "Abyssal Sanctuary", "localized map lookup handles heap strings");
 Check(BlessMapNames.Resolve(106, (_, _) => throw new Exception()) == "Ruined Lorencia" && BlessMapNames.Resolve(118, Read) == "Land of Trial 2", "Bless custom map IDs use binary-derived labels");
 Check(BlessMapNames.Resolve(2, Read) is null && BlessMapNames.Resolve(200, Read) is null, "unknown map label never guessed");
 BinaryPrimitives.WriteUInt32LittleEndian(memory[root].AsSpan(8), root);

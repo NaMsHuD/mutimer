@@ -32,6 +32,8 @@ A favorite alert requires an alive matched monster with the client's render-visi
 
 ## Dungeon parts
 
+Version 0.8.2 recognizes native Dungeon map ID 1 independently of localized map text and keeps stable death observations when tile coordinates are unavailable. Settings has a live Dungeon monster readout and a copyable report for missed deaths; pending part selection is visible in Mobs and the History navigation. See [Dungeon detection](dungeon-detection.md) for exact executable findings and required deployed map assets.
+
 Ancient Lords E and D remain independent in Dungeon 1 and Dungeon 2. Bless's split differs from the reference warp sections and its actual boundary has not been supplied. An observed Dungeon Ancient Lord death therefore retains its timestamp in **History** until you select its part. Neither part's timer changes before selection. Other Dungeon bosses use the general Dungeon map. Land of Trial's unnumbered label maps to Land of Trial 1, as confirmed by the user.
 
 ## Public announcements and player observations in 0.5

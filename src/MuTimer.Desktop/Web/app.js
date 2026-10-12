@@ -16,6 +16,7 @@ const collator = new Intl.Collator('en', { numeric: true });
 const ui = { category: 'all', location: 'all', search: '', compact: false, page: 'timers', favorites: false };
 let state = fresh(), ready = false, blocked = false, toastTimeout, audio, originalRaw = null;
 let storageReady = !bridge, storageMessage = '', recoveryArchive = null;
+let dungeonReadout = null, dungeonDeaths = [], dungeonSeen = new Map();
 const escaped = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const clone = value => JSON.parse(JSON.stringify(value));
 const emptyTimer = record => ({ id: record.id, name: record.name, map: record.map, killAt: null, eventId: null, rule: null, alertAt: null });
@@ -293,8 +294,35 @@ function toggleFavorite(id) {
   renderList(); save();
 }
 function renderReviews() {
-  $('review-list').innerHTML = state.observations.filter(item => !item.resolved).reverse().map(item => `<div class="history-row review-row"><div><div class="history-item-title">${escaped(item.name)} · ${escaped(item.map)} · choose part</div><p class="setting-description">Death confirmed at ${timeWithDate(item.at)}. Dungeon coordinates are unverified; its timer has not changed.</p><div class="review-actions">${item.candidates.map(id => `<button class="button small" data-resolve="${escaped(item.id)}" data-candidate="${id}">${escaped(byId.get(id).map)}</button>`).join('')}<button class="button ghost small" data-dismiss="${escaped(item.id)}">Dismiss</button></div></div></div>`).join('');
+  const pending = state.observations.filter(item => !item.resolved);
+  $('review-count').hidden = $('pending-reviews').hidden = pending.length === 0;
+  $('review-count').textContent = pending.length;
+  $('pending-reviews').textContent = `${pending.length} Dungeon deaths recorded · choose part in History`;
+  $('review-list').innerHTML = pending.reverse().map(item => `<div class="history-row review-row"><div><div class="history-item-title">${escaped(item.name)} · ${escaped(item.map)} · choose part</div><p class="setting-description">Death confirmed at ${timeWithDate(item.at)}. Its timer starts after you select the part.</p><p class="setting-description">${escaped(observedPosition(item.position))}${Number.isInteger(item.mapId) ? ` · Map ID ${item.mapId}` : ''}. The Dungeon 1/2 boundary is not verified.</p><div class="review-actions">${item.candidates.map(id => `<button class="button small" data-resolve="${escaped(item.id)}" data-candidate="${id}">${escaped(byId.get(id).map)}</button>`).join('')}<button class="button ghost small" data-dismiss="${escaped(item.id)}">Dismiss</button></div></div></div>`).join('');
 }
+function observedPosition(position) {
+  return Array.isArray(position) && position.length === 2 && position.every(value => Number.isInteger(value) && value >= 0 && value <= 255)
+    ? `Observed monster coordinates: X ${position[0]}, Y ${position[1]}` : 'Monster coordinates unavailable';
+}
+function dungeonDiagnostics(snapshot) {
+  const active = snapshot.scene === 'world' && snapshot.map === 1;
+  $('dungeon-diagnostics').hidden = !active;
+  if (!active) { $('dungeon-diagnostics').textContent = ''; $('dungeon-observations').hidden = dungeonReadout === null; return; }
+  dungeonReadout = { mapId:1, map:'Dungeon', observedAt:new Date().toISOString(), monsters:(snapshot.nearby || []).filter(monster=>monster.kind==='monster').map(diagnosticMonster) };
+  for(const monster of dungeonReadout.monsters) dungeonSeen.set(monster.id,{...monster,observedAt:dungeonReadout.observedAt});
+  while(dungeonSeen.size>400) dungeonSeen.delete(dungeonSeen.keys().next().value);
+  $('dungeon-observations').hidden = false;
+  $('dungeon-monsters').textContent = dungeonReadout.monsters.map(monster => `${monster.name} · type ${monster.type} · object ${monster.id} · ${monster.alive ? 'alive' : 'dead'} · ${observedPosition(monster.position)} · death counter ${monster.deathCounter ?? ''}`).join('\n') || 'No monsters in the current observation';
+  const ancient = (snapshot.nearby || []).filter(monster => monster.kind === 'monster' && ['Ancient Lord (E)', 'Ancient Lord (D)'].includes(monster.name));
+  $('dungeon-diagnostics').textContent = `Dungeon · Map ID 1 · ${ancient.length ? ancient.map(monster => `${monster.name} · ${observedPosition(monster.position)}`).join(' · ') : 'No Ancient Lord in the current observation'}. Dungeon deaths need a part selected in History.`;
+}
+function diagnosticMonster(monster) { return {name:monster.name,id:monster.id,type:monster.monster_type??null,alive:monster.alive,position:monster.position??null,deathCounter:monster.death_frames??null}; }
+$('copy-dungeon-diagnostics').onclick = async () => {
+  if (!dungeonReadout) return;
+  const text = JSON.stringify({clientBuild:'cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7',...dungeonReadout,lastSeenMonsters:[...dungeonSeen.values()],observedDeaths:dungeonDeaths},null,2);
+  try {if(bridge)send({type:'copyText',text});else await navigator.clipboard.writeText(text);toast('Dungeon diagnostics copied');} catch {toast('Could not copy summary');}
+};
+$('pending-reviews').onclick = () => document.querySelector('.nav-button[data-page="history"]').click();
 function observedKill(id, fact) {
   if (!ready || blocked || state.history.some(item => item.source?.id === fact.id)) return;
   const current=timerFor(id), previous=state.history.find(item=>item.id===current.eventId);
@@ -303,6 +331,8 @@ function observedKill(id, fact) {
   recordKill(id, fact.at, 'clientKill', fact);
 }
 const observer = new ClientObserver(records, {
+  snapshot: dungeonDiagnostics,
+  deathDiagnostic: (event,mapId) => {if(mapId===1&&event.victim?.kind==='monster') {dungeonDeaths.push({at:event.time,...diagnosticMonster(event.victim)});dungeonDeaths=dungeonDeaths.slice(-50);}},
   kill: observedKill,
   sighting: fact => {
     if (!ready || blocked || !state.settings.sightingAlerts || !fact.candidates.some(record => state.favorites.includes(record.id))) return false;
@@ -318,7 +348,7 @@ const observer = new ClientObserver(records, {
 });
 function clientStatus(message) {
   const connected = message.status === 'connected', connecting = message.status === 'connecting';
-  if (!connected) {observer.reset();playerState=null;playerMap=null;xpTracker.observe(null,Date.now());dpsTracker.pause();window.MuCombat?.disconnected();} else observer.armed = true;
+  if (!connected) {observer.reset();dungeonReadout=null;dungeonDeaths=[];dungeonSeen.clear();dungeonDiagnostics({scene:'other'});playerState=null;playerMap=null;xpTracker.observe(null,Date.now());dpsTracker.pause();window.MuCombat?.disconnected();} else observer.armed = true;
   $('observer-title').textContent = connected ? 'Client observations active' : connecting ? 'Connecting client' : 'Manual timer mode';
   $('observer-message').textContent = $('connection-status').textContent = message.message;
   $('watcher').classList.toggle('paused', !connected);

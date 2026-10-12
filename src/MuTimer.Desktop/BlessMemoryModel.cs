@@ -40,12 +40,13 @@ public static class BlessClientProfile
     };
 }
 
-public sealed record MonsterObservation(int Slot, int Id, int Type, string Name, float DeathFrames, bool Visible, int X, int Y)
+public sealed record MonsterObservation(int Slot, int Id, int Type, string Name, float DeathFrames, bool Visible, int X, int Y, bool PositionVerified = true)
 {
     public bool Alive => DeathFrames == 0;
+    public bool HasPosition => PositionVerified && X is >= 0 and <= 255 && Y is >= 0 and <= 255;
     public bool SameIdentity(MonsterObservation other) => Slot == other.Slot && Id == other.Id && Type == other.Type && Name == other.Name;
     public object Wire(bool activeView) => new { id = Id, kind = "monster", name = Name, monster_type = Type,
-        position = new[] { X, Y }, alive = Alive, in_view = activeView && Visible };
+        position = HasPosition ? new[] { X, Y } : null, alive = Alive, death_frames = DeathFrames, in_view = activeView && Visible };
 }
 
 public static class BlessMemoryParser
@@ -87,10 +88,13 @@ public static class BlessMemoryParser
             float deadB = BitConverter.Int32BitsToSingle(Int32(b, BlessClientProfile.Dead));
             int x = Int32(b, BlessClientProfile.TileX), y = Int32(b, BlessClientProfile.TileY);
             if (name is null || !float.IsFinite(deadA) || !float.IsFinite(deadB) || deadA < 0 || deadB < 0 ||
-                deadA > 1000000 || deadB > 1000000 || (deadA == 0) != (deadB == 0) || x is < 0 or > 255 || y is < 0 or > 255) continue;
+                deadA > 1000000 || deadB > 1000000 || (deadA == 0) != (deadB == 0)) continue;
             if (a[BlessClientProfile.Visible] > 1 || b[BlessClientProfile.Visible] > 1) continue;
             if (!duplicateIds.Add(id)) throw new InvalidDataException("Duplicate active object IDs; observations paused.");
-            result.Add(new(slot, id, type, name, deadB, a[BlessClientProfile.Visible] == 1 && b[BlessClientProfile.Visible] == 1, x, y));
+            // Coordinates describe location, not death. A torn/invalid position must
+            // not hide an otherwise stable, explicit alive -> dead transition.
+            bool positionVerified = x == Int32(a, BlessClientProfile.TileX) && y == Int32(a, BlessClientProfile.TileY);
+            result.Add(new(slot, id, type, name, deadB, a[BlessClientProfile.Visible] == 1 && b[BlessClientProfile.Visible] == 1, x, y, positionVerified));
         }
         return result;
     }

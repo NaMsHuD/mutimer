@@ -2,6 +2,8 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
+**New in 0.8.2:** Dungeon map identification works without readable map text, and missing coordinates no longer discard stable death states. Pending part selection is visible in Mobs/History, with X/Y in review. Settings has live Dungeon observations and a copyable diagnostic report for missed kills. The actual Bless Dungeon 1/2 boundary still needs verified deployed assets or spawn coordinates; see [Dungeon detection](docs/dungeon-detection.md).
+
 **New in 0.8.1:** DPS captures nearby mobs continuously by default, with independent current-target and overall counters. The Arkania Worm-specific mode and server DPS label are removed. Early-hit ordering, moving-mob matching and final-hit retention are corrected. See [nearby-dps.md](docs/nearby-dps.md). The Russian interface, stable source deletion, overlays and prior timer features remain.
 
 **New in 0.5.0:** separate Mobs, Events and XP views; six configurable event schedules; class-aware Blood Castle/Devil Square entry estimates; observed Chaos Castle floors; public boss/event announcements; measured XP/hour and one-hour projections; custom WAV notification sounds; a taskbar/tray logo; and **Created by namshud** in the footer. See [events-and-xp.md](docs/events-and-xp.md) for schedules, entry rules, source conflicts and observation limits.

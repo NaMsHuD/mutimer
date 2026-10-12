@@ -19,6 +19,9 @@ public static class BlessMapNames
     // Mirrors the installed client's map-name lookup, including its localized text tree.
     public static string? Resolve(int map, Func<uint, int, byte[]> read)
     {
+        // Dungeon's native map ID is 1 (World2). Use its catalogue identity even
+        // when the client's localized text tree is temporarily unreadable.
+        if (map == 1) return "Dungeon";
         if (BlessClientProfile.LiteralMaps.TryGetValue(map, out var literal)) return literal;
         if (!BlessClientProfile.MapTextIds.TryGetValue(map, out int key))
         {

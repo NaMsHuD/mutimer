@@ -1,9 +1,9 @@
 # MuTimer downloads
 
-**Latest: 0.8.1 — nearby/current/overall DPS; Worm-specific mode removed.**
+**Latest: 0.8.2 — Dungeon map detection, coordinate-independent deaths and missed-kill diagnostics.**
 
-- **MuTimer-0.8.1-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
-- **MuTimer-0.8.1-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
+- **MuTimer-0.8.2-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
+- **MuTimer-0.8.2-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
 - **SHA256SUMS.txt**: checksums for all retained packages.
 
 Sign in to GitHub with access to this private repository. Open the Windows ZIP and choose **Download raw file** or **View raw**.
@@ -23,3 +23,5 @@ Version 0.8.0 adds visible-monster farming totals, per-monster damage, next-hour
 Version 0.8.0 removes the breadcrumb and profile card, fixes left navigation during content scrolling, adds Russian and nicknames, keeps source actions stable during refresh and exposes direct deletion. Unmeasurable configured chances and ignore-defense cells stay blank. Double-pattern damage/share are visible estimates, not complete personal proc rates. See [interface and language](../docs/interface-and-language.md).
 
 Version 0.8.1 defaults to nearby-mob capture on all readable maps. Current-target focus is separate from overall totals. Read [nearby DPS](../docs/nearby-dps.md) for the corrected stream and remaining capture limits.
+
+Version 0.8.2 identifies Dungeon by its native map ID and preserves stable death states even when coordinates are unreadable. Pending part selection is visible in Mobs/History. After a missed kill, expand **Settings → Dungeon observations → Copy Dungeon diagnostics** and send the report before stopping the watcher. Actual Bless Dungeon 1/2 regions remain unverified; deployed World2/Gate/MoveReq assets or verified spawn coordinates are still needed. See [Dungeon detection](../docs/dungeon-detection.md).
