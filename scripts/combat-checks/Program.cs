@@ -50,4 +50,13 @@ Check(!BonusParser.Parse(bonusBytes,bonusTorn,speedBytes,speedBytes,3)!.Sources.
 Check(BonusParser.Parse(bonusBytes,bonusBytes,speedBytes,speedBytes[..^1],3) is null,"incomplete speed read rejected");
 Check(BonusParser.Parse(new byte[BonusParser.Size],new byte[BonusParser.Size],speedBytes,speedBytes,3)!.Sources.Count==0,"empty cached buff slots never invent active bonuses");
 B(0x88,12);Check(BonusParser.Parse(bonusBytes,bonusBytes,speedBytes,speedBytes,4)!.Sources.Single(s=>s.Id=="twohand").Values.ContainsKey("ravenPercent"),"DL Raven bonus not applied to player physical damage");
+var agedDouble = new CombatPointTracker(); agedDouble.Observe("aged",target,Array.Empty<DamagePoint>(),100);
+var aged=agedDouble.Observe("aged",target,new[]{dark with {Scale=15,Gravity=5},middle with {Scale=15,Gravity=5},main with {Scale=15,Gravity=5}},200);
+Check(aged.Count==1 && aged[0].DoubleVisual && !aged[0].Compact,"complete aged double stack recognized despite the scale floor");
+var heroBytes=new byte[BlessClientProfile.CharacterSize];System.Text.Encoding.ASCII.GetBytes("NaMsHuD\0").CopyTo(heroBytes,BlessClientProfile.Name);
+Check(BlessMemoryParser.HeroNickname(heroBytes,heroBytes,0)=="NaMsHuD","nickname read only from bounded hero display-name field");
+var heroTorn=(byte[])heroBytes.Clone();heroTorn[BlessClientProfile.Name]++;
+Check(BlessMemoryParser.HeroNickname(heroBytes,heroTorn,0) is null,"changing nickname omitted");
+Check(BlessMemoryParser.HeroNickname(heroBytes,heroBytes,-1) is null,"invalid hero offset rejected");
+heroBytes.AsSpan(BlessClientProfile.Name,11).Fill((byte)'A');Check(BlessMemoryParser.HeroNickname(heroBytes,heroBytes,0) is null,"unterminated nickname rejected");
 Console.WriteLine($"{checks}/{checks} combat/audio model checks passed. Live Windows reads and decoding remain untested.");

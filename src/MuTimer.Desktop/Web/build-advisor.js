@@ -64,7 +64,7 @@ class BuildAdvisor {
       const c=options.rates.critical/100,e=options.rates.excellent/100,d=options.rates.double/100,i=options.rates.ignore/100,armor=value=>(1-i)*Math.max(0,value-options.targetDefense)+i*value;
       expected=((1-c-e)*armor(baseDamage)+c*armor(maximum+options.criticalBonus)+e*armor(maximum*options.excellentMultiplier+options.excellentBonus))*(1+d*(options.doubleMultiplier-1))*(1-options.targetReduction/100);
     }
-    const result={min,max,average,baseDamage,expected,damage:options.scenario?expected:baseDamage,expectedDps:expected===null||options.hitsPerSecond===null?null:expected*options.hitsPerSecond,skill,defense:(dot(cls.defense)+options.defenseBonus+(allMax?options.freePoints/2:0))*(1+(options.defensePercent||0)/100),hp,mana,
+    const result={min,max,average,baseDamage,expected,doubleChance:options.rates.double,ignoreChance:options.rates.ignore,damage:options.scenario?expected:baseDamage,expectedDps:expected===null||options.hitsPerSecond===null?null:expected*options.hitsPerSecond,skill,defense:(dot(cls.defense)+options.defenseBonus+(allMax?options.freePoints/2:0))*(1+(options.defensePercent||0)/100),hp,mana,
       speed:Math.min(options.speedCap??Infinity,Math.floor(effective.agility/cls.speed_divisor)+options.speedBonus),combo:dot(cls.combo),special:Object.fromEntries(Object.entries(cls.special).map(([key,value])=>[key,dot(value)])),allMax,
       ehp:hp===null||options.damageReduction===null||options.damageReduction>=100?null:hp/(1-options.damageReduction/100)};
     if(classId===0)result.nova=mana===null?null:[1,4,8,20].map(factor=>(effective.strength+mana)/10*factor);

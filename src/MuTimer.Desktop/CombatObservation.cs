@@ -89,12 +89,11 @@ public sealed class CombatPointTracker
             string? kind=CombatParser.Kind(p);if(kind is null)continue; // excludes SD, incoming-red, healing and shadow copies.
             bool stacked=false;
             bool compact=p.Scale+(10-p.Gravity)*(5/.3f)>80;
-            if(!compact)
             {
                 var dark=fresh.FirstOrDefault(a=>!used.Contains(a.Slot)&&a.Slot<p.Slot&&a.Value==p.Value&&Math.Abs(a.X-p.X)<.1&&Math.Abs(a.Y-p.Y)<.1&&Math.Abs(a.Z-p.Z)<1&&CombatParser.Close(a.R,p.R-.4f)&&CombatParser.Close(a.G,p.G-.4f)&&CombatParser.Close(a.B,p.B-.4f));
                 var middle=fresh.FirstOrDefault(a=>!used.Contains(a.Slot)&&a.Slot<p.Slot&&a.Value==p.Value&&Math.Abs(a.X-p.X)<.1&&Math.Abs(a.Y-p.Y)<.1&&Math.Abs(a.Z-p.Z-10)<1&&CombatParser.Close(a.R,p.R-.2f)&&CombatParser.Close(a.G,p.G-.2f)&&CombatParser.Close(a.B,p.B-.2f));
                 stacked=dark is not null&&middle is not null;
-                if(stacked){used.Add(dark!.Slot);used.Add(middle!.Slot);}
+                if(stacked){compact=false;used.Add(dark!.Slot);used.Add(middle!.Slot);}
             }
             used.Add(p.Slot);var owner=owners[p.Slot]; result.Add(new(p.Value,kind,stacked,compact,owner.Id,owner.Type,owner.Name));
         }

@@ -2,7 +2,7 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**New in 0.7.0:** farming DPS across visible monsters, damage by monster and next-hour projections; independently movable XP/DPS overlays; read-only Power, Guild, Set and other bonus tooltip values; a source ledger for equipment, ancient options, wings, pets, Harmony, sockets and active buffs. Live buff inclusion requires confirmation because tooltip values can remain cached. The existing MP3 alerts, class observation and PvE/PvP comparisons remain. See [gear-and-overlays.md](docs/gear-and-overlays.md).
+**New in 0.8.0:** a simpler interface with fixed navigation and English/Russian controls, character nickname before class, reliable source deletion, double-pattern damage/share, blank unmeasurable configured/ignore chances, hide-empty damage rows, copyable DPS summaries, alert mute and keyboard navigation. Existing farming DPS, bonus sources, XP/DPS overlays and MP3 alerts remain. See [interface-and-language.md](docs/interface-and-language.md).
 
 **New in 0.5.0:** separate Mobs, Events and XP views; six configurable event schedules; class-aware Blood Castle/Devil Square entry estimates; observed Chaos Castle floors; public boss/event announcements; measured XP/hour and one-hour projections; custom WAV notification sounds; a taskbar/tray logo; and **Created by namshud** in the footer. See [events-and-xp.md](docs/events-and-xp.md) for schedules, entry rules, source conflicts and observation limits.
 
@@ -59,6 +59,6 @@ Run `node scripts/desktop-bridge-checks.cjs` for the Windows host handshake and 
 
 Run `node scripts/events-ui-checks.cjs` for Events/XP behavior, and `dotnet run --project scripts/feature-checks/FeatureChecks.csproj` for exact-build player/notice parsing, event reminders and WAV validation. These use fixtures; live Windows/Bless operation remains untested.
 
-For gear, DPS and overlay features, run `node scripts/combat-ui-checks.cjs`, `node scripts/build-model-checks.cjs` and `dotnet run --project scripts/combat-checks/CombatChecks.csproj -c Release`. The last optionally accepts a path to a real MP3 fixture. Native WPF overlay and playback require Windows testing.
+For gear, DPS and overlay features, run `node scripts/combat-ui-checks.cjs`, `node scripts/build-model-checks.cjs` and `dotnet run --project scripts/combat-checks/CombatChecks.csproj -c Release`. The last optionally accepts a path to a real MP3 fixture. Native WPF overlay and playback require Windows testing. Run `node scripts/interface-checks.cjs` for language roundtrip, stable source deletion during refresh, fixed navigation, nickname protection and quality-of-life actions.
 
 The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.

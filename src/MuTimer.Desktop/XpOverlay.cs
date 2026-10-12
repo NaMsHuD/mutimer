@@ -13,6 +13,8 @@ namespace MuTimer;
 public sealed class XpOverlay : Window
 {
     private readonly Dictionary<string, TextBlock> values = new();
+    private readonly Dictionary<string, TextBlock> captions = new();
+    private TextBlock titleBlock = null!; private Button closeButton = null!; private readonly bool isDps;
     private readonly Action hidden;
     private readonly Action<double, double> moved;
     private bool disposing, locked;
@@ -20,7 +22,7 @@ public sealed class XpOverlay : Window
     private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(157, 173, 165));
     public XpOverlay(Action hidden, Action<double, double> moved, bool dps = false)
     {
-        this.hidden = hidden; this.moved = moved;
+        this.hidden = hidden; this.moved = moved; isDps = dps;
         Title = dps ? "MuTimer DPS overlay" : "MuTimer XP overlay"; Width = 326; SizeToContent = SizeToContent.Height;
         WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; AllowsTransparency = true;
         Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false; ShowActivated = false;
@@ -30,9 +32,10 @@ public sealed class XpOverlay : Window
         var content = new StackPanel(); border.Child = content; Content = border;
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 5), Cursor = Cursors.SizeAll };
         var close = new Button { Content = "×", Width = 24, Height = 23, Background = Brushes.Transparent, Foreground = Muted, BorderThickness = new Thickness(0), ToolTip = "Hide overlay" };
+        closeButton = close;
         close.Click += (_, _) => { Hide(); hidden(); }; DockPanel.SetDock(close, Dock.Right); header.Children.Add(close);
         var title = new TextBlock { Text = dps ? "MuTimer · monster DPS" : "MuTimer · XP / hour", Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-        header.Children.Add(title);
+        titleBlock = title; header.Children.Add(title);
         header.MouseLeftButtonDown += (_, e) => { if (!locked && !close.IsMouseOver) { DragMove(); moved(Left, Top); } };
         content.Children.Add(header);
         Add(content, "character", "", 11);
@@ -42,14 +45,14 @@ public sealed class XpOverlay : Window
         {
             int index = values.Count - 1; if (index % 2 == 0) grid.RowDefinitions.Add(new RowDefinition());
             var cell = new StackPanel { Margin = new Thickness(0, 1, 8, 6) };
-            cell.Children.Add(new TextBlock { Text = item.Item2, Foreground = Muted, FontSize = 10 });
+            var caption = new TextBlock { Text = item.Item2, Foreground = Muted, FontSize = 10, TextWrapping = TextWrapping.Wrap }; captions[item.Item1] = caption; cell.Children.Add(caption);
             Add(cell, item.Item1, "—", item.Item1 == "rate" ? 22 : 16);
             Grid.SetColumn(cell, index % 2); Grid.SetRow(cell, index / 2); grid.Children.Add(cell);
         }
         content.Children.Add(grid);
         Add(content, "gross", dps ? "No damage samples" : "0 gained · 0 loss", 10);
         Add(content, "next", dps ? "Excellent / critical shares —" : "Next level — · observed 00:00", 10);
-        Add(content, "counter", dps ? "Double patterns — · ignore unknown" : "Waiting for XP counters", 10);
+        Add(content, "counter", dps ? "Double patterns —" : "Waiting for XP counters", 10);
         Add(content, "status", "Connect the game in Settings", 10);
         SourceInitialized += (_, _) => { handle = new WindowInteropHelper(this).Handle; ApplyStyle(); };
         Closing += (_, e) => { if (disposing) return; e.Cancel = true; Hide(); hidden(); };
@@ -65,8 +68,17 @@ public sealed class XpOverlay : Window
             if (data.TryGetProperty(item.Key, out var value) && value.ValueKind == JsonValueKind.String)
             { var text = value.GetString()!; if (text.Length > 200) throw new ArgumentException("Overlay value is too long."); item.Value.Text = text; }
     }
-    public void Configure(bool clickThrough, double opacity)
-    { locked = clickThrough; Opacity = Math.Clamp(opacity, 0.5, 1); ApplyStyle(); }
+    public void Configure(bool clickThrough, double opacity, string language = "en")
+    {
+        bool ru = language == "ru";
+        titleBlock.Text = isDps ? (ru ? "MuTimer · урон / сек" : "MuTimer · monster DPS") : (ru ? "MuTimer · опыт / час" : "MuTimer · XP / hour");
+        closeButton.ToolTip = ru ? "Скрыть оверлей" : "Hide overlay";
+        captions["rate"].Text = isDps ? (ru ? "Урон / сек за 30 с" : "Recent 30s DPS") : (ru ? "Опыт / час" : "Recent XP/h");
+        captions["projection"].Text = ru ? "Прогноз на час" : isDps ? "Next hour damage" : "Next hour";
+        captions["average"].Text = isDps ? (ru ? "Средний урон / сек" : "Session DPS") : (ru ? "Средний опыт / час" : "Session XP/h");
+        captions["net"].Text = isDps ? (ru ? "Учтённый урон" : "Observed damage") : (ru ? "Полученный опыт" : "Net gained");
+        locked = clickThrough; Opacity = Math.Clamp(opacity, 0.5, 1); ApplyStyle();
+    }
     public void RestorePosition(double x, double y)
     {
         Left = Math.Clamp(x, SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenLeft + Math.Max(0, SystemParameters.VirtualScreenWidth - Width));

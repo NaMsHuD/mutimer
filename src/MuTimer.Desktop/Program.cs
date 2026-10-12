@@ -41,14 +41,14 @@ public sealed class TimerWindow : Window
     private XpOverlay? xpOverlay, dpsOverlay;
     private int combatTarget = -1;
     private JsonElement? latest => session.Current;
-    private bool alertsBlocked, quitting, ready;
+    private bool alertsBlocked, quitting, ready, alertsAreMuted;
     private TaskCompletionSource<bool>? flushing;
     private string? flushId;
     private CancellationTokenSource? clientCancellation;
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.7.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.8.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);
@@ -108,7 +108,7 @@ public sealed class TimerWindow : Window
                 case "stateAccepted":
                     var archive = session.Accept(message.GetProperty("payload"), message.TryGetProperty("fromBackup", out var fromBackup) && fromBackup.GetBoolean());
                     if (latest is not null && latest.Value.GetProperty("settings").TryGetProperty("topmost", out var topmost)) Topmost = topmost.GetBoolean();
-                    ConfigureOverlay();
+                    ConfigureOverlay(); ConfigureMute();
                     Send(new { type = "storageReady", archive, message = "Storage ready · timers can be saved on this PC" });
                     if (alertsBlocked) Send(new { type = "alertError", message = "Reminder history is unreadable. Background reminders are paused; timer saving still works." });
                     break;
@@ -124,7 +124,7 @@ public sealed class TimerWindow : Window
                     Send(new { type = "storageRecovery", archive = recovery }); break;
                 case "saveState":
                     session.Save(message.GetProperty("payload"));
-                    ConfigureOverlay();
+                    ConfigureOverlay(); ConfigureMute();
                     Send(new { type = "stateSaved" }); break;
                 case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
                 case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 860 : 1240; Height = message.GetProperty("enabled").GetBoolean() ? 650 : 900; break;
@@ -132,7 +132,7 @@ public sealed class TimerWindow : Window
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
                 case "chooseSound": ChooseSound(); break;
-                case "previewSound": PlaySound(); break;
+                case "previewSound": PlaySound(true); break;
                 case "overlayMetrics":
                     var overlay = message.TryGetProperty("kind", out var kind) && kind.GetString() == "dps" ? dpsOverlay : xpOverlay;
                     if (overlay is not null && overlay.IsVisible) overlay.Update(message.GetProperty("payload")); break;
@@ -155,6 +155,10 @@ public sealed class TimerWindow : Window
                     tray.ShowBalloonTip(6000, "Favorite boss in view", sighting, Forms.ToolTipIcon.None);
                     if (message.GetProperty("audio").GetBoolean()) PlaySound();
                     break;
+                case "copyText":
+                    string copied = message.GetProperty("text").GetString() ?? "";
+                    if (copied.Length > 2000 || copied.IndexOf('\0') >= 0) throw new InvalidDataException("Invalid summary.");
+                    System.Windows.Clipboard.SetText(copied); break;
                 case "exportBackup": Export(message.GetProperty("payload")); break;
                 case "flushComplete": if (message.GetProperty("requestId").GetString() == flushId) flushing?.TrySetResult(true); break;
             }
@@ -165,7 +169,7 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
+            else if (operation is "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
@@ -265,14 +269,25 @@ public sealed class TimerWindow : Window
                     if (settings.TryGetProperty(xKey, out var x) && x.ValueKind == JsonValueKind.Number && settings.TryGetProperty(yKey, out var y) && y.ValueKind == JsonValueKind.Number)
                         overlay.RestorePosition(x.GetDouble(), y.GetDouble());
                 }
-                overlay.Configure(settings.TryGetProperty(prefix + "Locked", out var locked) && locked.GetBoolean(), settings.TryGetProperty(prefix + "Opacity", out var opacity) ? opacity.GetDouble() : 0.9);
+                overlay.Configure(settings.TryGetProperty(prefix + "Locked", out var locked) && locked.GetBoolean(), settings.TryGetProperty(prefix + "Opacity", out var opacity) ? opacity.GetDouble() : 0.9, settings.TryGetProperty("language", out var language) ? language.GetString() ?? "en" : "en");
                 if (!overlay.IsVisible) overlay.Show();
             }
             catch (Exception error) { overlay?.Hide(); Send(new { type = "operationError", message = (dps ? "DPS" : "XP") + " overlay unavailable: " + error.Message }); }
         }
     }
-    private void PlaySound()
+    private void ConfigureMute()
     {
+        bool muted = latest is not null && latest.Value.GetProperty("settings").TryGetProperty("alertsMuted",out var selected) && selected.GetBoolean();
+        if (muted && !alertsAreMuted)
+        {
+            try { sound?.Stop(); compressedSound?.Close(); compressedSound = null; }
+            catch (Exception error) { Send(new { type = "operationError", message = "Could not stop notification audio: " + error.Message }); }
+        }
+        alertsAreMuted = muted;
+    }
+    private void PlaySound(bool preview = false)
+    {
+        if (!preview && latest is not null && latest.Value.GetProperty("settings").TryGetProperty("alertsMuted",out var muted) && muted.GetBoolean()) return;
         sound?.Stop(); compressedSound?.Close(); compressedSound = null;
         var settings = latest?.GetProperty("settings");
         if (settings.HasValue && settings.Value.TryGetProperty("customSound", out var selected) && selected.ValueKind == JsonValueKind.String)

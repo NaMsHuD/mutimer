@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MU Timer · Asgard</title>
-  <link rel="stylesheet" href="app.css?v=0.7.0">
+  <link rel="stylesheet" href="app.css?v=0.8.0">
 </head>
 <body>
-  <div class="concept-banner"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Asgard · English · local companion</div>
   <div class="app" id="app">
     <aside class="sidebar" aria-label="Application navigation">
-      <div class="brand"><span class="brand-mark"><img src="app-icon.png" alt="MuTimer clock monogram" width="36" height="36"></span><div class="brand-text"><div class="brand-name">MU TIMER</div><div class="brand-sub">A QUIETER HUNT</div></div></div>
+      <div class="brand"><span class="brand-mark"><img src="app-icon.png" alt="MuTimer clock monogram" width="36" height="36"></span><div class="brand-text"><div class="brand-name">MU TIMER</div><div class="brand-sub">ASGARD · BLESS GS</div></div></div>
       <nav class="nav" aria-label="Main">
         <button class="nav-button active" data-page="timers" aria-current="page" title="Mobs"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><span>Mobs</span><span class="nav-counter" id="nav-count">81</span></button>
         <button class="nav-button" data-page="events" title="Events"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16m-11 5 2 2 4-4"/></svg><span>Events</span><span class="nav-counter">6</span></button>
@@ -21,15 +20,13 @@
         <button class="nav-button" data-page="history" title="History"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7a9 9 0 1 1-1 9M4 3v5h5M12 7v5l3 2"/></svg><span>History</span></button>
         <button class="nav-button" data-page="settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 3-.5 3-2 .9-2.5-1.1-2 3 2 2v2.4l-2 2 2 3L7.5 17l2 .9.5 3h4l.5-3 2-.9 2.5 1.1 2-3-2-2v-2.4l2-2-2-3-2.5 1.1-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
       </nav>
-      <div class="nav-label">YOUR PROFILE</div>
-      <div class="profile"><div class="profile-name"><span class="realm-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 7 4v6c0 4-7 8-7 8s-7-4-7-8V7Z"/><path d="m9 12 2 2 4-4"/></svg></span>Asgard</div><div class="profile-meta">Bless GS · English client</div></div>
-      <div class="sidebar-foot"><strong>Built around your game.</strong>Observation first.<br>Less clicking, more playing.</div>
+      <div class="sidebar-tools"><label class="language-control" for="language-select"><span>Language</span><select id="language-select"><option value="en">English</option><option value="ru">Русский</option></select></label><button id="mute-alerts" class="button ghost small" aria-pressed="false">Mute alerts</button><div id="sidebar-character" class="sidebar-character">Asgard · Bless GS</div><span class="shortcut-hint">Alt + 1–7 · Switch tab</span></div>
     </aside>
-    <main class="content">
-      <div class="topbar"><div class="breadcrumb"><span>WORKSPACE</span><span class="slash">/</span><strong>Asgard</strong><span class="slash">/</span><span id="breadcrumb-page">Timers</span></div><button class="button" id="focus-toggle" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>Focus view</span></button></div>
+    <main class="content" id="content-scroll">
+
 
       <section id="timers-page" aria-labelledby="timers-heading">
-        <div class="page-heading"><div><div class="eyebrow">YOUR BOSS ROTATION</div><h1 id="timers-heading">By location.</h1><p class="subtitle">The timings that matter, without the noise.</p></div><div class="clock"><div class="clock-value" id="display-clock"></div><div class="clock-label">Local time · Europe/Riga</div></div></div>
+        <div class="page-heading"><div><div class="eyebrow">YOUR BOSS ROTATION</div><h1 id="timers-heading">Boss timers</h1><p class="subtitle">The timings that matter, without the noise.</p></div><div class="heading-tools"><button class="button ghost small" id="focus-toggle" aria-pressed="false"><span>Focus view</span></button><div class="clock"><div class="clock-value" id="display-clock"></div><div class="clock-label">Local time · Europe/Riga</div></div></div></div>
         <div class="watcher paused" id="watcher"><div class="watcher-left"><div><div class="watcher-title"><span class="status-dot"></span><span id="observer-title">Manual timer mode</span></div><div class="watcher-sub" id="observer-message">Select your running Bless client in Settings to watch deaths and favorite bosses.</div></div></div><span class="demo-chip" id="storage-indicator">Loading…</span></div><div id="storage-warning" class="storage-warning" role="alert" hidden></div>
         <div class="workspace">
           <div class="list-panel">
@@ -45,7 +42,7 @@
 </section>
 
       <section id="events-page" class="events-panel" aria-labelledby="events-heading" hidden>
-        <div class="page-heading"><div><div class="eyebrow">THE NEXT THING TO PLAY</div><h1 id="events-heading">Your event rotation.</h1><p class="subtitle">Published schedule in Europe/Riga. Client announcements confirm what is happening.</p></div><span class="demo-chip" id="event-clock"></span></div>
+        <div class="page-heading"><div><div class="eyebrow">THE NEXT THING TO PLAY</div><h1 id="events-heading">Events</h1><p class="subtitle">Published schedule in Europe/Riga. Client announcements confirm what is happening.</p></div><span class="demo-chip" id="event-clock"></span></div>
         <div class="event-profile"><div><strong id="event-character">Connect the game to read your class and level</strong><p id="event-profile-note">Blood Castle and Devil Square use observed character data. Chaos Castle floors are assigned by the server.</p></div><label class="location-select-label">Heads-up<select id="event-lead"><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label></div>
         <div id="event-list" class="event-grid"></div>
         <div class="section-heading"><div><h2>Client announcements</h2><p>Event name, location and observation time. Player names and chat are not saved.</p></div></div><div id="event-observations" class="history-list"></div>
@@ -60,11 +57,11 @@
       </section>
 
       <section id="combat-page" class="combat-panel" aria-labelledby="combat-heading" hidden>
-        <div class="page-heading"><div><h1 id="combat-heading">Target DPS</h1><p class="subtitle">Observed numbers on a selected monster or visible farming mobs. Attacker identity is unavailable.</p></div><div class="setting-actions"><button id="dps-overlay-toggle" class="button small" aria-pressed="false">Show overlay</button><button id="reset-dps" class="button ghost small">Reset session</button></div></div>
+        <div class="page-heading"><div><h1 id="combat-heading">Target DPS</h1><p class="subtitle">Observed numbers on a selected monster or visible farming mobs. Attacker identity is unavailable.</p></div><div class="setting-actions"><button id="dps-overlay-toggle" class="button small" aria-pressed="false">Show overlay</button><button id="copy-dps" class="button ghost small">Copy summary</button><button id="reset-dps" class="button ghost small">Reset session</button></div></div>
         <div class="compact-controls"><label>Target<select id="combat-target"><option value="-2">Farming · visible monsters</option><option value="-1" selected>Auto · Arkania Worm</option></select></label><label>Gear profile<select id="combat-focus"><option value="pve">PvE</option><option value="pvp">PvP</option></select></label><span id="combat-status" class="setting-description">Connect the game, then select a stationary target.</span></div>
         <div class="compact-metrics"><div><span>Recent 30s DPS</span><strong id="dps-recent">—</strong></div><div><span>Test average DPS</span><strong id="dps-average">—</strong></div><div><span>Observed damage</span><strong id="dps-total">0</strong></div><div><span>Observed time</span><strong id="dps-time">00:00</strong></div></div>
         <p class="setting-description" id="dps-projection">Next-hour damage projection —</p><p class="setting-description" id="worm-dps">No Worm DPS label observed.</p>
-        <details class="tool-details"><summary>Overlay controls</summary><div class="setting-row"><div><label for="dps-overlay-lock">Lock overlay / pass clicks to game</label><p class="setting-description">Drag the header while unlocked. Unlock here to move it.</p></div><input type="checkbox" id="dps-overlay-lock" class="switch"></div><label for="dps-overlay-opacity">Overlay opacity</label><input id="dps-overlay-opacity" type="range" min="0.5" max="1" step="0.05" value="0.9"><button id="dps-overlay-reset" class="button ghost small">Reset overlay position</button></details><div class="table-wrap"><table class="compact-table"><thead><tr><th>Damage category</th><th>Samples</th><th>Damage</th><th>Observed share</th><th>Configured chance</th></tr></thead><tbody id="damage-breakdown"></tbody></table></div>
+        <details class="tool-details"><summary>Overlay controls</summary><div class="setting-row"><div><label for="dps-overlay-lock">Lock overlay / pass clicks to game</label><p class="setting-description">Drag the header while unlocked. Unlock here to move it.</p></div><input type="checkbox" id="dps-overlay-lock" class="switch"></div><label for="dps-overlay-opacity">Overlay opacity</label><input id="dps-overlay-opacity" type="range" min="0.5" max="1" step="0.05" value="0.9"><button id="dps-overlay-reset" class="button ghost small">Reset overlay position</button></details><label class="inline-check damage-filter"><input type="checkbox" id="dps-hide-empty">Hide empty damage categories</label><div class="table-wrap"><table class="compact-table"><thead><tr><th>Damage category</th><th>Samples</th><th>Damage</th><th>Observed share</th><th>Configured chance</th></tr></thead><tbody id="damage-breakdown"></tbody></table></div>
         <p class="setting-description" id="dps-coverage">Collect a longer test before comparing rates. Sample shares are not true proc probabilities.</p>
         <details class="tool-details"><summary>Damage by monster</summary><div id="dps-monsters" class="table-wrap"></div></details><details class="tool-details"><summary>Base proc chances</summary><p class="setting-description">Enter chances not already listed in Stats / builds → Gear, sets and active buffs. The table adds enabled source values to these inputs. Blank means the complete chance is unknown; zero explicitly means no additional chance. Colors do not establish independent proc trials.</p><div id="proc-inputs" class="input-grid"></div></details>
         <details class="tool-details"><summary>How this estimate works</summary><p class="setting-description">Farming mode totals visible monsters and groups their observed damage by type. Numbers close to more than one monster are skipped. Use an isolated, stationary Worm to approximate your own damage. Nearby players, hidden numbers, gaps and missed animations affect the estimate. SD, red incoming numbers and known shadow copies are excluded. Complete normal-format double stacks count once; compact double numbers can split one hit into two samples. Cyan is the client's perfect category; an ignore-defense proc is not proven by color. The recorded categories are visual evidence, and some other effects may share colors. A complete personal hit/proc log needs an attributed server or client feed.</p></details>
@@ -95,14 +92,14 @@
       </section>
 
       <section id="history-page" class="history-panel" aria-labelledby="history-heading" hidden>
-        <div class="page-heading"><div><div class="eyebrow">NOTICE → TIMER → CORRECTION</div><h1 id="history-heading">Nothing hidden.</h1><p class="subtitle">See what changed. Put it back when a notice was wrong.</p></div><span class="demo-chip">LOCAL HISTORY</span></div>
+        <div class="page-heading"><div><div class="eyebrow">NOTICE → TIMER → CORRECTION</div><h1 id="history-heading">History</h1><p class="subtitle">See what changed. Put it back when a notice was wrong.</p></div><span class="demo-chip">LOCAL HISTORY</span></div>
         <div class="section-heading"><div><h2>Recent observations</h2><p>Saved locally, including corrections and undo.</p></div></div>
         <div id="review-list" class="history-list"></div><div class="history-list" id="history-list"></div>
         <div class="rules-footnote"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><p>Undo restores the previous kill time. If a newer notice exists for the same boss, undo that one first. Each record belongs to one boss and location.</p></div>
       </section>
 
       <section id="settings-page" class="settings-panel" aria-labelledby="settings-heading" hidden>
-        <div class="page-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h1 id="settings-heading">Quiet by default.</h1><p class="subtitle">A few useful controls. The game stays front and center.</p></div><button class="button" id="export-backup">Export backup</button></div>
+        <div class="page-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h1 id="settings-heading">Settings</h1><p class="subtitle">A few useful controls. The game stays front and center.</p></div><button class="button" id="export-backup">Export backup</button></div>
         <div class="section-heading"><div><h2>Alerts</h2><p>One quiet reminder before a timer estimate or window opens.</p></div></div>
         <div class="settings-group">
           <div class="setting-row"><div><label for="audio-toggle" class="setting-title">Gentle audio alert</label><div class="setting-description">One short chime before the listed or approximate nominal estimate.</div></div><div class="setting-actions"><button class="button small" id="preview-sound" disabled>Play preview</button><input class="switch" id="audio-toggle" type="checkbox" aria-label="Gentle audio alert"></div></div>
@@ -123,10 +120,10 @@
           <div class="setting-row"><div><label for="topmost-toggle" class="setting-title">Stay on top</label><div class="setting-description">Keep the companion window above other windows.</div></div><input class="switch" id="topmost-toggle" type="checkbox" aria-label="Stay on top"></div>
           <div class="setting-row"><div><label for="motion-toggle" class="setting-title">Reduce motion</label><div class="setting-description">Remove subtle UI transitions. Your system preference is also respected.</div></div><input class="switch" id="motion-toggle" type="checkbox" aria-label="Reduce motion"></div>
         </div>
-        <div class="privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7Z"/><path d="m8 12 3 3 5-6"/></svg><div><h3>Local timers. No footage.</h3><p>The watcher reads monster states, class, level, normal XP and matching public announcements. Account names, inventory and chat are not saved. XP sessions stay in memory. Closing to the tray keeps the app and event reminders running; choose Quit to stop.</p></div></div>
+        <div class="privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7Z"/><path d="m8 12 3 3 5-6"/></svg><div><h3>Local timers. No footage.</h3><p>The watcher reads monster states, class, level, normal XP and matching public announcements. Your displayed character nickname is read for the interface; account names, inventory and chat are not saved. XP sessions stay in memory. Closing to the tray keeps the app and event reminders running; choose Quit to stop.</p></div></div>
         <div class="rules-footnote"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/><path d="M12 9v5M12 17h.01"/></svg><p>Your configuration takes precedence over the earlier research draft. Pyrelord Unchained and Sea Shogun retain the supplied uncertainty note.</p></div>
       </section>
-      <footer class="creator-watermark">Created by <strong>namshud</strong> · MuTimer 0.7.0</footer>
+      <footer class="creator-watermark">Created by <strong>namshud</strong> · MuTimer 0.8.0</footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text" id="toast-text"></span><button class="button ghost small" id="toast-undo" hidden>Undo</button><button class="toast-close" id="toast-close" aria-label="Dismiss notification"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -134,12 +131,13 @@
   <script id="boss-catalogue" type="application/json">{{CATALOGUE}}</script>
   <script id="event-catalogue" type="application/json">{{EVENTS}}</script>
   <script id="class-formulas" type="application/json">{{CLASSES}}</script>
-<script src="client-observer.js?v=0.7.0" defer></script>
-<script src="event-logic.js?v=0.7.0" defer></script>
-<script src="xp-tracker.js?v=0.7.0" defer></script>
-<script src="build-advisor.js?v=0.7.0" defer></script>
-<script src="dps-tracker.js?v=0.7.0" defer></script>
-<script src="app.js?v=0.7.0" defer></script>
-<script src="combat-ui.js?v=0.7.0" defer></script>
+<script src="i18n.js?v=0.8.0" defer></script>
+<script src="client-observer.js?v=0.8.0" defer></script>
+<script src="event-logic.js?v=0.8.0" defer></script>
+<script src="xp-tracker.js?v=0.8.0" defer></script>
+<script src="build-advisor.js?v=0.8.0" defer></script>
+<script src="dps-tracker.js?v=0.8.0" defer></script>
+<script src="app.js?v=0.8.0" defer></script>
+<script src="combat-ui.js?v=0.8.0" defer></script>
 </body>
 </html>

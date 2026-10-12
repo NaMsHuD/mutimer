@@ -21,7 +21,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const emptyTimer = record => ({ id: record.id, name: record.name, map: record.map, killAt: null, eventId: null, rule: null, alertAt: null });
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
-    settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null },
+    settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null, language:'en', alertsMuted:false, dpsHideEmpty:false },
     eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], buildSettings:BuildAdvisor.defaults(),
     favorites: [], observations: [], timers: [], history: [], delivered: [], archived: [], legacyBackup: null };
 }
@@ -33,7 +33,7 @@ function duration(ms) {
   return `${hours ? `${hours}:` : ''}${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 function clock(time) { return time === null ? 'Not recorded' : new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Riga', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(time); }
-function timeWithDate(time) { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Riga', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(time); }
+function timeWithDate(time) { return new Intl.DateTimeFormat(state.settings.language==='ru'?'ru-RU':'en-GB', { timeZone: 'Europe/Riga', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(time); }
 function status(id, now = Date.now()) {
   const timer = timerFor(id), rule = ruleFor(id);
   if (rule.kind === 'daily') return { value: 'Daily', caption: 'Spawn time unknown', detail: 'Time unknown', note: 'A daily spawn time and server time zone are needed. No 24-hour countdown is assumed.', css: 'daily' };
@@ -86,6 +86,8 @@ function renderHistory() {
   $('history-list').innerHTML = state.history.length ? [...state.history].reverse().map(event => `<div class="history-row${event.undone ? ' undone' : ''}"><div><div class="history-item-title">${escaped(event.name)} · ${escaped(event.map)}</div><div class="history-item-meta">${timeWithDate(event.killAt)} · ${event.type === 'clientKill' ? event.source?.captureMethod === 'native-state' ? 'Observed death state · local observation time' : event.source?.captureMethod === 'public-announcement' ? 'Public death announcement · local observation time' : 'Client-confirmed death · client UTC time' : event.type === 'manualCorrection' ? 'Correction' : 'Manual kill'}</div></div>${event.undone ? '<span class="history-state">Undone</span>' : timerFor(event.bossId).eventId === event.id ? `<button class="button small" data-undo="${event.id}">Undo</button>` : '<span class="history-state">Earlier record</span>'}</div>`).join('') : '<div class="empty-list">No kills recorded yet.</div>';
 }
 function settings() {
+  window.MuI18n?.setLanguage(state.settings.language);
+  $('language-select').value=state.settings.language; $('mute-alerts').textContent=state.settings.alertsMuted?'Unmute alerts':'Mute alerts'; $('mute-alerts').setAttribute('aria-pressed',String(state.settings.alertsMuted)); $('dps-hide-empty').checked=state.settings.dpsHideEmpty;
   $('sighting-toggle').checked = state.settings.sightingAlerts; $('sighting-audio-toggle').checked = state.settings.sightingAudio;
   $('audio-toggle').checked = state.settings.audio; $('preview-sound').disabled = false;
   $('event-audio-toggle').checked = state.settings.eventAudio; $('boss-notice-toggle').checked = state.settings.bossAnnouncements;
@@ -98,7 +100,11 @@ function settings() {
   $('motion-toggle').checked = state.settings.reducedMotion; $('topmost-toggle').checked = state.settings.topmost;
   $('lead-select').value = String(state.settings.leadSeconds); document.body.classList.toggle('reduce-motion', state.settings.reducedMotion);
 }
-function send(message) { if (bridge) bridge.postMessage(message); }
+function send(message) {
+  if(message.type==='overlayMetrics')message={...message,payload:Object.fromEntries(Object.entries(message.payload).map(([key,value])=>[key,key==='character'?value:window.MuI18n?.translate(value)||value]))};
+  if(message.type==='notification'||message.type==='sightingAlert')message={...message,...(message.title?{title:window.MuI18n?.translate(message.title)||message.title}:{}),message:window.MuI18n?.translate(message.message)||message.message};
+  if (bridge) bridge.postMessage(message);
+}
 function warn(message) { $('storage-warning').hidden = false; $('storage-warning').textContent = message; }
 function storagePanel() {
   $('storage-recovery').hidden = !blocked;
@@ -162,6 +168,8 @@ function validate(value) {
   value.settings.dpsOverlay ??= false; value.settings.dpsOverlayLocked ??= false; value.settings.dpsOverlayOpacity ??= 0.9; value.settings.dpsOverlayX ??= null; value.settings.dpsOverlayY ??= null;
   if(typeof value.settings.dpsOverlay!=='boolean'||typeof value.settings.dpsOverlayLocked!=='boolean'||!Number.isFinite(value.settings.dpsOverlayOpacity)||value.settings.dpsOverlayOpacity<0.5||value.settings.dpsOverlayOpacity>1||['dpsOverlayX','dpsOverlayY'].some(key=>value.settings[key]!==null&&(!Number.isFinite(value.settings[key])||Math.abs(value.settings[key])>100000)))throw Error('Invalid DPS overlay settings.');
   if(typeof value.settings.xpOverlay!=='boolean'||typeof value.settings.xpOverlayLocked!=='boolean'||!Number.isFinite(value.settings.xpOverlayOpacity)||value.settings.xpOverlayOpacity<0.5||value.settings.xpOverlayOpacity>1||['overlayX','overlayY'].some(key=>value.settings[key]!==null&&(!Number.isFinite(value.settings[key])||Math.abs(value.settings[key])>100000)))throw Error('Invalid XP overlay settings.');
+  value.settings.language ??= 'en'; value.settings.alertsMuted ??= false; value.settings.dpsHideEmpty ??= false;
+  if(!['en','ru'].includes(value.settings.language)||typeof value.settings.alertsMuted!=='boolean'||typeof value.settings.dpsHideEmpty!=='boolean')throw Error('Invalid display preferences.');
   value.eventSettings ??= fresh().eventSettings; value.eventNotices ??= [];
   value.buildSettings ??= BuildAdvisor.defaults();BuildAdvisor.validate(value.buildSettings);
   const eventIds = eventCatalogue.events.map(event=>event.id), validTimes = times => Array.isArray(times) && times.length > 0 && times.length <= 48 && times.every(time=>typeof time==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) && new Set(times).size===times.length;
@@ -232,6 +240,7 @@ function loaded(value, error = null, storageBlocked = false, fromBackup = false)
   if (!bridge && value?.schemaVersion === 1 && !blocked) save();
 }
 function chime() {
+  if(state.settings.alertsMuted)return;
   const Context = window.AudioContext || window.webkitAudioContext; if (!Context) return;
   audio ??= new Context(); audio.resume();
   const oscillator = audio.createOscillator(), gain = audio.createGain(); oscillator.frequency.value = 660;
@@ -259,7 +268,7 @@ function exportState() {
   const url = URL.createObjectURL(new Blob([blocked && originalRaw !== null ? originalRaw : JSON.stringify(state, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = 'MuTimer-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('breadcrumb-page').textContent = ui.page==='timers'?'Mobs':ui.page; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load(); });
+document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('content-scroll').scrollTop=0; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load(); });
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { ui.category = button.dataset.filter; renderList(); $('boss-list').scrollTop = 0; });
 const maps = [...new Set(records.map(record => record.map))].sort(collator.compare);
 $('location-filter').innerHTML += maps.map(map => `<option value="${escaped(map)}">${escaped(map)}</option>`).join('');
@@ -388,7 +397,7 @@ function renderEvents() {
 }
 function eventTicks() {
   $('event-clock').textContent=clock(Date.now());
-  $('event-character').textContent=playerState?`${classNames[playerState.class_id]||'Unknown class'} · level ${playerState.level}`:'Connect the game to read your class and level';
+  $('event-character').innerHTML=playerState?playerLabel(playerState):'Connect the game to read your class and level';
   document.querySelectorAll('[data-event]').forEach(card=>{
     const event=eventCatalogue.events.find(event=>event.id===card.dataset.event), now=Date.now(), next=eventLogic.next(event,now,state.eventSettings);
     card.querySelector('[data-event-countdown]').textContent=next?duration(next.at-now):'Schedule unavailable';
@@ -418,16 +427,18 @@ function publicNotice(message) {
     if(state.eventSettings.enabled.includes(event.id)){const text=`${message.name} · ${message.phase}${message.map?' · '+message.map:''}`;toast(text);send({type:'notification',title:'Event observed',message:text,audio:state.settings.eventAudio});}
   }
 }
+function playerLabel(player) { return `${player.nickname?'<span data-no-i18n>'+escaped(player.nickname)+'</span> · ':''}${escaped(classNames[player.class_id]||'Unknown class')} · level ${player.level}`; }
 function renderXp() {
+  $('sidebar-character').innerHTML=playerState?playerLabel(playerState):'Asgard · Bless GS';
   const metrics=xpTracker.metrics(), number=value=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(value);
-  $('xp-character').textContent=playerState?`${classNames[playerState.class_id]||'Unknown class'} · level ${playerState.level}`:'Waiting for client observation';
+  $('xp-character').innerHTML=playerState?playerLabel(playerState):'Waiting for client observation';
   $('xp-status').textContent=metrics.message; $('xp-elapsed').textContent=duration(metrics.seconds*1000);
   $('xp-rate').textContent=metrics.rate===null?'Collecting…':number(metrics.rate);$('xp-projection').textContent=metrics.projection===null?'Collecting…':number(metrics.projection);
   $('xp-net').textContent=number(metrics.net);$('xp-gross').textContent=`${number(metrics.gained)} gained · ${number(metrics.lost)} counter loss`;
   $('xp-average').textContent=metrics.sessionRate===null?'Collecting…':number(metrics.sessionRate);
   $('xp-next').textContent=metrics.nextSeconds===null?'—':duration(metrics.nextSeconds*1000);
   $('xp-next-info').textContent=playerState?`${number(playerState.xp)} current XP · ${number(playerState.next_xp)} next-level counter · estimate at recent pace`:'Waiting for the next-level counter.';
-  if(bridge&&state.settings.xpOverlay)send({type:'overlayMetrics',payload:{character:$('xp-character').textContent,rate:$('xp-rate').textContent,projection:$('xp-projection').textContent,average:$('xp-average').textContent,net:$('xp-net').textContent,gross:$('xp-gross').textContent,next:`Next level ${$('xp-next').textContent} · observed ${$('xp-elapsed').textContent}`,counter:playerState?`${number(playerState.xp)} XP / ${number(playerState.next_xp)} next level`:'Waiting for XP counters',status:metrics.message}});
+  if(bridge&&state.settings.xpOverlay)send({type:'overlayMetrics',payload:{character:playerState?`${playerState.nickname?playerState.nickname+' · ':''}${window.MuI18n.translate(classNames[playerState.class_id]||'Unknown class')} · ${window.MuI18n.translate('level')} ${playerState.level}`:window.MuI18n.translate('Waiting for client observation'),rate:$('xp-rate').textContent,projection:$('xp-projection').textContent,average:$('xp-average').textContent,net:$('xp-net').textContent,gross:$('xp-gross').textContent,next:`Next level ${$('xp-next').textContent} · observed ${$('xp-elapsed').textContent}`,counter:playerState?`${number(playerState.xp)} XP / ${number(playerState.next_xp)} next level`:'Waiting for XP counters',status:metrics.message}});
 }
 $('reset-xp').onclick=()=>{xpTracker.reset();renderXp();};
 $('xp-overlay-toggle').onclick=()=>{if(!bridge){toast('The floating overlay is available in the Windows app.');return;}state.settings.xpOverlay=!state.settings.xpOverlay;settings();save();renderXp();};
@@ -444,3 +455,7 @@ $('event-list').onclick=event=>{
 };
 
 for(const kind of ['xp','dps'])$(`${kind}-overlay-reset`).onclick=()=>{if(!bridge){toast('Overlays require the Windows app.');return;}state.settings[kind==='dps'?'dpsOverlayX':'overlayX']=null;state.settings[kind==='dps'?'dpsOverlayY':'overlayY']=null;save();send({type:'resetOverlayPosition',kind});};
+
+$('language-select').onchange=e=>{state.settings.language=e.target.value;settings();save();window.MuCombat?.load();renderXp();eventTicks();};
+$('mute-alerts').onclick=()=>{state.settings.alertsMuted=!state.settings.alertsMuted;settings();save();};
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable="true"]')||$('correction-dialog').open)return;const tabs=[...document.querySelectorAll('[data-page]')];if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-7]$/.test(e.key)){e.preventDefault();tabs[Number(e.key)-1]?.click();}else if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();tabs[0].click();$('boss-search').focus();}});

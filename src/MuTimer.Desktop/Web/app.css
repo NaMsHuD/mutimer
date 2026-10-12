@@ -292,3 +292,29 @@
 
     .compact-table .bonus-values { white-space:normal;min-width:240px;font-size:10px;line-height:1.6;max-width:540px; }
     #bonus-name { background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:7px; }
+
+/* Keep navigation independent of the main document and simplify the shell. */
+:root { --bg:#0d1117;--sidebar:#11161d;--surface:#151c24;--surface-2:#1a2330;--line:#2b3543;--line-soft:#222c38;--text:#edf2f7;--muted:#a3afbf;--quiet:#7e8d9e;--mint:#93d3c4;--mint-deep:#173c36;--radius:12px;--sidebar-width:204px; }
+html,body { height:100%;overflow:hidden; }
+.app { height:100dvh;min-height:0;padding:0;grid-template-columns:var(--sidebar-width) minmax(0,1fr); }
+.sidebar { height:100%;min-height:0;overflow-y:auto;padding:24px 14px 18px;scrollbar-width:thin; }
+.content { height:100%;min-height:0;overflow-y:auto;padding:26px 30px 20px;scrollbar-width:thin;scrollbar-color:#415266 transparent; }
+.brand { margin:0 9px 30px; }.brand-sub { font-size:9px;letter-spacing:.08em; }
+.nav-button { min-height:44px;padding:10px 12px;font-size:13px;gap:10px;border-radius:10px; }
+.nav-button:hover { background:#1b2430; }.nav-button.active { background:#1c3534;border-color:#31524c; }
+.sidebar-tools { margin-top:auto;padding:26px 8px 0;display:grid;gap:12px; }
+.language-control { display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted); }
+.language-control select { border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);padding:5px;font-size:11px;max-width:112px; }
+.sidebar-character { color:var(--quiet);font-size:11px;overflow-wrap:anywhere; }
+.shortcut-hint { color:var(--quiet);font-size:9px; }
+.heading-tools { display:flex;align-items:center;gap:15px; }.page-heading { margin-bottom:18px; }.page-heading h1 { font-size:26px;font-weight:650;letter-spacing:-.02em; }
+.subtitle { font-size:12px;max-width:640px; }.setting-actions { flex-wrap:wrap;gap:6px; }.button { border-radius:9px; }.setting-actions .button { white-space:nowrap; }
+.watcher,.inspector,.boss-row,.metric-card,.compact-metrics>div,.event-card,.settings-group { background:var(--surface); }
+.boss-row:hover { background:#1c2834; }.boss-row.selected { background:#1a302f;border-color:#3e6761; }.boss-initial { background:#1d2931;border-color:#33434a; }
+.compact-controls label { font-size:12px; }.compact-table th { text-transform:none;font-size:10px; }.source-actions { white-space:nowrap; }.delete-source { color:#e4a1a1!important; }.delete-source:hover { background:#3d252b!important; }
+.damage-filter { margin:12px 0 2px; }.tool-details { border:1px solid var(--line-soft);border-radius:10px;padding:11px 13px;margin-top:12px;background:#111821; }.tool-details summary { color:#bac9d5;font-size:12px; }
+.input-grid input { background:#0d141c; }.build-columns { background:#111821; }.build-note { background:#152a29;border-color:#2c4b45; }.creator-watermark { margin-top:22px; }
+@media(max-width:760px) { :root { --sidebar-width:76px; }.sidebar { padding:20px 9px;align-items:center; }.brand-text,.sidebar-character,.shortcut-hint,.language-control>span { display:none; }.sidebar-tools { padding:24px 0 0;max-width:58px; }.language-control select { max-width:58px;font-size:10px; }.sidebar-tools .button { font-size:10px;padding:4px; }.content { padding:22px 18px; }.nav { display:grid; }.nav-button { padding:12px; }.brand-mark { width:36px;height:36px; } }
+@media(max-width:540px) { :root { --sidebar-width:64px; }.app { grid-template-columns:64px minmax(0,1fr);padding:0; }.sidebar { flex-direction:column;justify-content:flex-start;border-right:1px solid var(--line);border-bottom:0;padding:16px 6px;flex-wrap:nowrap; }.nav { display:grid;gap:5px; }.brand { margin:0 0 20px; }.nav-button { padding:10px; }.content { padding:18px 12px; }.heading-tools { flex-wrap:wrap;justify-content:flex-end;gap:7px; }.page-heading { flex-wrap:wrap; }.filters { flex-wrap:wrap; }.compact-table { font-size:10px; }.compact-metrics strong { font-size:18px; } }
+
+.eyebrow { display:none; }

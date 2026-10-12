@@ -59,6 +59,13 @@ public static class BlessMemoryParser
         foreach (byte value in bytes) if (value < 32 || value > 126) return null;
         var name = Encoding.ASCII.GetString(bytes).Trim(); return name.Length == 0 ? null : name;
     }
+    public static string? HeroNickname(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second, int heroOffset)
+    {
+        if(heroOffset<0||heroOffset+BlessClientProfile.Name+11>first.Length||first.Length!=second.Length)return null;
+        var a=first.Slice(heroOffset+BlessClientProfile.Name,11);var b=second.Slice(heroOffset+BlessClientProfile.Name,11);
+        if(!a.SequenceEqual(b)||b.IndexOf((byte)0)<1)return null;
+        return AsciiName(b);
+    }
     public static List<MonsterObservation> ParseStable(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second)
     {
         if (first.Length != BlessClientProfile.TableSize || second.Length != first.Length) throw new InvalidDataException("Incomplete character table.");
