@@ -216,3 +216,6 @@
     .review-row { border-color: #695839; margin-bottom: 14px; }
     .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .watcher-sub { overflow-wrap: anywhere; }
+    .storage-recovery { border: 1px solid #695839; border-radius: var(--radius); background: #252219; padding: 18px; margin-block: 24px; }
+    .storage-recovery h2 { font-size: 15px; }
+    .storage-recovery p, .storage-archive { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }

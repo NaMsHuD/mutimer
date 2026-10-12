@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MU Timer · Asgard</title>
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=0.4.1">
 </head>
 <body>
   <div class="concept-banner"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Asgard · English · local companion</div>
@@ -54,6 +54,7 @@
           <div class="setting-row"><div><label for="audio-toggle" class="setting-title">Gentle audio alert</label><div class="setting-description">One short chime before the listed or approximate nominal estimate.</div></div><div class="setting-actions"><button class="button small" id="preview-sound" disabled>Play preview</button><input class="switch" id="audio-toggle" type="checkbox" aria-label="Gentle audio alert"></div></div>
           <div class="setting-row"><div><label for="lead-select" class="setting-title">Timer heads-up</label><div class="setting-description">A reminder to prepare, rather than a claim that a boss has spawned.</div></div><select id="lead-select"><option value="60">1 minute</option><option value="180" selected>3 minutes</option><option value="300">5 minutes</option></select></div>
         </div>
+        <div class="storage-recovery" id="storage-recovery" role="alert" hidden><h2>Timer storage needs attention</h2><p id="storage-reason"></p><p>Try the saved backup to keep your timers. A fresh start archives both original state files before creating an empty timer list.</p><div class="review-actions"><button class="button" id="retry-storage">Retry loading</button><button class="button" id="restore-storage-backup">Use saved backup</button><button class="button" id="start-fresh-storage">Archive files and start fresh</button></div></div><p class="storage-archive" id="storage-archive" hidden></p>
         <div class="section-heading"><div><h2>Game observations</h2><p>Observed death states start timers. Favorites can alert when alive in the client view.</p></div></div>
         <div class="settings-group">
           <div class="setting-row"><div><label for="sighting-toggle" class="setting-title">Favorite sighting notifications</label><div class="setting-description">One alert per observed appearance. A sighting does not confirm a new spawn.</div></div><input class="switch" id="sighting-toggle" type="checkbox" aria-label="Favorite sighting notifications"></div>
@@ -73,7 +74,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text" id="toast-text"></span><button class="button ghost small" id="toast-undo" hidden>Undo</button><button class="toast-close" id="toast-close" aria-label="Dismiss notification"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <dialog id="correction-dialog" aria-labelledby="correction-heading"><form id="correction-form"><h2 id="correction-heading">Correct the kill time.</h2><p>Record the kill time for this selected boss and location only.</p><label for="minutes-ago">How many minutes ago was the kill?</label><input id="minutes-ago" type="number" min="0" max="10080" step="0.1" value="0" required><div class="dialog-actions"><button class="button" id="cancel-correction" type="button">Cancel</button><button class="button primary" type="submit">Apply correction</button></div></form></dialog>
   <script id="boss-catalogue" type="application/json">{{CATALOGUE}}</script>
-<script src="client-observer.js" defer></script>
-<script src="app.js" defer></script>
+<script src="client-observer.js?v=0.4.1" defer></script>
+<script src="app.js?v=0.4.1" defer></script>
 </body>
 </html>

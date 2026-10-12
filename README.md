@@ -8,6 +8,8 @@ Extract the complete Windows ZIP and open **MuTimer.exe**. The package includes 
 
 Select a location, then a boss, and record a kill. Closing the window hides it to the tray and keeps reminders running; choose **Quit** from the tray menu to stop it. Timers, settings and backup files live in `%LOCALAPPDATA%\MuTimer`.
 
+**Storage fix in 0.4.1:** the watcher waits for native save verification. Settings shows the underlying error and offers retry, validated backup recovery, or an explicit fresh start that archives both original state files first. See [storage-recovery.md](docs/storage-recovery.md). Quit the older app from its tray before opening the update; existing timers are retained automatically when valid.
+
 ## Location rules
 
 - Maps are grouped alphabetically, with natural part numbering. Within a map, shorter configured intervals come first.
@@ -48,5 +50,7 @@ bash scripts/publish-windows.sh
 ```
 
 Browser regression checks use Node with Playwright 1.62.1 and Chromium. Run `node scripts/ui-checks.cjs` (set `MUTIMER_CHROMIUM` if Chromium is not at `/usr/bin/chromium`). After that, run `dotnet run --project scripts/state-checks/StateChecks.csproj -- artifacts/UI-state.json` for persistence and reminder checks using the actual interface's state. Observer checks: `node scripts/observer-ui-checks.cjs` and `dotnet run --project scripts/native-checks/NativeChecks.csproj`. The native checks exercise the actual-build layout and death state machine with synthetic memory fixtures; they do not validate live Windows process reads. The retained `scripts/observer-checks` suite tests the legacy reference-client socket adapter.
+
+Run `node scripts/desktop-bridge-checks.cjs` for the Windows host handshake and storage recovery interface. Native storage checks use the same DesktopStateSession class as the desktop host.
 
 The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.

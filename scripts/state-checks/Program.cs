@@ -48,6 +48,56 @@ checks.Add(("corrupt reminder backup alone blocks repeats", () => {
     Check(Storage.LoadAlerts(path).Blocked); Check(File.ReadAllText(path + ".bak") == "unreadable");
 }));
 var failed = 0;
+checks.Add(("desktop startup persists accepted state before allowing observation", () => {
+    var path = Path.Combine(directory, "fresh-session.json"); var session = new DesktopStateSession(path);
+    Check(!session.Ready && !session.Blocked); session.Accept(fixture);
+    Check(session.Ready && !session.Blocked && File.Exists(path));
+    Check(JsonElement.DeepEquals(Storage.Load(path).State!.Value, fixture));
+}));
+checks.Add(("unchanged startup verifies writes without replacing the previous backup", () => {
+    var path = Path.Combine(directory, "unchanged-session.json"); Storage.Save(path, fixture);
+    File.WriteAllText(path + ".bak", "previous-backup-evidence");
+    new DesktopStateSession(path).Accept(fixture);
+    Check(File.ReadAllText(path + ".bak") == "previous-backup-evidence");
+    Check(!Directory.GetFiles(directory, "*.write-check-*.tmp").Any());
+}));
+checks.Add(("bad files stay untouched until explicit archive recovery", () => {
+    var path = Path.Combine(directory, "recover-session.json"); File.WriteAllText(path, "bad-primary"); File.WriteAllText(path + ".bak", "bad-backup");
+    var session = new DesktopStateSession(path); Check(session.Blocked && !session.Ready);
+    try { session.Accept(fixture); throw new Exception("Rejected state was accepted"); } catch (InvalidDataException) { }
+    Check(File.ReadAllText(path) == "bad-primary" && File.ReadAllText(path + ".bak") == "bad-backup");
+    var empty = JsonSerializer.Deserialize<System.Text.Json.Nodes.JsonObject>(fixture.GetRawText())!;
+    empty["timers"] = new System.Text.Json.Nodes.JsonArray(); empty["history"] = new System.Text.Json.Nodes.JsonArray();
+    var archive = session.StartFresh(JsonSerializer.SerializeToElement(empty));
+    Check(session.Ready && !session.Blocked && File.ReadAllText(Path.Combine(archive, Path.GetFileName(path))) == "bad-primary");
+    Check(File.ReadAllText(Path.Combine(archive, Path.GetFileName(path) + ".bak")) == "bad-backup");
+    Check(Storage.Load(path).State!.Value.GetProperty("timers").GetArrayLength() == 0);
+    Check(Storage.LoadBackup(path).GetProperty("timers").GetArrayLength() == 0);
+}));
+checks.Add(("backup recovery preserves semantically rejected primary and backup", () => {
+    var path = Path.Combine(directory, "backup-session.json");
+    File.WriteAllText(path, "{\"schemaVersion\":2,\"timers\":[],\"history\":[],\"settings\":{}}");
+    File.WriteAllText(path + ".bak", fixture.GetRawText());
+    var original = File.ReadAllText(path); var session = new DesktopStateSession(path);
+    session.Reject("Invalid saved settings."); var backup = session.Backup();
+    var archive = session.Accept(backup, fromBackup: true)!;
+    Check(session.Ready && !session.Blocked && JsonElement.DeepEquals(Storage.Load(path).State!.Value, fixture));
+    Check(File.ReadAllText(Path.Combine(archive, Path.GetFileName(path))) == original);
+    Check(JsonElement.DeepEquals(Storage.LoadBackup(path), fixture));
+    Check(JsonElement.DeepEquals(JsonDocument.Parse(File.ReadAllText(Path.Combine(archive, Path.GetFileName(path) + ".bak"))).RootElement, fixture));
+}));
+checks.Add(("failed initial save blocks the watcher with the underlying error", () => {
+    var path = Path.Combine(directory, "state-path-is-directory"); Directory.CreateDirectory(path);
+    var session = new DesktopStateSession(path);
+    try { session.Accept(fixture); throw new Exception("Directory replaced by state file"); } catch (IOException) { }
+    Check(session.Blocked && !session.Ready && !string.IsNullOrWhiteSpace(session.Error) && Directory.Exists(path));
+}));
+checks.Add(("unreadable backup does not replace current state", () => {
+    var path = Path.Combine(directory, "missing-backup.json"); File.WriteAllText(path, "original");
+    var session = new DesktopStateSession(path);
+    try { session.Backup(); throw new Exception("Missing backup accepted"); } catch (InvalidDataException) { }
+    Check(File.ReadAllText(path) == "original" && !session.Ready);
+}));
 try {
     foreach (var (name, run) in checks) {
         try { run(); Console.WriteLine("PASS " + name); }

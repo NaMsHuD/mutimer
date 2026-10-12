@@ -11,6 +11,7 @@ const labels = { ancient: 'Ancient / Set', shard: 'Condor shard', 'high-value': 
 const collator = new Intl.Collator('en', { numeric: true });
 const ui = { category: 'all', location: 'all', search: '', compact: false, page: 'timers', favorites: false };
 let state = fresh(), ready = false, blocked = false, toastTimeout, audio, originalRaw = null;
+let storageReady = !bridge, storageMessage = '', recoveryArchive = null;
 const escaped = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const clone = value => JSON.parse(JSON.stringify(value));
 const emptyTimer = record => ({ id: record.id, name: record.name, map: record.map, killAt: null, eventId: null, rule: null, alertAt: null });
@@ -87,19 +88,30 @@ function settings() {
 }
 function send(message) { if (bridge) bridge.postMessage(message); }
 function warn(message) { $('storage-warning').hidden = false; $('storage-warning').textContent = message; }
+function storagePanel() {
+  $('storage-recovery').hidden = !blocked;
+  $('storage-reason').textContent = storageMessage;
+  $('storage-archive').hidden = !recoveryArchive;
+  $('storage-archive').textContent = recoveryArchive ? `Original files preserved in ${recoveryArchive}` : '';
+}
+function storageFailure(message) {
+  blocked = true; storageReady = false; storageMessage = message;
+  warn(message); $('storage-indicator').textContent = 'Storage error'; storagePanel();
+  clientStatus({status: 'disconnected', message: `Storage: ${message}`});
+}
 function save() {
   if (!ready || blocked) return;
   try {
     if (bridge) { $('storage-indicator').textContent = 'Saving…'; send({ type: 'saveState', payload: state }); }
     else { localStorage.setItem(KEY, JSON.stringify(state)); $('storage-indicator').textContent = 'Saved locally'; }
-  } catch (error) { blocked = true; warn(`Changes cannot be saved: ${error.message}. Export before closing.`); }
+  } catch (error) { storageFailure(`Changes cannot be saved: ${error.message}. Export before closing.`); }
 }
 function makeTimer(record, killAt, eventId, rule) {
   return { id: record.id, name: record.name, map: record.map, killAt, eventId, rule,
     alertAt: rule.kind === 'daily' ? null : killAt + (rule.kind === 'window' ? rule.minimum_seconds : rule.nominal_seconds) * 1000 };
 }
 function recordKill(id, killAt, type, source = null) {
-  if (!ready) return;
+  if (!ready || blocked || !storageReady) { toast(storageMessage || 'Storage is still initializing.'); return; }
   if (state.history.length >= 20000) { toast('History is full. Export a backup before recording more kills.'); return; }
   const record = byId.get(id), eventId = crypto.randomUUID();
   const previousTimer = clone(timerFor(id));
@@ -109,6 +121,7 @@ function recordKill(id, killAt, type, source = null) {
   renderList(); renderHistory(); save(); toast(`${type === 'clientKill' ? 'Death observed' : 'Kill recorded'} · ${record.map}`, eventId);
 }
 function undo(eventId) {
+  if (blocked || !storageReady) return;
   const event = state.history.find(event => event.id === eventId);
   if (!event || event.undone || timerFor(event.bossId).eventId !== eventId) return;
   event.undone = true;
@@ -178,18 +191,22 @@ function migrate(old) {
   if (byId.has(old.selectedGroupId)) next.selectedGroupId = old.selectedGroupId;
   return validate(next);
 }
-function loaded(value, error = null, storageBlocked = false) {
+function loaded(value, error = null, storageBlocked = false, fromBackup = false) {
+  blocked = false; storageReady = !bridge; storageMessage = '';
+  $('storage-warning').hidden = true;
   try {
     if (storageBlocked) throw Error(error || 'Saved files could not be read.');
     state = value === null ? fresh() : value.schemaVersion === 1 ? migrate(value) : validate(value);
     if (!byId.has(state.selectedGroupId)) state.selectedGroupId = records[0].id;
     if (state.archived?.length) warn(`${state.archived.length} earlier location records are preserved in the backup. Dungeon E/D records need a part selected; they were not assigned automatically.`);
     if (error) warn(error);
-    send({ type: 'stateAccepted' });
-  } catch (failure) { state = fresh(); blocked = true; warn(failure.message); send({ type: 'stateRejected' }); }
-  ready = true; document.body.dataset.ready = 'true'; $('storage-indicator').textContent = blocked ? 'Storage error' : value ? 'Saved locally' : 'No saved timers';
+    send({ type: 'stateAccepted', payload: state, fromBackup });
+  } catch (failure) { state = fresh(); storageFailure(failure.message); send({ type: 'stateRejected', reason: failure.message }); }
+  ready = true; document.body.dataset.ready = 'true'; $('storage-indicator').textContent = blocked ? 'Storage error' : bridge ? 'Checking storage…' : value ? 'Saved locally' : 'No saved timers';
+  $('connect-client').disabled = Boolean(bridge) && !storageReady;
+  storagePanel();
   settings(); renderList(); renderHistory(); tick();
-  if (value?.schemaVersion === 1 && !blocked) save();
+  if (!bridge && value?.schemaVersion === 1 && !blocked) save();
 }
 function chime() {
   const Context = window.AudioContext || window.webkitAudioContext; if (!Context) return;
@@ -229,7 +246,7 @@ $('lead-select').onchange = event => { state.settings.leadSeconds = Number(event
 document.onkeydown = event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') { event.preventDefault(); $('boss-search').focus(); } };
 
 function toggleFavorite(id) {
-  if (!ready) return;
+  if (!ready || blocked || !storageReady) return;
   state.favorites = state.favorites.includes(id) ? state.favorites.filter(item => item !== id) : [...state.favorites, id];
   renderList(); save();
 }
@@ -261,8 +278,11 @@ function clientStatus(message) {
   $('observer-title').textContent = connected ? 'Client observations active' : connecting ? 'Connecting client' : 'Manual timer mode';
   $('observer-message').textContent = $('connection-status').textContent = message.message;
   $('watcher').classList.toggle('paused', !connected);
-  $('connect-client').disabled = connecting || connected; $('disconnect-client').disabled = !connecting && !connected;
+  $('connect-client').disabled = connecting || connected || (Boolean(bridge) && !storageReady); $('disconnect-client').disabled = !connecting && !connected;
 }
+$('retry-storage').onclick = () => { if (bridge) send({type: 'retryStorage'}); else toast('Reload the page to retry browser storage.'); };
+$('restore-storage-backup').onclick = () => { if (bridge) send({type: 'loadStorageBackup'}); else toast('Backup recovery is available in the Windows app.'); };
+$('start-fresh-storage').onclick = () => { if (bridge) send({type: 'startFreshStorage', payload: fresh()}); else toast('File archival recovery is available in the Windows app.'); };
 $('favorite-filter').onclick = () => { ui.favorites = !ui.favorites; $('favorite-filter').setAttribute('aria-pressed', String(ui.favorites)); $('favorite-filter').classList.toggle('active', ui.favorites); renderList(); };
 $('refresh-clients').onclick = () => {
   if (!bridge) { toast('Game observation is available in the Windows desktop app.'); return; }
@@ -294,9 +314,16 @@ window.addEventListener('pagehide', save);
 renderList(); settings();
 if (bridge) {
   bridge.addEventListener('message', event => { const message = event.data;
-    if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked);
+    if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked, message.fromBackup);
+    else if (message.type === 'storageReady') {
+      blocked = false; storageReady = true; storageMessage = ''; recoveryArchive = message.archive || recoveryArchive;
+      $('storage-indicator').textContent = 'Saved on this PC'; $('connect-client').disabled = false; storagePanel();
+      clientStatus({status: 'disconnected', message: 'Storage ready · select your running game to start watching'});
+    }
+    else if (message.type === 'storageRecovery') { recoveryArchive = message.archive; storagePanel(); }
     else if (message.type === 'stateSaved') $('storage-indicator').textContent = 'Saved on this PC';
-    else if (message.type === 'storageError') { blocked = true; warn(message.message); }
+    else if (message.type === 'storageError') storageFailure(message.message + (message.path ? ` · ${message.path}` : ''));
+    else if (message.type === 'operationError') { $('refresh-clients').disabled = false; toast(message.message); }
     else if (message.type === 'alertError' && !blocked) warn(message.message);
     else if (message.type === 'alert') toast(message.message);
     else if (message.type === 'clientStatus') clientStatus(message);

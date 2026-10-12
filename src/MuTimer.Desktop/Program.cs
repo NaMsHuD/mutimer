@@ -26,19 +26,20 @@ public sealed class TimerWindow : Window
     private string AlertsPath => Path.Combine(folder, "alerts.json");
     private readonly Forms.NotifyIcon tray;
     private readonly DispatcherTimer poll;
-    private readonly LoadResult initial;
+    private readonly DesktopStateSession session;
+    private LoadResult initial => session.Initial;
     private readonly HashSet<string> delivered;
-    private JsonElement? latest;
-    private bool accepted, blocked, alertsBlocked, quitting, ready;
+    private JsonElement? latest => session.Current;
+    private bool alertsBlocked, quitting, ready;
     private TaskCompletionSource<bool>? flushing;
     private string? flushId;
     private CancellationTokenSource? clientCancellation;
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.4.1 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
-        initial = Storage.Load(StatePath); latest = initial.State; blocked = initial.Blocked;
+        session = new DesktopStateSession(StatePath);
         (delivered, alertsBlocked) = Storage.LoadAlerts(AlertsPath);
         tray = new Forms.NotifyIcon { Text = "MuTimer", Icon = System.Drawing.SystemIcons.Application, Visible = true, ContextMenuStrip = new Forms.ContextMenuStrip() };
         tray.ContextMenuStrip.Items.Add("Open MuTimer", null, (_, _) => Dispatcher.Invoke(Open));
@@ -89,16 +90,25 @@ public sealed class TimerWindow : Window
             var message = doc.RootElement;
             switch (message.GetProperty("type").GetString())
             {
-                case "ready": ready = true; Send(new { type = "stateLoaded", payload = initial.State, error = initial.Warning, storageBlocked = blocked }); break;
+                case "ready": ready = true; Send(new { type = "stateLoaded", payload = initial.State, error = initial.Warning, storageBlocked = session.Blocked }); break;
                 case "stateAccepted":
-                    accepted = !blocked;
+                    var archive = session.Accept(message.GetProperty("payload"), message.TryGetProperty("fromBackup", out var fromBackup) && fromBackup.GetBoolean());
                     if (latest is not null && latest.Value.GetProperty("settings").TryGetProperty("topmost", out var topmost)) Topmost = topmost.GetBoolean();
+                    Send(new { type = "storageReady", archive, message = "Storage ready · timers can be saved on this PC" });
                     if (alertsBlocked) Send(new { type = "alertError", message = "Reminder history is unreadable. Background reminders are paused; timer saving still works." });
                     break;
-                case "stateRejected": accepted = false; blocked = true; break;
+                case "stateRejected": session.Reject(message.TryGetProperty("reason", out var reason) ? reason.GetString() ?? "Saved data was rejected." : "Saved data was rejected."); await StopClient(); break;
+                case "retryStorage":
+                    await StopClient(); var reloaded = session.Reload();
+                    Send(new { type = "stateLoaded", payload = reloaded.State, error = reloaded.Warning, storageBlocked = reloaded.Blocked }); break;
+                case "loadStorageBackup":
+                    await StopClient(); Send(new { type = "stateLoaded", payload = session.Backup(), fromBackup = true }); break;
+                case "startFreshStorage":
+                    await StopClient(); var recovery = session.StartFresh(message.GetProperty("payload"));
+                    Send(new { type = "stateLoaded", payload = session.Current });
+                    Send(new { type = "storageRecovery", archive = recovery }); break;
                 case "saveState":
-                    if (blocked) throw new InvalidDataException("The original saved file is unreadable. Export it before continuing.");
-                    var state = message.GetProperty("payload"); Storage.Save(StatePath, state); latest = state.Clone();
+                    session.Save(message.GetProperty("payload"));
                     Send(new { type = "stateSaved" }); break;
                 case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
                 case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 860 : 1240; Height = message.GetProperty("enabled").GetBoolean() ? 650 : 900; break;
@@ -106,7 +116,7 @@ public sealed class TimerWindow : Window
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
                 case "sightingAlert":
-                    if (!accepted || blocked) break;
+                    if (!session.Ready || session.Blocked) break;
                     var sighting = message.GetProperty("message").GetString() ?? "Favorite boss in game view";
                     if (sighting.Length > 200) throw new InvalidDataException("Invalid sighting alert.");
                     tray.ShowBalloonTip(6000, "Favorite boss in view", sighting, Forms.ToolTipIcon.None);
@@ -116,7 +126,16 @@ public sealed class TimerWindow : Window
                 case "flushComplete": if (message.GetProperty("requestId").GetString() == flushId) flushing?.TrySetResult(true); break;
             }
         }
-        catch (Exception error) { Send(new { type = "storageError", message = error.Message }); }
+        catch (Exception error)
+        {
+            string? operation = null;
+            try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
+            if (operation is "refreshClients" or "connectClient" or "disconnectClient")
+                Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
+            else if (operation is "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert")
+                Send(new { type = "operationError", message = error.Message });
+            else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
+        }
     }
     private async Task StopClient()
     {
@@ -126,7 +145,7 @@ public sealed class TimerWindow : Window
     }
     private async Task ConnectClient(int pid)
     {
-        if (!accepted || blocked) { Send(new { type = "clientStatus", status = "disconnected", message = "Resolve the storage error before automatic recording." }); return; }
+        if (!session.Ready || session.Blocked) { Send(new { type = "clientStatus", status = "disconnected", message = "Storage is not ready: " + (session.Error ?? "initialization is still running") }); return; }
         await StopClient();
         clientCancellation = new CancellationTokenSource(); var cancellation = clientCancellation.Token;
         Send(new { type = "clientStatus", status = "connecting", message = "Checking the installed client build…" });
@@ -149,7 +168,7 @@ public sealed class TimerWindow : Window
     }
     private void Alerts()
     {
-        if (!accepted || blocked || alertsBlocked || quitting || latest is null) return;
+        if (!session.Ready || session.Blocked || alertsBlocked || quitting || latest is null) return;
         try
         {
             var due = Storage.Due(latest.Value, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), delivered);
@@ -173,7 +192,7 @@ public sealed class TimerWindow : Window
             flushId = Guid.NewGuid().ToString("N"); flushing = new(TaskCreationOptions.RunContinuationsAsynchronously);
             Send(new { type = "flushState", requestId = flushId });
             var completed = await Task.WhenAny(flushing.Task, Task.Delay(2000));
-            if ((blocked || completed != flushing.Task) && MessageBox.Show(this, "Some changes may be unsaved. Export a backup before quitting. Quit anyway?", "MuTimer", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) {
+            if ((session.Blocked || completed != flushing.Task) && MessageBox.Show(this, "Some changes may be unsaved. Export a backup before quitting. Quit anyway?", "MuTimer", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) {
                 quitting = false; Open(); return;
             }
         }
