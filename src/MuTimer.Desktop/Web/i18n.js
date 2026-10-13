@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
  const dictionary={
+  "Enemy Info":"Информация о противнике", "Nearby players & overlay":"Игроки рядом и оверлей", "Nearby player limit":"Количество игроков рядом", "Sort players":"Сортировка игроков", "Unlimited":"Без ограничения", "DPS (attributed only)":"DPS (только подтверждённый)", "PvP Death Log":"История смертей в PvP", "Enable PvP Death Logging":"Записывать смерти в PvP", "Show Death Popup Automatically":"Автоматически показывать окно смерти", "Clear History":"Очистить историю", "Popup opacity":"Прозрачность окна", "Popup scale":"Масштаб окна", "Animation":"Анимация", "Notification sound":"Звук уведомления", "Desktop Notifications":"Уведомления на рабочем столе",
   "Boss, event or setting…":"Босс, событие или настройка…",
   "Rotatable 3D class mannequin":"Вращаемая 3D-модель класса",
   "Rotatable local 3D mesh":"Вращаемая локальная 3D-модель",

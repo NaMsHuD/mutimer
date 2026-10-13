@@ -50,29 +50,6 @@ public static class ValuableItems
         if(n is "blood bone" or "bloodbone" && level is 6 or 7)return "blood-bone-"+level;
         return n switch {"splinter of armor" or "splinter armor" or "spliner armor"=>"splinter-armor","bless of guardian" or "blessing of guardian"=>"blessing-guardian","claw of beast"=>"claw-beast",_=>null};
     }
-    public static PickupDecision Decide(PickupOptions options,WorldPoint? hero,IReadOnlyList<GroundDrop> drops,bool foreground,bool stationary,bool builtinOff,bool chatFocused,bool busy,bool keyHeld)
-    {
-        // Kept as a compatibility entry point. The built-in toggle is not an
-        // action gate: only an actual pending request prevents another pulse.
-        return PickupController.Plan(options,hero,drops,foreground,stationary,chatFocused,busy,keyHeld).Decision;
-    }
-}
-public static class PickupController
-{
-    public static PickupPlan Plan(PickupOptions options,WorldPoint? hero,IReadOnlyList<GroundDrop> drops,bool foreground,bool stationary,bool chatFocused,bool busy,bool keyHeld)
-    {
-        var candidates=drops.OrderBy(d=>d.Slot).Select(d=>{
-            double? distance=hero?.Distance(d.Position)/100;
-            string? filter=ValuableItems.Match(d.Name,d.Level);
-            string reason=!d.Visible?"not-visible":distance is null?"hero-unreadable":!double.IsFinite(distance.Value)?"invalid-distance":distance>=3?"outside-native-range":distance>=Math.Clamp(options.Radius,.5,3)?"outside-radius":options.UseFilters&&d.Name is null?"name-unavailable":options.UseFilters&&(filter is null||!options.Filters.Contains(filter))?"filter-rejected":"eligible";
-            return new PickupCandidate(d,distance,reason,reason=="eligible");
-        }).ToArray();
-        // Space scans by slot. Showing every candidate explains why a matching
-        // later item cannot be safely selected through this ordinary hotkey.
-        var first=candidates.FirstOrDefault(c=>c.Drop.Visible&&c.Distance is >=0 and <3);
-        string status=!options.Armed?"off":!foreground?"background":hero is null?"hero-unreadable":!stationary?"moving":chatFocused||keyHeld?"user-input":busy?"waiting-server":first is null?"no-drop":first.Reason=="outside-radius"?"outside-radius":!first.Eligible?"blocked-item":"ready";
-        return new(new(status,first?.Drop),candidates);
-    }
 }
 public static class WorldParser
 {

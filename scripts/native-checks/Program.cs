@@ -88,7 +88,7 @@ BinaryPrimitives.WriteUInt32LittleEndian(memory[root].AsSpan(8), root);
 Check(BlessMapNames.Resolve(7, Read) is null, "cyclic text tree fails closed");
 var allowed=new HashSet<string>(ValuableItems.Ids);var policy=new PickupOptions(true,allowed);var point=new WorldPoint(1000,1000,0);
 GroundDrop Drop(int slot,string? name="Jewel of Bless",int level=0,float dx=50,bool visible=true)=>new(slot,1,level,name,visible,new WorldPoint(1000+dx,1000,0));
-PickupDecision Decide(GroundDrop[] items,bool foreground=true,bool stationary=true,bool builtin=true,bool chat=false,bool busy=false,bool key=false)=>ValuableItems.Decide(policy,point,items,foreground,stationary,builtin,chat,busy,key);
+PickupDecision Decide(GroundDrop[] items,bool foreground=true,bool stationary=true,bool builtin=true,bool chat=false,bool busy=false,bool key=false)=>LegacyPolicyComparison(policy,point,items,foreground,stationary,builtin,chat,busy,key);
 Check(Decide(new[]{Drop(0)}).Status=="ready","selected jewel in reach can request Space");
 Check(Decide(new[]{Drop(0,"Zen"),Drop(1)}).Status=="blocked-item","Space order blocker prevents collecting an unselected item");
 Check(Decide(new[]{Drop(0,dx:251),Drop(1)}).Status=="ready","selected native first target inside the 3-tile no-walk Space range is not blocked by an artificial 1.5-tile cap");
@@ -97,7 +97,7 @@ Check(Decide(new[]{Drop(0,"Devil's Eye",5)}).Status=="ready"&&Decide(new[]{Drop(
 Check(ValuableItems.Match("Jewel of Ancient Harmony",0)=="jewel-ancient-harmony"&&ValuableItems.Match("Bless of Guardian",0)=="blessing-guardian"&&ValuableItems.Match("Splinter of Armor",0)=="splinter-armor","Bless-specific names matched without guessed IDs");
 Check(Decide(new[]{Drop(0)},foreground:false).Status=="background"&&Decide(new[]{Drop(0)},stationary:false).Status=="moving"&&Decide(new[]{Drop(0)},builtin:false).Status=="ready","foreground and stationary gates remain; built-in toggle does not disable MuTimer");
 Check(Decide(new[]{Drop(0)},chat:true).Status=="user-input"&&Decide(new[]{Drop(0)},key:true).Status=="user-input"&&Decide(new[]{Drop(0)},busy:true).Status=="waiting-server","typing, physical keys and pending server request suppress pickup");
-Check(ValuableItems.Decide(new(false,allowed),point,new[]{Drop(0)},true,true,true,false,false,false).Status=="off"&&ValuableItems.Decide(new(true,new HashSet<string>()),point,new[]{Drop(0)},true,true,true,false,false,false).Status=="blocked-item","disabled master and individual filters do not request pickup");
+Check(LegacyPolicyComparison(new(false,allowed),point,new[]{Drop(0)},true,true,true,false,false,false).Status=="off"&&LegacyPolicyComparison(new(true,new HashSet<string>()),point,new[]{Drop(0)},true,true,true,false,false,false).Status=="blocked-item","disabled master and individual filters do not request pickup");
 var dropTable=new byte[WorldParser.DropTableSize];dropTable[0x70]=dropTable[0x78]=1;BinaryPrimitives.WriteUInt16LittleEndian(dropTable.AsSpan(2),123);BinaryPrimitives.WriteInt32LittleEndian(dropTable.AsSpan(4),5<<3|3);
 void Float(byte[] bytes,int at,float value)=>BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(at),BitConverter.SingleToInt32Bits(value));
 Float(dropTable,0x174,1050);Float(dropTable,0x178,1000);
@@ -121,7 +121,7 @@ Check(PickupViewport.WidthFor(new HashSet<int>())==640&&PickupViewport.WidthFor(
 Check(PickupViewport.WidthFor(new HashSet<int>{16,69})==260&&PickupViewport.WidthFor(new HashSet<int>{16,11})==260&&PickupViewport.WidthFor(new HashSet<int>{14})==640,"viewport combinations reproduce the native paired-panel rules");
 var ui=new Dictionary<uint,byte[]>();uint manager=0x10000,uiHead=0x11000,uiNode=0x12000,widget=0x13000,vt=0x14000;
 void UiPtr(uint at,uint value){var bytes=new byte[4];BinaryPrimitives.WriteUInt32LittleEndian(bytes,value);ui[at]=bytes;}
-UiPtr(WorldParser.UiRoot,manager);UiPtr(manager+0xc,uiHead);ui[uiHead]=Header(uiNode);var node=new byte[24];BinaryPrimitives.WriteUInt32LittleEndian(node,uiHead);BinaryPrimitives.WriteUInt32LittleEndian(node.AsSpan(8),uiHead);BinaryPrimitives.WriteInt32LittleEndian(node.AsSpan(0x10),13);BinaryPrimitives.WriteUInt32LittleEndian(node.AsSpan(0x14),widget);ui[uiNode]=node;UiPtr(widget,vt);UiPtr(vt+0x18,0x004ba940);ui[widget+8]=new byte[]{0};ui[0x004ba940]=new byte[]{0x8a,0x41,8,0xc3};var uiMouse=new byte[8];BinaryPrimitives.WriteInt32LittleEndian(uiMouse,500);BinaryPrimitives.WriteInt32LittleEndian(uiMouse.AsSpan(4),200);ui[0x08b1eaf0]=uiMouse;
+UiPtr(WorldParser.UiRoot,manager);UiPtr(manager+0xc,uiHead);ui[uiHead]=Header(uiNode);var node=new byte[24];BinaryPrimitives.WriteUInt32LittleEndian(node,uiHead);BinaryPrimitives.WriteUInt32LittleEndian(node.AsSpan(8),uiHead);BinaryPrimitives.WriteInt32LittleEndian(node.AsSpan(0x10),13);BinaryPrimitives.WriteUInt32LittleEndian(node.AsSpan(0x14),widget);ui[uiNode]=node;UiPtr(widget,vt);UiPtr(vt+0x18,0x004ba940);ui[widget+8]=new byte[]{0};ui[0x004ba940]=new byte[]{0x8a,0x41,8,0xc3,0,0,0,0};var uiMouse=new byte[8];BinaryPrimitives.WriteInt32LittleEndian(uiMouse,500);BinaryPrimitives.WriteInt32LittleEndian(uiMouse.AsSpan(4),200);ui[0x08b1eaf0]=uiMouse;
 byte[] UiRead(uint address,int size)=>ui[address].AsSpan(0,size).ToArray();
 Check(PickupViewport.Read(UiRead) is {Width:640,Verified:true,AllowsSpace:true},"exact UI tree and visible getter allow center-screen Space with panels closed");ui[widget+8][0]=1;
 Check(PickupViewport.Read(UiRead) is {Width:450,Verified:true,AllowsSpace:false},"open inventory clips the same center-screen pointer");ui[0x004ba940][0]=0x90;
@@ -162,3 +162,5 @@ var tornOpponent=(byte[])opponentTable.Clone();tornOpponent[BlessClientProfile.N
 Check(OpponentParser.Read(opponentTable,opponentTable,0).Count==0,"opponent diagnostics excludes the observed hero");
 Directory.CreateDirectory("artifacts");File.WriteAllText("artifacts/valuable-filter-ids.json",JsonSerializer.Serialize(ValuableItems.Ids.Order()));
 Console.WriteLine($"{checks}/{checks} native model checks passed. Windows process reads and Space input remain untested here.");
+
+PickupDecision LegacyPolicyComparison(PickupOptions p,WorldPoint? h,IReadOnlyList<GroundDrop> d,bool f,bool s,bool ignoredBuiltin,bool c,bool b,bool k)=>PickupEngine.Plan(p,h,d,f,s,c,b,k).Decision;

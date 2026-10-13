@@ -55,6 +55,7 @@ public sealed class CharacterCompanion : Window
     private bool loaded,closing,placing,arranging;
     private string? sentModel,sentAssets,gameFolder,gameSignature;
     private long gameGeneration;
+    private readonly Dictionary<int,BmdModel> poses=new();private int sentPose=-1;private bool loadingPose;private JsonElement? latestPose;
     public CharacterCompanion(Window main,string folder,Action<object> publish)
     {
         this.main=main;this.folder=folder;this.publish=publish;
@@ -123,13 +124,24 @@ public sealed class CharacterCompanion : Window
         }finally{arranging=false;}
     }
     private void ReportPlacement(bool manual){if(!loaded||!IsVisible)return;var r=DesktopWindows.Bounds(this);publish(new{type="characterWindowChanged",values=manual?new{x=r.X,y=r.Y,width=ActualWidth,height=ActualHeight,dock=false}:(object)new{width=ActualWidth,height=ActualHeight}});}
-    public void SetGameFolder(string? value){if(value==gameFolder)return;gameFolder=value;gameSignature=null;gameGeneration++;Send(new{type="characterGameAssetsReset",available=value is not null});RefreshGameAssets();}
+    public void SetGameFolder(string? value){if(value==gameFolder)return;gameFolder=value;poses.Clear();sentPose=-1;latestPose=null;gameSignature=null;gameGeneration++;Send(new{type="characterGameAssetsReset",available=value is not null});RefreshGameAssets();}
     private async void RefreshGameAssets()
     {
         if(!loaded||closing||gameFolder is null||!player.HasValue||!player.Value.TryGetProperty("equipment",out var equipment)||equipment.ValueKind!=JsonValueKind.Object)return;
-        var observed=player.Value.Clone();string signature=gameFolder+":"+observed.GetProperty("session").GetString()+":"+observed.GetProperty("class_id").GetInt32()+":"+JsonSerializer.Serialize(equipment.GetProperty("items").EnumerateArray().Select(i=>new{slot=i.GetProperty("slot"),type=i.GetProperty("type"),name=i.GetProperty("name"),level=i.GetProperty("level"),excellent_flags=i.GetProperty("excellent_flags"),ancient_version=i.GetProperty("ancient_version")}));if(signature==gameSignature)return;gameSignature=signature;long generation=++gameGeneration;string sourceFolder=gameFolder;
+        var observed=player.Value.Clone();string signature=gameFolder+":"+observed.GetProperty("session").GetString()+":"+observed.GetProperty("class_id").GetInt32()+":"+(observed.TryGetProperty("render_model",out var rendered)?rendered.GetProperty("raw_class").ToString()+rendered.GetProperty("parts").GetRawText():"")+JsonSerializer.Serialize(equipment.GetProperty("items").EnumerateArray().Select(i=>new{slot=i.GetProperty("slot"),type=i.GetProperty("type"),name=i.GetProperty("name"),level=i.GetProperty("level"),excellent_flags=i.GetProperty("excellent_flags"),ancient_version=i.GetProperty("ancient_version")}));if(signature==gameSignature)return;gameSignature=signature;long generation=++gameGeneration;string sourceFolder=gameFolder;
         try{var appearance=await Task.Run(()=>GameCharacterAssets.Read(sourceFolder,observed,Path.Combine(AppContext.BaseDirectory,"Web","classic-character-models.json")));if(closing||generation!=gameGeneration)return;Send(new{type="characterGameAssets",appearance,observed});}
         catch(Exception error){if(!closing&&generation==gameGeneration)Send(new{type="characterGameAssets",appearance=new{skeleton=(object?)null,parts=Array.Empty<object>(),missing=new[]{error.Message},source="Installed client data unavailable"}});}
+    }
+    public async void UpdatePose(JsonElement value)
+    {
+        if(!loaded||closing||!IsVisible||gameFolder is null||!player.HasValue||value.GetProperty("session").GetString()!=player.Value.GetProperty("session").GetString())return;
+        latestPose=value.Clone();int action=value.GetProperty("action").GetInt32();if(action is <0 or >255)return;
+        if(!poses.TryGetValue(action,out var model)){
+            if(loadingPose)return;loadingPose=true;string source=gameFolder;long generation=gameGeneration;
+            try{model=await Task.Run(()=>BmdAssets.Parse(File.ReadAllBytes(Path.Combine(source,"Data","Player","player.bmd")),action));if(closing||source!=gameFolder||generation!=gameGeneration||model.action!=action)return;poses[action]=model;}
+            catch(Exception e)when(e is IOException or UnauthorizedAccessException){return;}finally{loadingPose=false;}
+        }
+        if(latestPose.HasValue&&latestPose.Value.GetProperty("action").GetInt32()==action){Send(new{type="characterPose",pose=latestPose.Value,skeleton=sentPose==action?(BmdModel?)null:model});sentPose=action;}
     }
     private void ChooseAssets()
     {
@@ -189,33 +201,33 @@ public sealed class DesktopPopup : Window
     private readonly DispatcherTimer lifetime;
     private readonly bool preview;
     private readonly Action<double,double,string> moved;
-    private readonly int messageLength;
+    private readonly int messageLength;private readonly bool detailed,persistent;
     private JsonElement state;
     private bool force,animating;
-    public DesktopPopup(string title,string message,bool preview,JsonElement state,Action<double,double,string> moved)
+    public DesktopPopup(string title,string message,bool preview,JsonElement state,Action<double,double,string> moved,bool detailed=false,bool persistent=false)
     {
-        this.preview=preview;this.state=state.Clone();this.moved=moved;messageLength=message.Length;
+        this.detailed=detailed;this.persistent=persistent;this.preview=preview;this.state=state.Clone();this.moved=moved;messageLength=message.Length;
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;AllowsTransparency=true;Background=Brushes.Transparent;ShowInTaskbar=false;ShowActivated=false;Topmost=true;Focusable=false;
         surface=new Border{CornerRadius=new CornerRadius(13),BorderThickness=new Thickness(1),Padding=new Thickness(19),Margin=new Thickness(10),RenderTransform=new TranslateTransform()};Content=surface;
         var stack=new StackPanel();surface.Child=stack;var head=new DockPanel{LastChildFill=true};stack.Children.Add(head);
         var close=new Button{Content="×",Background=Brushes.Transparent,Foreground=Brushes.White,BorderThickness=new Thickness(0),Width=25,Focusable=false};DockPanel.SetDock(close,Dock.Right);head.Children.Add(close);close.PreviewMouseLeftButtonDown+=(_,e)=>{e.Handled=true;ForceClose();};
         var heading=new TextBlock{Text=title,Foreground=Brushes.White,FontSize=13,FontWeight=FontWeights.SemiBold};head.Children.Add(heading);
-        var text=new TextBlock{Text=message,Foreground=new SolidColorBrush(Color.FromRgb(215,216,231)),FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,12,0,0)};stack.Children.Add(text);
+        var text=new TextBlock{Text=message,Foreground=new SolidColorBrush(Color.FromRgb(215,216,231)),FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,12,0,0)};if(detailed)stack.Children.Add(new ScrollViewer{Content=text,MaxHeight=290,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});else stack.Children.Add(text);
         if(preview){head.Cursor=Cursors.SizeAll;head.MouseLeftButtonDown+=(_,e)=>{if(e.OriginalSource==close)return;DragMove();var r=DesktopWindows.Bounds(this);moved(r.X,r.Y,DesktopWindows.Monitor("",this).DeviceName);};}
         else MouseLeftButtonUp+=(_,_)=>Close();
         SourceInitialized+=(_,_)=>DesktopWindows.NonActivating(this);
         lifetime=new DispatcherTimer();lifetime.Tick+=(_,_)=>{lifetime.Stop();Close();};
-        Loaded+=(_,_)=>{Configure(state);var n=CompanionConfig.Group(state,"notifications");if(!Reduced()&&CompanionConfig.Text(n,"animation","fade-slide")!="none"){BeginAnimation(OpacityProperty,new DoubleAnimation(0,CompanionConfig.Number(n,"opacity",.94,.4,1),TimeSpan.FromMilliseconds(160)));if(CompanionConfig.Text(n,"animation","fade-slide")=="fade-slide")((TranslateTransform)surface.RenderTransform).BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(12,0,TimeSpan.FromMilliseconds(160)));}lifetime.Start();};
+        Loaded+=(_,_)=>{Configure(state);var n=CompanionConfig.Group(state,"notifications");if(!Reduced()&&CompanionConfig.Text(n,"animation","fade-slide")!="none"){BeginAnimation(OpacityProperty,new DoubleAnimation(0,CompanionConfig.Number(n,"opacity",.94,.4,1),TimeSpan.FromMilliseconds(160)));if(CompanionConfig.Text(n,"animation","fade-slide")=="fade-slide")((TranslateTransform)surface.RenderTransform).BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(12,0,TimeSpan.FromMilliseconds(160)));}if(!persistent)lifetime.Start();};
         Closing+=(_,e)=>{if(force||Reduced()||CompanionConfig.Text(CompanionConfig.Group(this.state,"notifications"),"animation","fade-slide")=="none")return;e.Cancel=true;if(animating)return;animating=true;var fade=new DoubleAnimation(0,TimeSpan.FromMilliseconds(120));fade.Completed+=(_,_)=>ForceClose();BeginAnimation(OpacityProperty,fade);};
         Closed+=(_,_)=>lifetime.Stop();
     }
     private bool Reduced()=>!SystemParameters.ClientAreaAnimation||(state.TryGetProperty("settings",out var s)&&CompanionConfig.Flag(s,"reducedMotion"));
     public void Configure(JsonElement value)
     {
-        state=value.Clone();var n=CompanionConfig.Group(state,"notifications");double scale=CompanionConfig.Number(n,"scale",1,.75,1.5);Width=350*scale;Height=Math.Clamp(106+Math.Ceiling(messageLength/35d)*18,160,340)*scale;surface.LayoutTransform=new ScaleTransform(scale,scale);Opacity=CompanionConfig.Number(n,"opacity",.94,.4,1);
+        state=value.Clone();var n=CompanionConfig.Group(state,"notifications");double scale=CompanionConfig.Number(n,"scale",1,.75,1.5);Width=350*scale;Height=(detailed?420:Math.Clamp(106+Math.Ceiling(messageLength/35d)*18,160,340))*scale;surface.LayoutTransform=new ScaleTransform(scale,scale);Opacity=CompanionConfig.Number(n,"opacity",.94,.4,1);
         surface.Background=new SolidColorBrush((Color)ColorConverter.ConvertFromString(CompanionConfig.Color(n,"background","#14121e")));surface.BorderBrush=new SolidColorBrush((Color)ColorConverter.ConvertFromString(CompanionConfig.Color(n,"color","#ae78f0")));
         surface.Effect=CompanionConfig.Flag(n,"glow",true)?new System.Windows.Media.Effects.DropShadowEffect{Color=(Color)ColorConverter.ConvertFromString(CompanionConfig.Color(n,"color","#ae78f0")),BlurRadius=15,ShadowDepth=0,Opacity=.3}:null;
-        lifetime.Interval=TimeSpan.FromSeconds(CompanionConfig.Number(n,"displaySeconds",7,2,30));
+        lifetime.Interval=TimeSpan.FromSeconds(CompanionConfig.Number(n,"displaySeconds",7,2,detailed?60:30));
     }
     public void Place(int index)
     {
@@ -223,4 +235,25 @@ public sealed class DesktopPopup : Window
         DesktopWindows.Place(this,CompanionLayout.Popup(work,Width*dpi,Height*dpi,CompanionConfig.Text(n,"preset","bottom-right"),index,CompanionConfig.Position(n,"x"),CompanionConfig.Position(n,"y")));
     }
     public void ForceClose(){force=true;lifetime.Stop();Close();}
+}
+
+public sealed class DeathPopupManager : IDisposable
+{
+    private DesktopPopup? popup;private JsonElement state=JsonSerializer.SerializeToElement(new{});private string? shownId;private readonly Action<object> publish;
+    public DeathPopupManager(Action<object> publish)=>this.publish=publish;
+    public void Configure(JsonElement value){state=value.Clone();if(popup is not null){var d=CompanionConfig.Group(state,"deaths");if(!d.TryGetProperty("records",out var records)||!records.EnumerateArray().Any(r=>r.GetProperty("id").GetString()==shownId)){Close();return;}popup.Configure(PopupState());popup.Place(0);}}
+    private JsonElement PopupState(){var d=CompanionConfig.Group(state,"deaths");return JsonSerializer.SerializeToElement(new{settings=state.TryGetProperty("settings",out var settings)?settings:JsonSerializer.SerializeToElement(new{}),companion=new{notifications=new{preset=CompanionConfig.Position(d,"x").HasValue?"custom":"bottom-right",monitor=CompanionConfig.Position(d,"x") is double x&&CompanionConfig.Position(d,"y") is double y?DesktopWindows.At(x,y).DeviceName:"primary",x=CompanionConfig.Position(d,"x"),y=CompanionConfig.Position(d,"y"),opacity=CompanionConfig.Number(d,"opacity",.94,.4,1),scale=CompanionConfig.Number(d,"scale",1,.75,1.5),displaySeconds=CompanionConfig.Number(d,"duration",12,2,60),animation=CompanionConfig.Text(d,"animation","fade-slide"),color="#58bbff",background="#101722",glow=true}}});}
+    public bool Show(string id,bool automatic)
+    {
+        var d=CompanionConfig.Group(state,"deaths");if(automatic&&(!CompanionConfig.Flag(d,"enabled")||!CompanionConfig.Flag(d,"autoPopup")))return false;
+        if(!d.TryGetProperty("records",out var records))return false;var r=records.EnumerateArray().FirstOrDefault(r=>r.GetProperty("id").GetString()==id);if(r.ValueKind!=JsonValueKind.Object||!r.GetProperty("confirmed_pvp").GetBoolean())return false;
+        string Text(string key)=>r.TryGetProperty(key,out var v)&&v.ValueKind!=JsonValueKind.Null?v.ToString():"Unknown";
+        string Class()=>r.TryGetProperty("class_id",out var v)&&v.TryGetInt32(out int c)&&c is >=0 and <=6?new[]{"Dark Wizard","Dark Knight","Fairy Elf","Magic Gladiator","Dark Lord","Summoner","Rage Fighter"}[c]:"Unknown";
+        string speed=Text("attack_speed");if(speed=="Unknown"&&Text("estimated_attack_speed")!="Unknown")speed=Text("estimated_attack_speed")+" observed attacks/s (estimated)";else if(speed!="Unknown")speed+=" (verified)";
+        string time=DateTimeOffset.FromUnixTimeMilliseconds(r.GetProperty("at").GetInt64()).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss.fff zzz");
+        string message=$"{time}\nClass: {Class()} · Level: {Text("level")}\nFinal damage: {Text("final_damage")} · {Text("damage_type")}\nIncoming damage: {Text("incoming_damage")}\nAttack speed: {speed}\nDistance: {Text("distance")} tiles\nSkill: {Text("skill")}\nLocation: {Text("map")} · {Text("x")}, {Text("y")}\nEvidence: {Text("source")}\nTime precision: {Text("timestamp_precision")}";
+        Close();shownId=id;popup=new DesktopPopup("PvP death · "+Text("killer"),message,true,PopupState(),(x,y,_)=>publish(new{type="deathPopupMoved",x,y}),detailed:true,persistent:!automatic);popup.Show();popup.Place(0);return true;
+    }
+    public void Close(){popup?.ForceClose();popup=null;shownId=null;}
+    public void Dispose()=>Close();
 }

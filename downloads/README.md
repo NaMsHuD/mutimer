@@ -1,6 +1,6 @@
 # MuTimer downloads
 
-**0.12.1 review packages:** [Windows ZIP](MuTimer-0.12.1-windows-x64.zip) · [source ZIP](MuTimer-0.12.1-source.zip). These are on the review branch; the published release remains 0.11.0. Read the [follow-up report](../docs/followup-delivery.md) before live testing.
+**0.13.0 review packages:** [Windows ZIP](MuTimer-0.13.0-windows-x64.zip) · [source ZIP](MuTimer-0.13.0-source.zip). These are on the review branch; the published release remains 0.11.0. Read the [client guide and limits](../docs/client-0.13.0.md) and [delivery evidence](../docs/delivery-0.13.0.md) before live testing. Previous 0.12.0/0.12.1 review packages remain available.
 
 **Latest: 0.11.0 — compact charcoal/violet menu, animated controls, tool search and rotatable 3D character preview.**
 

@@ -105,7 +105,7 @@ public sealed class XpOverlay : Window
     }
     public void UpdatePlayers(JsonElement columns,JsonElement rows)
     {
-        if(!isDps||columns.ValueKind!=JsonValueKind.Array||rows.ValueKind!=JsonValueKind.Array||columns.GetArrayLength() is <1 or >6||rows.GetArrayLength()>8)throw new ArgumentException("Invalid player overlay table.");
+        if(!isDps||columns.ValueKind!=JsonValueKind.Array||rows.ValueKind!=JsonValueKind.Array||columns.GetArrayLength() is <1 or >6||rows.GetArrayLength()>400)throw new ArgumentException("Invalid player overlay table.");
         var labels=columns.EnumerateArray().Select(c=>c.GetString()??"").ToArray();if(labels.Any(s=>s.Length>40))throw new ArgumentException("Invalid overlay column label.");
         playerPanel.Children.Clear();var header=new TextBlock{Text="Received players · — means unavailable",Foreground=textBrush,FontSize=10,Margin=new Thickness(0,0,0,6)};playerPanel.Children.Add(header);
         var grid=new Grid();double width=0;
@@ -113,7 +113,7 @@ public sealed class XpOverlay : Window
         int row=0;
         void AddRow(string[] text,bool heading){grid.RowDefinitions.Add(new RowDefinition());for(int i=0;i<text.Length;i++){if(text[i].Length>160)throw new ArgumentException("Player overlay field is too long.");var cell=new TextBlock{Text=text[i],Foreground=textBrush,FontSize=heading?10:11,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(0,2,6,2)};Grid.SetRow(cell,row);Grid.SetColumn(cell,i);grid.Children.Add(cell);}row++;}
         AddRow(labels,true);foreach(var values in rows.EnumerateArray()){if(values.ValueKind!=JsonValueKind.Array||values.GetArrayLength()!=labels.Length)throw new ArgumentException("Player overlay columns do not match.");AddRow(values.EnumerateArray().Select(c=>c.GetString()??"—").ToArray(),false);}
-        playerPanel.Children.Add(grid);playerPanel.Tag=width+26;Width=Math.Max(326,width+26)*scale;RestorePosition(Left,Top);
+        playerPanel.Children.Add(new ScrollViewer{Content=grid,MaxHeight=360,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});playerPanel.Tag=width+26;Width=Math.Max(326,width+26)*scale;RestorePosition(Left,Top);
     }
     public void ClearPlayers(){playerPanel.Children.Clear();playerPanel.Children.Add(new TextBlock{Text="No current received players",Foreground=textBrush,FontSize=11});}
     private void ApplyBackdrop()

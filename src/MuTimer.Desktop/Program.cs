@@ -49,6 +49,7 @@ public sealed class TimerWindow : Window
     private MapOverlay? mapOverlay;
     private CharacterCompanion? character;
     private readonly DesktopPopupManager popups;
+    private readonly DeathPopupManager deathPopups;
     private readonly GlobalShortcuts shortcuts;
     private string? lastDpsBackdropStatus;
     private JsonElement? lastOverlayPlayers;
@@ -69,7 +70,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.12.1 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
+        Title = "MuTimer 0.13.0 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         web.DefaultBackgroundColor=System.Drawing.Color.FromArgb(12,9,20);
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanResize;Background=new SolidColorBrush(Color.FromRgb(12,9,20));
@@ -85,19 +86,19 @@ public sealed class TimerWindow : Window
         tray.ContextMenuStrip.Items.Add("Stop pickup",null,(_,_)=>Dispatcher.Invoke(()=>{pickupArmed=false;ConfigurePickup();Send(new {type="pickupState",enabled=false});}));
         tray.ContextMenuStrip.Items.Add("Quit", null, (_, _) => Dispatcher.InvokeAsync(Quit));
         tray.DoubleClick += (_, _) => Dispatcher.Invoke(Open);
-        popups=new DesktopPopupManager(Send);
+        popups=new DesktopPopupManager(Send);deathPopups=new DeathPopupManager(Send);
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=DisplaysChanged;
         shortcuts=new GlobalShortcuts(this,Open,()=>{pickupArmed=false;ConfigurePickup();Send(new{type="pickupState",enabled=false});},ToggleDpsOverlay);
         poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop();Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplaysChanged; character?.DisposeWindow();popups.Dispose();shortcuts.Dispose(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); mapOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop();Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplaysChanged; character?.DisposeWindow();popups.Dispose();deathPopups.Dispose();shortcuts.Dispose(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); mapOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private void CreateWindowFrame()
     {
         var root=new Grid();root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(32)});root.RowDefinitions.Add(new RowDefinition());
         var bar=new Grid{Background=new SolidColorBrush(Color.FromRgb(19,15,31))};bar.ColumnDefinitions.Add(new ColumnDefinition());bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.12.1",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
+        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.13.0",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
         Grid.SetColumn(captionServer,1);captionServer.Margin=new Thickness(0,0,12,0);bar.Children.Add(captionServer);
         var controls=new StackPanel{Orientation=Orientation.Horizontal};Grid.SetColumn(controls,2);bar.Children.Add(controls);
         Button Control(string label,string hint,Action action){var button=new Button{Content=label,ToolTip=hint,Width=42,Height=32,Foreground=new SolidColorBrush(Color.FromRgb(205,191,235)),Background=Brushes.Transparent,BorderThickness=new Thickness(0),FontSize=14,Focusable=false};button.Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse("<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border x:Name='frame' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='frame' Property='Background' Value='#352347'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='frame' Property='Background' Value='#4E306B'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");WindowChrome.SetIsHitTestVisibleInChrome(button,true);button.Click+=(_,_)=>action();controls.Children.Add(button);return button;}
@@ -175,6 +176,10 @@ public sealed class TimerWindow : Window
                 case "refreshClients": Send(new { type = "clientList", clients = await Task.Run(BlessProcessClient.Discover) }); break;
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
+                case "showDeathPopup":
+                    if(!session.Ready||session.Blocked||!latest.HasValue)break;
+                    deathPopups.Configure(latest.Value);bool automatic=message.GetProperty("automatic").GetBoolean();if(deathPopups.Show(message.GetProperty("id").GetString()!,automatic)&&automatic&&CompanionConfig.Flag(CompanionConfig.Group(latest.Value,"deaths"),"sound"))PlaySound("mob");break;
+                case "closeDeathPopup":deathPopups.Close();break;
                 case "testNotification":Notify("MuTimer notification preview","Ancient Lord E · Dungeon 1 (Main) · spawn estimate · test only",true);if(latest.HasValue&&latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean())PlaySound("mob",true);break;
                 case "showCharacter":ConfigureCompanions();if(!message.GetProperty("enabled").GetBoolean())character?.Hide();break;
                 case "setPickup":
@@ -182,7 +187,7 @@ public sealed class TimerWindow : Window
                     pickupArmed=message.GetProperty("enabled").GetBoolean();ConfigurePickup();Send(new {type="pickupState",enabled=pickupArmed});break;
                 case "copyOpponentDiagnostics":
                     if(!latestOpponentObservation.HasValue||!latestOpponentObservation.Value.GetProperty("world_active").GetBoolean()||DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-latestOpponentObservation.Value.GetProperty("at").GetInt64()>3000)throw new InvalidOperationException("Start watching a readable game world before copying opponent data.");
-                    System.Windows.Clipboard.SetText(JsonSerializer.Serialize(new {version="0.12.1",observation=latestOpponentObservation.Value,note="Received name fields and cached raw resource words only. 8c is HP; 90 is mana, not SD. Values may be stale or uninitialized; no true hidden identity or SD is inferred."},new JsonSerializerOptions{WriteIndented=true}));Send(new {type="opponentDiagnosticsCopied"});break;
+                    System.Windows.Clipboard.SetText(JsonSerializer.Serialize(new {version="0.13.0",observation=latestOpponentObservation.Value,note="Received name fields and cached raw resource words only. 8c is HP; 90 is mana, not SD. Values may be stale or uninitialized; no true hidden identity or SD is inferred."},new JsonSerializerOptions{WriteIndented=true}));Send(new {type="opponentDiagnosticsCopied"});break;
                 case "chooseSound": ChooseSound(SoundKind(message)); break;
                 case "previewSound": PlaySound(SoundKind(message),true); break;
                 case "overlayPlayers":
@@ -227,7 +232,7 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "testNotification" or "showCharacter" or "copyOpponentDiagnostics" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayPlayers" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget" or "setPickup")
+            else if (operation is "showDeathPopup" or "closeDeathPopup" or "testNotification" or "showCharacter" or "copyOpponentDiagnostics" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayPlayers" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget" or "setPickup")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
@@ -261,6 +266,7 @@ public sealed class TimerWindow : Window
                     if(data.GetProperty("terrain_changed").GetBoolean())latestMapTerrain=data.GetProperty("terrain").GetString();
                     if(mapOverlay is not null){try{mapOverlay.Update(data);}catch(Exception e){Send(new {type="operationError",message="Map overlay unavailable: "+e.Message});}}
                 }
+                if(data.GetProperty("type").GetString()=="characterPose"){character?.UpdatePose(data);return;}
                 if(data.GetProperty("type").GetString()=="playerObservation"){latestPlayerObservationAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();latestPlayerObservation=!data.GetProperty("world_active").GetBoolean()||data.GetProperty("player").ValueKind==JsonValueKind.Null?null:data.GetProperty("player").Clone();character?.UpdatePlayer(latestPlayerObservation);}
                 Send(data);
             }));
@@ -290,7 +296,7 @@ public sealed class TimerWindow : Window
     private void ConfigureCompanions()
     {
         if(latest is null||!session.Ready||session.Blocked)return;
-        popups.Configure(latest.Value);
+        deathPopups.Configure(latest.Value);popups.Configure(latest.Value);
         try{shortcuts.Configure(CompanionConfig.Flag(CompanionConfig.Group(latest.Value,"appearance"),"globalShortcuts"));}catch(Exception e){Send(new{type="globalShortcutFailure",message=e.Message});}
         try{shortcuts.ConfigureDps(CompanionConfig.Flag(CompanionConfig.Group(latest.Value,"dps"),"shortcut"));}catch(Exception e){Send(new{type="dpsShortcutFailure",message=e.Message});}
         var c=CompanionConfig.Group(latest.Value,"character");

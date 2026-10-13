@@ -426,7 +426,7 @@ $('review-list').onclick = event => {
 window.addEventListener('pagehide', save);
 renderList(); settings();
 if (bridge) {
-  bridge.addEventListener('message', event => { const message = event.data;
+  bridge.addEventListener('message', event => { const message = event.data;window.MuDeaths?.message(message);
     window.MuPremium?.message(message);window.MuPlayers?.message(message);
     if(['clientSnapshot','clientEvents','playerObservation','worldObservation','publicNotice'].includes(message.type)&&Object.hasOwn(message,'server'))observeServer(message.server);
     if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked, message.fromBackup);
@@ -442,7 +442,7 @@ if (bridge) {
     else if (message.type === 'soundSelected') {const kind=message.kind||'mob';if(!Object.hasOwn(alertSoundTypes,kind))return;state.settings.alertSounds[kind].id=message.id;state.settings.alertSounds[kind].name=message.name;if(kind==='mob'){state.settings.customSound=message.id;state.settings.customSoundName=message.name;}settings();save();}
     else if(message.type==='opponentDiagnosticsCopied')toast('Opponent data check copied');
     else if (message.type === 'soundError') toast(message.message);
-    else if(message.type==='dpsOverlayChanged'){state.settings.dpsOverlay=Boolean(message.enabled);settings();window.MuCombat?.render();window.MuPlayers?.load();}
+    else if(message.type==='dpsOverlayChanged'){state.settings.dpsOverlay=Boolean(message.enabled);settings();window.MuCombat?.render();window.MuPlayers?.load();window.MuDeaths?.load();}
     else if (message.type === 'overlayHidden') {if(message.kind==='map'){state.helperSettings.minimap.enabled=false;window.MuHelpers?.load();}else state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
     else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){if(message.kind==='map'){state.helperSettings.minimap.x=message.x;state.helperSettings.minimap.y=message.y;}else{state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;}save();}}
     else if (message.type === 'worldObservation') {window.MuHelpers?.world(message);window.MuPremium?.statistics(message);}
@@ -450,7 +450,7 @@ if (bridge) {
     else if (message.type === 'pickupState') window.MuHelpers?.pickupState(message.enabled);
     else if (message.type === 'combatSnapshot') window.MuCombat?.snapshot(message);
     else if (message.type === 'targetDamage') {window.MuCombat?.damage(message);}
-    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
+    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();if(message.player_error)window.MuPlayers?.diagnostic?.(message.player_error);}
     else if (message.type === 'publicNotice') publicNotice(message);
     else if (message.type === 'alertError' && !blocked) warn(message.message);
     else if (message.type === 'alert') toast(message.message);

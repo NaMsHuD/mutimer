@@ -19,10 +19,10 @@ public static class BmdAssets
     // Operates on data files only; no process code or game render hooks.
     public static BmdModel Parse(byte[] file,int action=0)
     {
-        if(file.Length is <42 or >16*1024*1024||file[0]!='B'||file[1]!='M'||file[2]!='D')throw new InvalidDataException("Invalid or oversized BMD model.");
+        if(file.Length is <42 or >16*1024*1024||file[0]!='B'||(file[1]!='M'&&file[1]!='m')||(file[2]!='D'&&file[2]!='d'))throw new InvalidDataException("Invalid or oversized BMD model.");
         int version=file[3];byte[] data;
         if(version==10)data=file[4..];
-        else if(version==12){int count=BitConverter.ToInt32(file,4);if(count!=file.Length-8)throw new InvalidDataException("BMD payload length is invalid.");data=new byte[count];byte[] xor={0xd1,0x73,0x52,0xf6,0xd2,0x9a,0xcb,0x27,0x3e,0xaf,0x59,0x31,0x37,0xb3,0xe7,0xa2};int previous=0x5e;for(int i=0;i<count;i++){byte value=file[i+8];data[i]=unchecked((byte)((value^xor[i%16])-previous));previous=(value+0x3d)&255;}}
+        else if(version==12){int count=BitConverter.ToInt32(file,4);if(count<38||count>file.Length-8)throw new InvalidDataException("BMD payload length is invalid.");data=new byte[count];byte[] xor={0xd1,0x73,0x52,0xf6,0xd2,0x9a,0xcb,0x27,0x3e,0xaf,0x59,0x31,0x37,0xb3,0xe7,0xa2};int previous=0x5e;for(int i=0;i<count;i++){byte value=file[i+8];data[i]=unchecked((byte)((value^xor[i%16])-previous));previous=(value+0x3d)&255;}}
         else throw new InvalidDataException($"BMD version {version} is unsupported; no format is guessed.");
         using var stream=new MemoryStream(data);using var r=new BinaryReader(stream);
         void Skip(long n){if(n<0||stream.Position+n>stream.Length)throw new InvalidDataException("Truncated BMD data.");stream.Position+=n;}
@@ -55,9 +55,25 @@ public sealed record GameBmdPart(string file,int slot,int? attachment,BmdModel m
 public sealed record GameBmdAppearance(BmdModel? skeleton,GameBmdPart[] parts,string[] missing,string source);
 public static class GameCharacterAssets
 {
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string,Dictionary<string,string[]>> catalogs=new(StringComparer.OrdinalIgnoreCase);
+    private static string Identity(string name,int meshes,int bones,int actions)=>$"{name}|{meshes}|{bones}|{actions}";
+    private static Dictionary<string,string[]> Catalog(string folder)=>catalogs.GetOrAdd(folder,root=>{
+        var found=new Dictionary<string,List<string>>();int count=0;
+        foreach(string dir in new[]{"Data/Player","Data/Item","Data/Custom"}){
+            string path=Path.Combine(root,dir);if(!Directory.Exists(path))continue;
+            foreach(string file in Directory.EnumerateFiles(path,"*",SearchOption.AllDirectories).Where(p=>Path.GetExtension(p).Equals(".bmd",StringComparison.OrdinalIgnoreCase))){
+                if(++count>3000)throw new InvalidDataException("Game model catalogue exceeds supported size.");
+                try{using var stream=File.OpenRead(file);if(stream.Length is <46 or >16*1024*1024)continue;byte[] prefix=new byte[46];stream.ReadExactly(prefix);if(prefix[0]!='B'||(prefix[1]!='M'&&prefix[1]!='m')||(prefix[2]!='D'&&prefix[2]!='d'))continue;byte[] header;
+                    if(prefix[3]==10)header=prefix[4..42];else if(prefix[3]==12){if(BitConverter.ToInt32(prefix,4)<38||BitConverter.ToInt32(prefix,4)>stream.Length-8)continue;header=new byte[38];byte[] xor={0xd1,0x73,0x52,0xf6,0xd2,0x9a,0xcb,0x27,0x3e,0xaf,0x59,0x31,0x37,0xb3,0xe7,0xa2};int previous=0x5e;for(int i=0;i<header.Length;i++){byte value=prefix[i+8];header[i]=unchecked((byte)((value^xor[i%16])-previous));previous=(value+0x3d)&255;}}else continue;
+                    string? name=BlessMemoryParser.AsciiName(header.AsSpan(0,32));if(name is null)continue;string id=Identity(name,BitConverter.ToInt16(header,32),BitConverter.ToInt16(header,34),BitConverter.ToInt16(header,36));if(!found.TryGetValue(id,out var files))found[id]=files=new();files.Add(Path.GetRelativePath(root,file).Replace('\\','/'));
+                }catch(IOException){}
+            }
+        }
+        return found.ToDictionary(p=>p.Key,p=>p.Value.ToArray());
+    });
     public static GameBmdAppearance Read(string folder,JsonElement player,string mappingsFile)
     {
-        var missing=new List<string>();var parts=new List<GameBmdPart>();BmdModel? skeleton=null;
+        var missing=new List<string>();if(player.TryGetProperty("render_model",out var nativeModel)&&nativeModel.ValueKind==JsonValueKind.Null)return new(null,Array.Empty<GameBmdPart>(),new[]{"Waiting for a coherent native rendered model sample."},"Exact installed client assets");var parts=new List<GameBmdPart>();BmdModel? skeleton=null;
         string PathFor(string relative){relative=relative.Replace('\\','/');if(!relative.StartsWith("Data/",StringComparison.OrdinalIgnoreCase)||relative.Split('/').Any(p=>p is ".." or "."||p.Contains(':'))||Path.IsPathRooted(relative))throw new InvalidDataException("Invalid game asset path.");string path=Path.Combine(folder,relative.Replace('/',Path.DirectorySeparatorChar));if(File.Exists(path))return path;string dir=Path.GetDirectoryName(path)!;return Directory.Exists(dir)?Directory.EnumerateFiles(dir).FirstOrDefault(p=>Path.GetFileName(p).Equals(Path.GetFileName(path),StringComparison.OrdinalIgnoreCase))??path:path;}
         byte[] Bytes(string relative,int max=16*1024*1024){string path=PathFor(relative);var info=new FileInfo(path);if(!info.Exists||info.Length>max)throw new InvalidDataException("Asset missing or oversized: "+relative);return File.ReadAllBytes(path);}
         try{skeleton=BmdAssets.Parse(Bytes("Data/Player/player.bmd"),player.GetProperty("class_id").GetInt32()==2?1:0);}catch(Exception e)when(e is IOException or UnauthorizedAccessException){missing.Add(e.Message);return new(null,Array.Empty<GameBmdPart>(),missing.ToArray(),"Installed client data");}
@@ -76,6 +92,20 @@ public static class GameCharacterAssets
                 }
                 parts.Add(new(file,slot,attachment,model,textures));
             }catch(Exception e)when(e is IOException or UnauthorizedAccessException){missing.Add(e.Message);}
+        }
+        if(player.TryGetProperty("render_model",out var rendered)&&rendered.ValueKind==JsonValueKind.Object&&rendered.TryGetProperty("parts",out var actualParts)){
+            var catalog=Catalog(folder);
+            foreach(var part in actualParts.EnumerateArray()){
+                int slot=part.GetProperty("slot").GetInt32();string id=Identity(part.GetProperty("model_name").GetString()!,part.GetProperty("meshes").GetInt32(),part.GetProperty("bones").GetInt32(),part.GetProperty("actions").GetInt32());
+                if(!catalog.TryGetValue(id,out var files)){missing.Add("Rendered slot "+slot+" · local asset identity missing");continue;}
+                string? file=files.Length==1?files[0]:null;int modelId=part.GetProperty("model_id").GetInt32();
+                if(file is null&&slot is >=2 and <=6){int skin=modelId-(0x2649+(slot-2)*20);if(skin is >=0 and <=17){string prefix=new[]{"Helm","Armor","Pant","Glove","Boot"}[slot-2],variant=skin<6?"Class":skin<12?"Class2":"Class3",candidate="Data/Player/"+prefix+variant+(skin%6+1).ToString("00")+".bmd";file=files.SingleOrDefault(f=>f.Equals(candidate,StringComparison.OrdinalIgnoreCase));}}
+                if(file is null){var item=player.GetProperty("equipment").GetProperty("items").EnumerateArray().FirstOrDefault(i=>i.GetProperty("slot").GetInt32()==slot);if(item.ValueKind==JsonValueKind.Object&&modelId==item.GetProperty("type").GetInt32()+0x63f){var maps=mappings.Where(m=>m.GetProperty("type").GetInt32()==item.GetProperty("type").GetInt32()&&string.Equals(m.GetProperty("name").GetString(),item.GetProperty("name").GetString(),StringComparison.OrdinalIgnoreCase)).ToArray();if(maps.Length==1)file=files.SingleOrDefault(f=>f.Equals(maps[0].GetProperty("file").GetString(),StringComparison.OrdinalIgnoreCase));}}
+                if(file is null){missing.Add("Rendered slot "+slot+" · local asset identity ambiguous");continue;}
+                string relativeDir=Path.GetDirectoryName(file)!.Replace('\\','/')[5..];Add(file,slot,slot==0?33:slot==1?42:slot==7?47:null,new[]{relativeDir,"Player","Item","Custom/Player","Custom/Item"});
+                if(part.GetProperty("level").GetInt32()>0||part.GetProperty("excellent_flags").GetInt32()!=0)missing.Add("Rendered slot "+slot+" · native enhancement shaders unavailable");
+            }
+            missing.Add("Native glow, cloth and particle shaders remain unavailable.");return new(skeleton,parts.ToArray(),missing.Distinct().ToArray(),"Exact installed client assets · native rendered model identities");
         }
         int classId=player.GetProperty("class_id").GetInt32();var items=player.GetProperty("equipment").GetProperty("items").EnumerateArray().ToArray();
         foreach(var item in items){int type=item.GetProperty("type").GetInt32(),slot=item.GetProperty("slot").GetInt32();string? name=item.GetProperty("name").GetString();

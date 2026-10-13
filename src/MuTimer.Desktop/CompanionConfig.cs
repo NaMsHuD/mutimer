@@ -27,10 +27,12 @@ public static class CompanionConfig
     {
         if(!state.TryGetProperty("companion",out var root))return;
         if(root.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid companion preferences.");
-        foreach(string key in new[]{"appearance","character","notifications","names","dps"})if(root.TryGetProperty(key,out var group)&&group.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid companion preference group.");
+        foreach(string key in new[]{"appearance","character","notifications","names","dps","deaths"})if(root.TryGetProperty(key,out var group)&&group.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid companion preference group.");
         var c=Group(state,"character");string id=Text(c,"modelId");
         if(c.TryGetProperty("modelId",out _)&&id!=""&&!Regex.IsMatch(id,"^[a-f0-9]{64}\\.obj$"))throw new InvalidDataException("Invalid character model identity.");
         string assetId=Text(c,"assetId");if(c.TryGetProperty("assetId",out _)&&assetId!=""&&!Regex.IsMatch(assetId,"^[a-f0-9]{64}\\.zip$"))throw new InvalidDataException("Invalid character asset identity.");
+        var d=Group(state,"dps");if(d.TryGetProperty("limit",out var limit)&&(!limit.TryGetInt32(out int l)||l is not (0 or 5 or 10 or 15 or 20)))throw new InvalidDataException("Invalid nearby player limit.");if(d.TryGetProperty("sort",out var sort)&&sort.GetString() is not ("distance" or "dps"))throw new InvalidDataException("Invalid nearby player order.");
+        var death=Group(state,"deaths");if(death.TryGetProperty("records",out var records)&&(records.ValueKind!=JsonValueKind.Array||records.GetArrayLength()>5||records.EnumerateArray().Any(r=>r.ValueKind!=JsonValueKind.Object||!r.TryGetProperty("id",out var id)||id.ValueKind!=JsonValueKind.String||id.GetString()!.Length>160||!r.TryGetProperty("at",out var at)||!at.TryGetInt64(out long time)||time<0||time>253402300799999||!r.TryGetProperty("confirmed_pvp",out var confirmed)||confirmed.ValueKind!=JsonValueKind.True||!r.TryGetProperty("source",out var source)||source.ValueKind!=JsonValueKind.String||source.GetString()!.Length>160)))throw new InvalidDataException("Invalid confirmed PvP history.");
         var n=Group(state,"notifications");
         foreach(string key in new[]{"bossWarnings","eventWarnings"})if(n.TryGetProperty(key,out var values))
         {

@@ -5,11 +5,16 @@ byte[] Fixture(){using var m=new MemoryStream();using var w=new BinaryWriter(m);
 var file=Fixture();var model=BmdAssets.Parse(file);Check(model.meshes.Length==1&&model.meshes[0].faces.Length==1&&model.keys==2,"BMD 10 geometry, UVs, skeleton and idle keys parse");
 byte[] Encrypt(byte[] plain){byte[] result=new byte[plain.Length+4];plain.AsSpan(0,3).CopyTo(result);result[3]=12;BitConverter.GetBytes(plain.Length-4).CopyTo(result,4);byte[] key={0xd1,0x73,0x52,0xf6,0xd2,0x9a,0xcb,0x27,0x3e,0xaf,0x59,0x31,0x37,0xb3,0xe7,0xa2};int previous=0x5e;for(int i=4;i<plain.Length;i++){byte value=(byte)(((plain[i]+previous)&255)^key[(i-4)%16]);result[i+4]=value;previous=(value+0x3d)&255;}return result;}
 Check(BmdAssets.Parse(Encrypt(file)).meshes[0].texture=="skin.jpg","standard BMD 12 data-file encoding resolves the same geometry and texture");
+var encoded=Encrypt(file);Check(BmdAssets.Parse(encoded.Concat(new byte[]{1,2,3}).ToArray()).keys==2,"native BMD length field bounds the parsed payload even when exporter footer data follows");
 foreach(var corrupt in new[]{file[..30],file[..^5],new byte[50]}){bool rejected=false;try{BmdAssets.Parse(corrupt);}catch{rejected=true;}Check(rejected,"truncated/invalid BMD fails explicitly");}
 var other=(byte[])file.Clone();other[3]=14;bool unsupported=false;try{BmdAssets.Parse(other);}catch(InvalidDataException){unsupported=true;}Check(unsupported,"unsupported BMD versions are not guessed");
 if(args.Length==3&&args[0]=="--appearance"){
- using var player=JsonDocument.Parse(File.ReadAllText(args[2]));var appearance=GameCharacterAssets.Read(args[1],player.RootElement,"data/classic-character-models.json");File.WriteAllText("artifacts/reference-bmd-appearance.json",JsonSerializer.Serialize(new{appearance,observed=player.RootElement}));
+ using var player=JsonDocument.Parse(File.ReadAllText(args[2]));var appearance=GameCharacterAssets.Read(args[1],player.RootElement,"data/classic-character-models.json");File.WriteAllText("artifacts/reference-bmd-appearance.json",JsonSerializer.Serialize(new{appearance,observed=player.RootElement,pose_fixture=BmdAssets.Parse(File.ReadAllBytes(Path.Combine(args[1],"Data","Player","player.bmd")),15)}));
  Console.WriteLine("Reference appearance: "+appearance.parts.Length+" parts / "+string.Join("; ",appearance.missing));return;
+}
+if(args.Length==2&&args[0]=="--audit"){
+ int tables=0,success=0;var failed=new List<object>();foreach(string path in Directory.EnumerateFiles(args[1],"*",SearchOption.AllDirectories).Where(p=>Path.GetExtension(p).Equals(".bmd",StringComparison.OrdinalIgnoreCase))){try{var bytes=File.ReadAllBytes(path);if(bytes.Length<4||bytes[0]!=66||!((bytes[1]==77&&bytes[2]==68)||(bytes[1]==109&&bytes[2]==100))){tables++;continue;}_=BmdAssets.Parse(bytes);success++;}catch(Exception e){failed.Add(new{file=Path.GetRelativePath(args[1],path),error=e.Message});}}
+ File.WriteAllText("artifacts/supplied-client-model-audit.json",JsonSerializer.Serialize(new{decoded=success,data_tables=tables,failed},new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine($"Supplied client model audit: {success} decoded / {failed.Count} unavailable / {tables} data tables excluded.");return;
 }
 foreach(string path in args){var actual=BmdAssets.Parse(File.ReadAllBytes(path));Check(actual.bones.Length>0,"actual repository BMD parsed: "+Path.GetFileName(path)+" · "+actual.meshes.Length+" meshes / "+actual.bones.Length+" bones");}
 Console.WriteLine($"{count}/{count} BMD checks passed. Reference file decoding does not verify live Bless asset compatibility.");
