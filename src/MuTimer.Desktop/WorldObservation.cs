@@ -17,8 +17,12 @@ public sealed record GroundDrop(int Slot, int Type, int Level, string? Name, boo
 {
     public object Wire(WorldPoint? hero,IReadOnlySet<string>? filters=null) => new {selected=filters is not null&&ValuableItems.Match(Name,Level) is string filter&&filters.Contains(filter),id=Slot,type=Type,level=Level,name=Name,visible=Visible,position=Position.TileWire(),distance=hero is null?(double?)null:hero.Distance(Position)/100,filter=ValuableItems.Match(Name,Level)};
 }
-public sealed record PickupOptions(bool Armed, IReadOnlySet<string> Filters);
+public sealed record PickupOptions(bool Armed, IReadOnlySet<string> Filters,int IntervalMs=800,int RetryMs=2000,double Radius=3,bool UseFilters=true)
+{
+    public bool SamePolicy(PickupOptions other)=>Armed==other.Armed&&IntervalMs==other.IntervalMs&&RetryMs==other.RetryMs&&Radius==other.Radius&&UseFilters==other.UseFilters&&Filters.SetEquals(other.Filters);
+}
 public sealed record PickupDecision(string Status, GroundDrop? Drop=null);
+public sealed record PickupPulse(bool Sent,bool KeyObserved,bool RequestObserved);
 
 public static class ValuableItems
 {
@@ -50,8 +54,9 @@ public static class ValuableItems
         // Space for the next item: that would collect an unselected item.
         var first=drops.OrderBy(drop=>drop.Slot).FirstOrDefault(drop=>drop.Visible&&hero.Distance(drop.Position)<300);
         if(first is null)return new("no-drop");
+        if(hero.Distance(first.Position)>=Math.Clamp(options.Radius,.5,3)*100)return new("outside-radius",first);
         string? filter=Match(first.Name,first.Level);
-        if(filter is null||!options.Filters.Contains(filter))return new("blocked-item",first);
+        if(options.UseFilters&&(filter is null||!options.Filters.Contains(filter)))return new("blocked-item",first);
         return new("ready",first);
     }
 }

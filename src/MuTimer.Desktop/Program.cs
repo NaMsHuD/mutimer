@@ -25,7 +25,7 @@ namespace MuTimer;
 public static class Program
 {
     [STAThread]
-    public static void Main() => new Application().Run(new TimerWindow());
+    public static void Main(){using var instance=new Mutex(true,"Local\\MuTimer.Desktop",out bool created);if(!created){MessageBox.Show("MuTimer is already running. Open it from its tray icon.","MuTimer");return;}try{new Application().Run(new TimerWindow());}finally{instance.ReleaseMutex();}}
 }
 public sealed class TimerWindow : Window
 {
@@ -47,6 +47,11 @@ public sealed class TimerWindow : Window
     private long soundGeneration;
     private XpOverlay? xpOverlay, dpsOverlay;
     private MapOverlay? mapOverlay;
+    private CharacterCompanion? character;
+    private readonly DesktopPopupManager popups;
+    private readonly GlobalShortcuts shortcuts;
+    private JsonElement? latestPlayerObservation;
+    private readonly SemaphoreSlim connectionGate=new(1,1);
     private bool pickupArmed;
     private PickupOptions pickupPolicy=new(false,new HashSet<string>());
     private int combatTarget = -2;
@@ -60,7 +65,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.11.0 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
+        Title = "MuTimer 0.12.0 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         web.DefaultBackgroundColor=System.Drawing.Color.FromArgb(12,9,20);
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanResize;Background=new SolidColorBrush(Color.FromRgb(12,9,20));
@@ -76,16 +81,19 @@ public sealed class TimerWindow : Window
         tray.ContextMenuStrip.Items.Add("Stop pickup",null,(_,_)=>Dispatcher.Invoke(()=>{pickupArmed=false;ConfigurePickup();Send(new {type="pickupState",enabled=false});}));
         tray.ContextMenuStrip.Items.Add("Quit", null, (_, _) => Dispatcher.InvokeAsync(Quit));
         tray.DoubleClick += (_, _) => Dispatcher.Invoke(Open);
+        popups=new DesktopPopupManager(Send);
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=DisplaysChanged;
+        shortcuts=new GlobalShortcuts(this,Open,()=>{pickupArmed=false;ConfigurePickup();Send(new{type="pickupState",enabled=false});});
         poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); mapOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { clientCancellation?.Cancel(); poll.Stop();Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplaysChanged; character?.DisposeWindow();popups.Dispose();shortcuts.Dispose(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); mapOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private void CreateWindowFrame()
     {
         var root=new Grid();root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(32)});root.RowDefinitions.Add(new RowDefinition());
         var bar=new Grid{Background=new SolidColorBrush(Color.FromRgb(19,15,31))};bar.ColumnDefinitions.Add(new ColumnDefinition());bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.11.0",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
+        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.12.0",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
         Grid.SetColumn(captionServer,1);captionServer.Margin=new Thickness(0,0,12,0);bar.Children.Add(captionServer);
         var controls=new StackPanel{Orientation=Orientation.Horizontal};Grid.SetColumn(controls,2);bar.Children.Add(controls);
         Button Control(string label,string hint,Action action){var button=new Button{Content=label,ToolTip=hint,Width=42,Height=32,Foreground=new SolidColorBrush(Color.FromRgb(205,191,235)),Background=Brushes.Transparent,BorderThickness=new Thickness(0),FontSize=14,Focusable=false};button.Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse("<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border x:Name='frame' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='frame' Property='Background' Value='#352347'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='frame' Property='Background' Value='#4E306B'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");WindowChrome.SetIsHitTestVisibleInChrome(button,true);button.Click+=(_,_)=>action();controls.Children.Add(button);return button;}
@@ -139,7 +147,8 @@ public sealed class TimerWindow : Window
                 case "stateAccepted":
                     var archive = session.Accept(message.GetProperty("payload"), message.TryGetProperty("fromBackup", out var fromBackup) && fromBackup.GetBoolean());
                     if (latest is not null && latest.Value.GetProperty("settings").TryGetProperty("topmost", out var topmost)) Topmost = topmost.GetBoolean();
-                    ConfigureOverlay(); ConfigureMute(); ConfigurePickup();
+                    ConfigureOverlay(); ConfigureMute(); ConfigurePickup();ConfigureCompanions();
+                    Send(new{type="displayInfo",monitors=DesktopWindows.Displays()});
                     Send(new { type = "storageReady", archive, message = "Storage ready · timers can be saved on this PC" });
                     if (alertsBlocked) Send(new { type = "alertError", message = "Reminder history is unreadable. Background reminders are paused; timer saving still works." });
                     break;
@@ -155,19 +164,21 @@ public sealed class TimerWindow : Window
                     Send(new { type = "storageRecovery", archive = recovery }); break;
                 case "saveState":
                     session.Save(message.GetProperty("payload"));
-                    ConfigureOverlay(); ConfigureMute(); ConfigurePickup();
+                    ConfigureOverlay(); ConfigureMute(); ConfigurePickup();ConfigureCompanions();
                     Send(new { type = "stateSaved" }); break;
                 case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
                 case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 820 : 1080; Height = message.GetProperty("enabled").GetBoolean() ? 620 : 760; break;
                 case "refreshClients": Send(new { type = "clientList", clients = await Task.Run(BlessProcessClient.Discover) }); break;
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
+                case "testNotification":Notify("MuTimer notification preview","Ancient Lord E · Dungeon 1 (Main) · spawn estimate · test only",true);if(latest.HasValue&&latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean())PlaySound("mob",true);break;
+                case "showCharacter":ConfigureCompanions();if(!message.GetProperty("enabled").GetBoolean())character?.Hide();break;
                 case "setPickup":
                     if(!session.Ready||session.Blocked||clientTask is null||clientTask.IsCompleted)throw new InvalidOperationException("Start watching the game before enabling pickup.");
                     pickupArmed=message.GetProperty("enabled").GetBoolean();ConfigurePickup();Send(new {type="pickupState",enabled=pickupArmed});break;
                 case "copyOpponentDiagnostics":
                     if(!latestOpponentObservation.HasValue||!latestOpponentObservation.Value.GetProperty("world_active").GetBoolean()||DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-latestOpponentObservation.Value.GetProperty("at").GetInt64()>3000)throw new InvalidOperationException("Start watching a readable game world before copying opponent data.");
-                    System.Windows.Clipboard.SetText(JsonSerializer.Serialize(new {version="0.11.0",observation=latestOpponentObservation.Value,note="Received name fields and cached raw resource words only. 8c is HP; 90 is mana, not SD. Values may be stale or uninitialized; no true hidden identity or SD is inferred."},new JsonSerializerOptions{WriteIndented=true}));Send(new {type="opponentDiagnosticsCopied"});break;
+                    System.Windows.Clipboard.SetText(JsonSerializer.Serialize(new {version="0.12.0",observation=latestOpponentObservation.Value,note="Received name fields and cached raw resource words only. 8c is HP; 90 is mana, not SD. Values may be stale or uninitialized; no true hidden identity or SD is inferred."},new JsonSerializerOptions{WriteIndented=true}));Send(new {type="opponentDiagnosticsCopied"});break;
                 case "chooseSound": ChooseSound(SoundKind(message)); break;
                 case "previewSound": PlaySound(SoundKind(message),true); break;
                 case "overlayMetrics":
@@ -182,15 +193,15 @@ public sealed class TimerWindow : Window
                     if (!session.Ready || session.Blocked) break;
                     var title = message.GetProperty("title").GetString() ?? "MuTimer";
                     var body = message.GetProperty("message").GetString() ?? "";
-                    if (title.Length > 64 || body.Length > 200) throw new InvalidDataException("Invalid notification.");
-                    tray.ShowBalloonTip(6000, title, body, Forms.ToolTipIcon.None);
+                    if (title.Length > 64 || body.Length > 500) throw new InvalidDataException("Invalid notification.");
+                    Notify(title,body);
                     if (message.GetProperty("audio").GetBoolean()) PlaySound(SoundKind(message));
                     break;
                 case "sightingAlert":
                     if (!session.Ready || session.Blocked) break;
                     var sighting = message.GetProperty("message").GetString() ?? "Favorite boss in game view";
                     if (sighting.Length > 200) throw new InvalidDataException("Invalid sighting alert.");
-                    if (!message.TryGetProperty("notification",out var notify)||notify.GetBoolean()) tray.ShowBalloonTip(6000, "Favorite boss in view", sighting, Forms.ToolTipIcon.None);
+                    if (!message.TryGetProperty("notification",out var notify)||notify.GetBoolean()) Notify("Favorite boss in view",sighting);
                     bool beep=message.TryGetProperty("beep",out var b)&&b.GetBoolean();
                     double length=beep?PlaySound("favorite"):0;
                     if (message.GetProperty("audio").GetBoolean()) {if(beep)_=PlaySightingAfterBeep(length,soundGeneration);else PlaySound("sighting");}
@@ -210,29 +221,31 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "copyOpponentDiagnostics" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget" or "setPickup")
+            else if (operation is "testNotification" or "showCharacter" or "copyOpponentDiagnostics" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget" or "setPickup")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
     }
-    private async Task StopClient()
+    private async Task StopClient(){await connectionGate.WaitAsync();try{await StopClientCore();}finally{connectionGate.Release();}}
+    private async Task ConnectClient(int pid){await connectionGate.WaitAsync();try{await ConnectClientCore(pid);}finally{connectionGate.Release();}}
+    private async Task StopClientCore()
     {
-        latestOpponentObservation=null;captionServer.Text="Not connected";pickupArmed=false;ConfigurePickup();latestWorldObservation=null;latestMapTerrain=null;mapOverlay?.Clear("Client disconnected");Send(new {type="pickupState",enabled=false});
+        latestPlayerObservation=null;character?.UpdatePlayer(null);latestOpponentObservation=null;captionServer.Text="Not connected";pickupArmed=false;ConfigurePickup();latestWorldObservation=null;latestMapTerrain=null;mapOverlay?.Clear("Client disconnected");Send(new {type="pickupState",enabled=false});
         clientCancellation?.Cancel();
         if (clientTask is not null) await clientTask;
         clientCancellation?.Dispose(); clientCancellation = null; clientTask = null;
     }
-    private async Task ConnectClient(int pid)
+    private async Task ConnectClientCore(int pid)
     {
         if (!session.Ready || session.Blocked) { Send(new { type = "clientStatus", status = "disconnected", message = "Storage is not ready: " + (session.Error ?? "initialization is still running") }); return; }
-        await StopClient();
+        await StopClientCore();
         clientCancellation = new CancellationTokenSource(); var cancellation = clientCancellation.Token;
         Send(new { type = "clientStatus", status = "connecting", message = "Checking the installed client build…" });
         clientTask = Task.Run(async () => {
             void Publish(object value) => Dispatcher.BeginInvoke(new Action(() => {
                 if(quitting||cancellation.IsCancellationRequested)return;
                 var data=JsonSerializer.SerializeToElement(value);
-                if(data.GetProperty("type").GetString()=="opponentObservation"){latestOpponentObservation=data;return;}
+                if(data.GetProperty("type").GetString()=="opponentObservation"){latestOpponentObservation=data;Send(data);return;}
                 if(data.GetProperty("type").GetString()=="pickupFailure"){pickupArmed=false;ConfigurePickup();Send(new {type="pickupState",enabled=false});Send(new {type="operationError",message=data.GetProperty("message").GetString()});}
                 if(data.GetProperty("type").GetString()=="clientStatus"&&data.GetProperty("status").GetString()!="connected"){latestWorldObservation=null;latestMapTerrain=null;mapOverlay?.Clear("Client observation paused");}
                 if(data.TryGetProperty("server",out var server)){captionServer.Text=server.ValueKind==JsonValueKind.Object?server.GetProperty("realm").GetString()+" · "+server.GetProperty("label").GetString():"Server unreadable";}
@@ -241,6 +254,7 @@ public sealed class TimerWindow : Window
                     if(data.GetProperty("terrain_changed").GetBoolean())latestMapTerrain=data.GetProperty("terrain").GetString();
                     if(mapOverlay is not null){try{mapOverlay.Update(data);}catch(Exception e){Send(new {type="operationError",message="Map overlay unavailable: "+e.Message});}}
                 }
+                if(data.GetProperty("type").GetString()=="playerObservation"){latestPlayerObservation=data.GetProperty("player").ValueKind==JsonValueKind.Null?null:data.GetProperty("player").Clone();character?.UpdatePlayer(latestPlayerObservation);}
                 Send(data);
             }));
             using var client = new BlessProcessClient(Publish,()=>Volatile.Read(ref combatTarget),()=>Volatile.Read(ref pickupPolicy));
@@ -259,40 +273,44 @@ public sealed class TimerWindow : Window
         File.WriteAllBytes(dialog.FileName, payload.ValueKind == JsonValueKind.Null ? File.ReadAllBytes(original) : JsonSerializer.SerializeToUtf8Bytes(payload));
     }
     private static string ServerSuffix(JsonElement timer)=>timer.TryGetProperty("server",out var server)?server.GetString() switch {"main"=>" (Main)","sub1"=>" (Sub1)","sub2"=>" (Sub2)",_=>" (Unassigned)"}:" (Unassigned)";
+    private void DisplaysChanged(object? sender,EventArgs args)=>Dispatcher.BeginInvoke(new Action(()=>{if(quitting)return;Send(new{type="displayInfo",monitors=DesktopWindows.Displays()});popups.RefreshPlacement();character?.RefreshPlacement();}));
+    private void ConfigureCompanions()
+    {
+        if(latest is null||!session.Ready||session.Blocked)return;
+        popups.Configure(latest.Value);
+        try{shortcuts.Configure(CompanionConfig.Flag(CompanionConfig.Group(latest.Value,"appearance"),"globalShortcuts"));}catch(Exception e){Send(new{type="globalShortcutFailure",message=e.Message});}
+        var c=CompanionConfig.Group(latest.Value,"character");
+        if(CompanionConfig.Flag(c,"enabled")&&character is null)character=new CharacterCompanion(this,folder,Send);
+        character?.Configure(latest.Value);character?.UpdatePlayer(latestPlayerObservation);
+    }
+    private void Notify(string title,string text,bool preview=false)
+    {
+        if(!session.Ready||session.Blocked||latest is null)return;
+        if(!preview&&(alertsAreMuted||CompanionConfig.Quiet(latest.Value,DateTimeOffset.UtcNow)))return;
+        try{popups.Show(title,text,preview);}catch(Exception error){tray.ShowBalloonTip(6000,title,text,Forms.ToolTipIcon.None);Send(new{type="operationError",message="Custom popup unavailable; using Windows notification: "+error.Message});}
+    }
     private void Alerts()
     {
-        if (!session.Ready || session.Blocked || alertsBlocked || quitting || latest is null) return;
-        try
-        {
-            var due = Storage.Due(latest.Value, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), delivered);
-            if (due.Count == 0) return;
-            var pending = new HashSet<string>(delivered, StringComparer.Ordinal);
-            foreach (var timer in due) pending.Add(timer.GetProperty("eventId").GetString()!);
-            Storage.SaveAlerts(AlertsPath, pending); delivered.UnionWith(pending);
-            var text = due.Count > 1 ? due.Count + " respawn estimates need attention. Spawns are unconfirmed." : due[0].GetProperty("name").GetString() + " · " + due[0].GetProperty("map").GetString() + ServerSuffix(due[0]) + ": respawn estimate or window approaching. Spawn unconfirmed.";
-            tray.ShowBalloonTip(6000, "MuTimer", text, Forms.ToolTipIcon.None);
-            if (latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean()) PlaySound();
-            Send(new { type = "alert", message = text });
-        }
-        catch (Exception error) { alertsBlocked = true; Send(new { type = "alertError", message = "Reminders paused: " + error.Message }); }
+        if(!session.Ready||session.Blocked||alertsBlocked||quitting||latest is null)return;
+        try{
+            var due=ReminderPlanner.Bosses(latest.Value,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),delivered);if(due.Count==0)return;
+            var pending=new HashSet<string>(delivered,StringComparer.Ordinal);foreach(var notice in due)pending.Add(notice.Key);
+            ReminderPlanner.Prune(pending,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());Storage.SaveAlerts(AlertsPath,pending);delivered.Clear();delivered.UnionWith(pending);
+            if(due.Count>4)Notify("Boss reminders",due.Count+" respawn estimates need attention · spawns unconfirmed");else foreach(var notice in due)Notify(notice.Title,notice.Body);
+            if(latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean())PlaySound();
+            foreach(var notice in due)Send(new{type="alert",message=notice.Body});
+        }catch(Exception error){alertsBlocked=true;Send(new{type="alertError",message="Reminders paused: "+error.Message});}
     }
     private void EventAlerts()
     {
-        if (!session.Ready || session.Blocked || eventAlertsBlocked || quitting || latest is null) return;
-        try
-        {
-            var due = eventSchedule.Due(latest.Value, DateTimeOffset.UtcNow, eventDelivered); if (due.Count == 0) return;
-            var pending = new HashSet<string>(eventDelivered);
-            foreach (var item in due) pending.Add(item.Key);
-            Storage.SaveAlerts(Path.Combine(folder, "event-alerts.json"), pending); eventDelivered.UnionWith(pending);
-            foreach (var item in due)
-            {
-                var text = item.Name + " · " + item.Marker.ToLowerInvariant() + (item.At > DateTimeOffset.UtcNow ? " soon" : " now (scheduled)") + (item.Map is null ? "" : " · expected " + item.Map);
-                tray.ShowBalloonTip(6000, "Event reminder", text, Forms.ToolTipIcon.None); Send(new { type = "alert", message = text });
-            }
-            if (latest.Value.GetProperty("settings").TryGetProperty("eventAudio", out var audio) && audio.GetBoolean()) PlaySound("event");
-        }
-        catch (Exception error) { eventAlertsBlocked = true; Send(new { type = "alertError", message = "Event reminders paused: " + error.Message }); }
+        if(!session.Ready||session.Blocked||eventAlertsBlocked||quitting||latest is null)return;
+        try{
+            var due=ReminderPlanner.Events(latest.Value,DateTimeOffset.UtcNow,eventSchedule,eventDelivered);if(due.Count==0)return;
+            var pending=new HashSet<string>(eventDelivered);foreach(var notice in due)pending.Add(notice.Key);
+            ReminderPlanner.Prune(pending,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());Storage.SaveAlerts(Path.Combine(folder,"event-alerts.json"),pending);eventDelivered.Clear();eventDelivered.UnionWith(pending);
+            foreach(var notice in due){Notify(notice.Title,notice.Body);Send(new{type="alert",message=notice.Body});}
+            if(latest.Value.GetProperty("settings").TryGetProperty("eventAudio",out var audio)&&audio.GetBoolean())PlaySound("event");
+        }catch(Exception error){eventAlertsBlocked=true;Send(new{type="alertError",message="Event reminders paused: "+error.Message});}
     }
     private static string SoundKind(JsonElement message){string kind=message.TryGetProperty("kind",out var value)?value.GetString()??"mob":"mob";if(kind is not ("mob" or "event" or "favorite" or "sighting"))throw new InvalidDataException("Invalid alert type.");return kind;}
     private async Task PlaySightingAfterBeep(double length,long generation){await Task.Delay((int)Math.Max(350,length*1000+80));if(!quitting&&generation==soundGeneration)PlaySound("sighting");}
@@ -342,7 +360,10 @@ public sealed class TimerWindow : Window
     {
         var filters=new HashSet<string>();
         if(latest is not null&&latest.Value.TryGetProperty("helperSettings",out var helpers)&&helpers.ValueKind==JsonValueKind.Object&&helpers.TryGetProperty("lootFilters",out var selected)&&selected.ValueKind==JsonValueKind.Array)foreach(var item in selected.EnumerateArray()){string? id=item.ValueKind==JsonValueKind.String?item.GetString():null;if(id is not null&&ValuableItems.Ids.Contains(id))filters.Add(id);}
-        Volatile.Write(ref pickupPolicy,new PickupOptions(pickupArmed&&session.Ready&&!session.Blocked,filters));
+        var helpersConfig=latest.HasValue&&latest.Value.TryGetProperty("helperSettings",out var h)&&h.TryGetProperty("pickup",out var p)?p:JsonSerializer.SerializeToElement(new{});
+        var next=new PickupOptions(pickupArmed&&session.Ready&&!session.Blocked,filters,(int)CompanionConfig.Number(helpersConfig,"intervalMs",800,250,5000),(int)CompanionConfig.Number(helpersConfig,"retryMs",2000,500,15000),CompanionConfig.Number(helpersConfig,"radius",3,.5,3),CompanionConfig.Flag(helpersConfig,"useFilters",true));
+        // Unrelated timer/settings saves must not invalidate an in-flight input pulse.
+        if(!pickupPolicy.SamePolicy(next))Volatile.Write(ref pickupPolicy,next);
     }
     private void ConfigureMute()
     {
@@ -357,6 +378,7 @@ public sealed class TimerWindow : Window
     private double PlaySound(string kind="mob",bool preview = false)
     {
         if (!preview && latest is not null && latest.Value.GetProperty("settings").TryGetProperty("alertsMuted",out var muted) && muted.GetBoolean()) return 0;
+        if(!preview&&latest.HasValue&&CompanionConfig.Quiet(latest.Value,DateTimeOffset.UtcNow))return 0;
         soundGeneration++;
         sound?.Stop(); compressedSound?.Close(); compressedSound = null;
         var settings = latest?.GetProperty("settings");
@@ -394,6 +416,7 @@ public sealed class TimerWindow : Window
     {
         if (quitting) return;
         quitting = true;
+        pickupArmed=false;ConfigurePickup();
         if (ready) {
             flushId = Guid.NewGuid().ToString("N"); flushing = new(TaskCreationOptions.RunContinuationsAsynchronously);
             Send(new { type = "flushState", requestId = flushId });
@@ -402,6 +425,6 @@ public sealed class TimerWindow : Window
                 quitting = false; Open(); return;
             }
         }
-        Close(); Application.Current.Shutdown();
+        await StopClient();Close(); Application.Current.Shutdown();
     }
 }

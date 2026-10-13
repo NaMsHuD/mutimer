@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace MuTimer;
 
-public sealed record EventReminder(string Key, string Name, string Marker, DateTimeOffset At, string? Map);
+public sealed record EventReminder(string Key, string Name, string Marker, DateTimeOffset At, string? Map,string EventId="");
 public sealed class EventSchedule
 {
     private readonly JsonElement definitions;
@@ -24,10 +24,15 @@ public sealed class EventSchedule
     }
     public List<EventReminder> Due(JsonElement state, DateTimeOffset now, HashSet<string> delivered)
     {
+        if(!state.TryGetProperty("eventSettings",out var settings))return new();
+        int lead=settings.GetProperty("leadSeconds").GetInt32();
+        return Scheduled(state,now).Where(item=>(item.At-now).TotalSeconds>=-30&&(item.At-now).TotalSeconds<=lead&&!delivered.Contains(item.Key)).ToList();
+    }
+    public List<EventReminder> Scheduled(JsonElement state,DateTimeOffset now)
+    {
         var result = new List<EventReminder>();
         if (!state.TryGetProperty("eventSettings", out var settings)) return result;
         var enabled = settings.GetProperty("enabled").EnumerateArray().Select(value => value.GetString()).ToHashSet();
-        int lead = settings.GetProperty("leadSeconds").GetInt32();
         var localDate = TimeZoneInfo.ConvertTime(now, zone).Date;
         foreach (var definition in definitions.EnumerateArray())
         {
@@ -46,9 +51,8 @@ public sealed class EventSchedule
                     var at = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(local, zone));
                     var key = "event:" + id + ":" + local.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture);
                     double seconds = (at - now).TotalSeconds;
-                    if (seconds < -30 || seconds > lead || delivered.Contains(key)) continue;
                     string? map = definition.TryGetProperty("maps", out var maps) && maps.TryGetProperty(text, out var place) ? place.GetString() : null;
-                    result.Add(new(key, definition.GetProperty("name").GetString()!, definition.GetProperty("marker").GetString()!, at, map));
+                    result.Add(new(key, definition.GetProperty("name").GetString()!, definition.GetProperty("marker").GetString()!, at, map,id));
                 }
             }
         }

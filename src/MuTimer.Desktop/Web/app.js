@@ -30,7 +30,7 @@ const emptyTimer = (record,server=state.settings.timerServer) => ({server, id: r
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
     settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', timerServer:null, accent:'#ae78f0', alertSounds:soundDefaults(), sightingNotificationAudio:false, xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null, language:'en', alertsMuted:false, dpsHideEmpty:false },
-    eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], buildSettings:BuildAdvisor.defaults(), helperSettings:CompanionSettings.defaults(),
+    eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], companion:PremiumSettings.defaults(), buildSettings:BuildAdvisor.defaults(), helperSettings:CompanionSettings.defaults(),
     favorites: [], observations: [], timers: [], history: [], delivered: [], archived: [], legacyBackup: null };
 }
 function timerFor(id,server=state.settings.timerServer) {return state.timers.find(timer=>timer.id===id&&(timer.server??null)===(server??null))??emptyTimer(byId.get(id),server);}
@@ -113,7 +113,7 @@ function settings() {
   $('dps-overlay-lock').checked=state.settings.dpsOverlayLocked; $('dps-overlay-opacity').value=String(state.settings.dpsOverlayOpacity);
   $('xp-overlay-lock').checked=state.settings.xpOverlayLocked; $('xp-overlay-opacity').value=String(state.settings.xpOverlayOpacity);
   $('motion-toggle').checked = state.settings.reducedMotion; $('topmost-toggle').checked = state.settings.topmost;
-  $('lead-select').value = String(state.settings.leadSeconds); document.body.classList.toggle('reduce-motion', state.settings.reducedMotion);window.MuEffects?.refresh();
+  $('lead-select').value = String(state.settings.leadSeconds); document.body.classList.toggle('reduce-motion', state.settings.reducedMotion);window.MuEffects?.refresh();window.MuPremium?.load();
 }
 function send(message) {
   if(message.type==='overlayMetrics')message={...message,payload:Object.fromEntries(Object.entries(message.payload).map(([key,value])=>[key,key==='character'?value:window.MuI18n?.translate(value)||value]))};
@@ -197,6 +197,7 @@ function validate(value) {
   value.eventSettings ??= fresh().eventSettings; value.eventNotices ??= [];
   value.buildSettings ??= BuildAdvisor.defaults();BuildAdvisor.validate(value.buildSettings);
   value.helperSettings ??= CompanionSettings.defaults();CompanionSettings.validate(value.helperSettings);
+  value.companion=PremiumSettings.migrate(value.companion,value);
   const eventIds = eventCatalogue.events.map(event=>event.id), validTimes = times => Array.isArray(times) && times.length > 0 && times.length <= 48 && times.every(time=>typeof time==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) && new Set(times).size===times.length;
   if (typeof value.settings.eventAudio !== 'boolean' || typeof value.settings.bossAnnouncements !== 'boolean' || typeof value.settings.customSound !== 'string' || (value.settings.customSound!==''&&!/^[a-f0-9]{64}\.(?:wav|mp3)$/.test(value.settings.customSound)) || typeof value.settings.customSoundName!=='string' || value.settings.customSoundName.length>255) throw Error('Invalid notification settings.');
   if (!value.eventSettings || !Array.isArray(value.eventSettings.enabled) || value.eventSettings.enabled.some(id=>!eventIds.includes(id)) || new Set(value.eventSettings.enabled).size!==value.eventSettings.enabled.length || ![60,180,300].includes(value.eventSettings.leadSeconds) || !value.eventSettings.overrides || typeof value.eventSettings.overrides!=='object' || Array.isArray(value.eventSettings.overrides) || Object.entries(value.eventSettings.overrides).some(([id,times])=>!eventIds.includes(id)||!validTimes(times)) || !Array.isArray(value.eventSettings.delivered) || value.eventSettings.delivered.length>10000 || value.eventSettings.delivered.some(key=>typeof key!=='string')) throw Error('Invalid event schedule settings.');
@@ -231,6 +232,7 @@ function migrate(old) {
   if (!old || old.schemaVersion !== 1 || !Array.isArray(old.timers) || !Array.isArray(old.history)) throw Error('Unsupported older saved data.');
   const next = fresh(); next.legacyBackup = clone(old);
   for (const key of ['audio', 'leadSeconds', 'reducedMotion', 'topmost']) if (old.settings?.[key] !== undefined) next.settings[key] = old.settings[key];
+  next.companion.notifications.bossWarnings=[next.settings.leadSeconds];
   const snapshotRule = (id, seconds) => ({ kind: 'interval', raw: `${seconds / 60} min (saved)`, approximate: legacyById.get(id)?.respawn.approximate ?? false, nominal_seconds: seconds, minimum_seconds: null, maximum_seconds: null });
   for (const timer of old.timers) {
     if (timer.killAt === null) continue;
@@ -278,7 +280,7 @@ function tick() {
   eventTicks(); renderXp();
   window.MuCombat?.render();
   window.MuHelpers?.render();
-  window.MuEffects?.refresh();window.MuCharacter?.sync();
+  window.MuEffects?.refresh();window.MuPremium?.refresh();
   document.querySelectorAll('[data-boss]').forEach(row => { const item = status(row.dataset.boss); row.querySelector('.time-value').textContent = item.value; row.querySelector('.time-value').className = `time-value ${item.css}`; row.querySelector('.time-caption').textContent = item.caption; });
   if ($('detail-countdown')) { const item = status(state.selectedGroupId); $('detail-countdown').textContent = item.detail; $('detail-countdown').className = `detail-countdown ${['untracked', 'daily', 'expired', 'window-open', 'window-passed'].includes(item.css) ? 'phrase' : ''} ${item.css}`; $('detail-caption').textContent = item.note; }
   if (bridge || !ready || blocked) return;
@@ -295,7 +297,8 @@ function exportState() {
   const url = URL.createObjectURL(new Blob([blocked && originalRaw !== null ? originalRaw : JSON.stringify(state, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = 'MuTimer-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-document.querySelectorAll('.nav [data-page]').forEach(button => button.onclick = () => { ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings','loot','map'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('content-scroll').scrollTop=0; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load();window.MuHelpers?.load();window.MuEffects?.navigate(button); });
+function activatePage(button){const activate=()=>{ ui.page = button.dataset.page; ['timers', 'events', 'xp', 'combat', 'build', 'history', 'settings','loot','map','appearance'].forEach(page => { $(`${page}-page`).hidden = page !== ui.page; }); document.querySelectorAll('[data-page]').forEach(item => {item.classList.toggle('active', item === button); if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}); $('content-scroll').scrollTop=0; $('focus-toggle').hidden = ui.page !== 'timers'; window.MuCombat?.load();window.MuHelpers?.load();window.MuEffects?.navigate(button); };if(window.MuPremium)MuPremium.navigate(button,activate);else activate();}
+document.querySelectorAll('.nav [data-page]').forEach(button=>button.onclick=()=>activatePage(button));
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { ui.category = button.dataset.filter; renderList(); $('boss-list').scrollTop = 0; });
 const maps = [...new Set(records.map(record => record.map))].sort(collator.compare);
 $('location-filter').innerHTML += maps.map(map => `<option value="${escaped(map)}">${escaped(map)}</option>`).join('');
@@ -311,7 +314,7 @@ $('history-list').onclick = event => { const button = event.target.closest('[dat
 $('toast-close').onclick = () => { $('toast').hidden = true; }; $('cancel-correction').onclick = () => $('correction-dialog').close();
 $('correction-form').onsubmit = event => { event.preventDefault(); const minutes = Number($('minutes-ago').value); if (!Number.isFinite(minutes) || minutes < 0 || minutes > 10080) return; recordKill(state.selectedGroupId, Math.round(Date.now() - minutes * 60000), 'manualCorrection'); $('correction-dialog').close(); };
 for (const [id, key] of [['event-audio-toggle','eventAudio'],['boss-notice-toggle','bossAnnouncements'],['sighting-toggle', 'sightingAlerts'], ['sighting-audio-toggle', 'sightingAudio'],['sighting-notification-audio','sightingNotificationAudio'], ['audio-toggle', 'audio'], ['motion-toggle', 'reducedMotion'], ['topmost-toggle', 'topmost']]) $(id).onchange = event => { state.settings[key] = event.target.checked; settings(); save(); if (key === 'topmost') send({ type: 'setTopmost', enabled: event.target.checked }); };
-$('lead-select').onchange = event => { state.settings.leadSeconds = Number(event.target.value); save(); }; $('preview-sound').onclick = () => bridge?send({type:'previewSound',kind:'mob'}):chime('mob',true); $('export-backup').onclick = exportState;
+$('lead-select').onchange = event => { state.settings.leadSeconds = Number(event.target.value);state.companion.notifications.bossWarnings=[state.settings.leadSeconds];window.MuPremium?.load();save(); }; $('preview-sound').onclick = () => bridge?send({type:'previewSound',kind:'mob'}):chime('mob',true); $('export-backup').onclick = exportState;
 $('choose-sound').onclick = () => bridge?send({type:'chooseSound',kind:'mob'}):toast('Custom WAV and MP3 selection is available in the Windows app.');
 $('clear-sound').onclick = () => {state.settings.customSound='';state.settings.customSoundName='';state.settings.alertSounds.mob.id='';state.settings.alertSounds.mob.name='';settings();save();};
 document.onkeydown = event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') { event.preventDefault(); $('boss-search').focus(); } };
@@ -424,6 +427,7 @@ window.addEventListener('pagehide', save);
 renderList(); settings();
 if (bridge) {
   bridge.addEventListener('message', event => { const message = event.data;
+    window.MuPremium?.message(message);
     if(['clientSnapshot','clientEvents','playerObservation','worldObservation','publicNotice'].includes(message.type)&&Object.hasOwn(message,'server'))observeServer(message.server);
     if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked, message.fromBackup);
     else if (message.type === 'storageReady') {
@@ -440,7 +444,8 @@ if (bridge) {
     else if (message.type === 'soundError') toast(message.message);
     else if (message.type === 'overlayHidden') {if(message.kind==='map'){state.helperSettings.minimap.enabled=false;window.MuHelpers?.load();}else state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
     else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){if(message.kind==='map'){state.helperSettings.minimap.x=message.x;state.helperSettings.minimap.y=message.y;}else{state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;}save();}}
-    else if (message.type === 'worldObservation') window.MuHelpers?.world(message);
+    else if (message.type === 'worldObservation') {window.MuHelpers?.world(message);window.MuPremium?.statistics(message);}
+    else if (message.type === 'opponentObservation') window.MuPremium?.opponents(message);
     else if (message.type === 'pickupState') window.MuHelpers?.pickupState(message.enabled);
     else if (message.type === 'combatSnapshot') window.MuCombat?.snapshot(message);
     else if (message.type === 'targetDamage') {window.MuCombat?.damage(message);}
@@ -525,7 +530,7 @@ $('event-list').onclick=event=>{
 
 for(const kind of ['xp','dps'])$(`${kind}-overlay-reset`).onclick=()=>{if(!bridge){toast('Overlays require the Windows app.');return;}state.settings[kind==='dps'?'dpsOverlayX':'overlayX']=null;state.settings[kind==='dps'?'dpsOverlayY':'overlayY']=null;save();send({type:'resetOverlayPosition',kind});};
 
-$('accent-color').onchange=e=>{state.settings.accent=e.target.value;settings();save();};$('reset-accent').onclick=()=>{state.settings.accent='#ae78f0';settings();save();};
+$('accent-color').onchange=e=>{state.settings.accent=e.target.value;state.companion.appearance.primary=e.target.value;state.companion.appearance.preset='custom';settings();save();};$('reset-accent').onclick=()=>{state.settings.accent='#ae78f0';state.companion.appearance.primary='#ae78f0';settings();save();};
 $('language-select').onchange=e=>{state.settings.language=e.target.value;settings();save();window.MuCombat?.load();window.MuHelpers?.load();renderXp();eventTicks();};
 $('mute-alerts').onclick=()=>{state.settings.alertsMuted=!state.settings.alertsMuted;settings();save();};
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable="true"]')||$('correction-dialog').open)return;const tabs=[...document.querySelectorAll('[data-page]')];if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-7]$/.test(e.key)){e.preventDefault();tabs[Number(e.key)-1]?.click();}else if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();tabs[0].click();$('boss-search').focus();}});

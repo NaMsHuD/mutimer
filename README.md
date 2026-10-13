@@ -2,6 +2,8 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
+**0.12.0 review build:** persistent Appearance/effect presets and scaling, a separate dockable character companion, configurable desktop popups with multiple warning times/repeats/quiet hours, permitted received-name controls, global shortcuts and stronger pickup policy/timing/diagnostics. Existing data and features remain. Exact MU equipped visuals, the game's hidden identities and live Windows pickup are not claimed. See [modernization guide](docs/modernization-guide.md) and [audit](docs/modernization-audit.md).
+
 **New in 0.11.0:** clip-inspired charcoal/violet menu, animated navigation brackets and switches, circular opacity controls, Ctrl+K tool search, editable accent color and movable 3D class preview with orbit/zoom and validated local OBJ import. The preview is an illustrative mannequin, not your actual equipped MU character. See [menu and character preview](docs/menu-and-character-preview.md).
 
 **New in 0.10.1:** compact dark-violet interface, dark custom Windows title bar, persistent connected-server/version display and four directly visible WAV/MP3 import buttons. Pickup distinguishes vertical attack animation from walking and retains ground diagnostics while moving. Added an optional received-opponent-data check; real hidden names and enemy HP/SD overlays remain unverified. See [compact UI and pickup](docs/compact-ui-and-pickup.md).

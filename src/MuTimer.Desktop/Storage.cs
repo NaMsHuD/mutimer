@@ -16,6 +16,7 @@ public static class Storage
             !state.TryGetProperty("history", out var history) || history.ValueKind != JsonValueKind.Array || history.GetArrayLength() > 20000 ||
             !state.TryGetProperty("settings", out var settings) || settings.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Unsupported saved state; the original file is preserved.");
+        CompanionConfig.Validate(state);
     }
     public static LoadResult Load(string path)
     {

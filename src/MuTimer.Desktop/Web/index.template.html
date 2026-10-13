@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MU Timer · Asgard</title>
-  <link rel="stylesheet" href="app.css?v=0.11.0">
+  <link rel="stylesheet" href="app.css?v=0.12.0"><link rel="stylesheet" href="premium.css?v=0.12.0">
 </head>
 <body>
   <div class="app" id="app">
     <aside class="sidebar" aria-label="Application navigation">
-      <div class="brand"><span class="brand-mark"><img src="app-icon.png" alt="MuTimer clock monogram" width="36" height="36"></span><div class="brand-text"><div class="brand-name">MU TIMER</div><div class="brand-sub">ASGARD · <span id="app-version">0.11.0</span></div></div></div>
+      <div class="brand"><span class="brand-mark"><img src="app-icon.png" alt="MuTimer clock monogram" width="36" height="36"></span><div class="brand-text"><div class="brand-name">MU TIMER</div><div class="brand-sub">ASGARD · <span id="app-version">0.12.0</span></div></div></div>
       <div id="app-server" class="server-chip" role="status">Not connected</div>
       <nav class="nav" aria-label="Main">
         <button class="nav-button active" data-page="timers" aria-current="page" title="Mobs"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><span>Mobs</span><span class="nav-counter" id="nav-count">81</span></button>
@@ -151,23 +151,24 @@
   </div>
   <div class="menu-statusbar"><span><i class="status-dot"></i><b id="menu-status">Manual mode</b></span><span id="menu-realm" data-no-i18n>Asgard</span><span id="menu-time" data-no-i18n></span><span id="menu-saved">Local timers</span><button class="button ghost small" id="open-character">Character preview</button></div>
   <dialog class="search-dialog" id="tool-search-dialog" aria-labelledby="tool-search-title"><h2 id="tool-search-title">Search tools</h2><input id="tool-search-input" type="search" placeholder="Boss, event or setting…" autocomplete="off" aria-label="Search tools"><div class="search-results" id="tool-search-results"></div><button class="button ghost small" id="close-tool-search">Close</button></dialog>
-  <aside id="character-panel" class="character-panel" hidden aria-labelledby="character-title"><div id="character-handle" class="character-header"><div><strong id="character-title">Character preview</strong><span class="preview-tag">3D</span></div><button class="button ghost small" id="close-character" aria-label="Close character preview">×</button></div><div class="character-controls"><label>Class<select id="preview-class"><option value="auto">Auto-detect</option><option value="0">Dark Wizard</option><option value="1">Dark Knight</option><option value="2">Fairy Elf</option><option value="3">Magic Gladiator</option><option value="4">Dark Lord</option></select></label><button class="button small" id="import-character">Import OBJ</button><input type="file" id="character-file" accept=".obj" hidden></div><canvas id="character-canvas" width="600" height="760" tabindex="0" aria-label="Rotatable 3D class mannequin"></canvas><div class="preview-views"><button class="button ghost small" data-view="front">Front</button><button class="button ghost small" data-view="back">Back</button><button class="button ghost small" data-view="side">Side</button><button class="button ghost small" id="reset-character">Reset</button></div><label class="inline-check"><input type="checkbox" id="character-spin">Auto-rotate</label><p id="character-model-name" data-no-i18n>Class mannequin</p><p class="preview-note" id="character-model-note">Illustrative class model · not your live gear. Drag to rotate, wheel to zoom. Arrow keys rotate.</p><p id="character-error" role="alert" hidden></p></aside>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text" id="toast-text"></span><button class="button ghost small" id="toast-undo" hidden>Undo</button><button class="toast-close" id="toast-close" aria-label="Dismiss notification"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <dialog id="correction-dialog" aria-labelledby="correction-heading"><form id="correction-form"><h2 id="correction-heading">Correct the kill time.</h2><p>Record the kill time for this selected boss and location only.</p><label for="minutes-ago">How many minutes ago was the kill?</label><input id="minutes-ago" type="number" min="0" max="10080" step="0.1" value="0" required><div class="dialog-actions"><button class="button" id="cancel-correction" type="button">Cancel</button><button class="button primary" type="submit">Apply correction</button></div></form></dialog>
   <script id="boss-catalogue" type="application/json">{{CATALOGUE}}</script>
   <script id="event-catalogue" type="application/json">{{EVENTS}}</script>
   <script id="class-formulas" type="application/json">{{CLASSES}}</script>
-<script src="i18n.js?v=0.11.0" defer></script>
-<script src="client-observer.js?v=0.11.0" defer></script>
-<script src="event-logic.js?v=0.11.0" defer></script>
-<script src="xp-tracker.js?v=0.11.0" defer></script>
-<script src="build-advisor.js?v=0.11.0" defer></script>
-<script src="dps-tracker.js?v=0.11.0" defer></script>
-<script src="helper-model.js?v=0.11.0" defer></script>
-<script src="app.js?v=0.11.0" defer></script>
-<script src="combat-ui.js?v=0.11.0" defer></script>
-<script src="helpers-ui.js?v=0.11.0" defer></script>
-<script src="ui-effects.js?v=0.11.0" defer></script>
-<script src="character-viewer.js?v=0.11.0" defer></script>
+<script src="i18n.js?v=0.12.0" defer></script>
+<script src="client-observer.js?v=0.12.0" defer></script>
+<script src="event-logic.js?v=0.12.0" defer></script>
+<script src="xp-tracker.js?v=0.12.0" defer></script>
+<script src="build-advisor.js?v=0.12.0" defer></script>
+<script src="dps-tracker.js?v=0.12.0" defer></script>
+<script src="helper-model.js?v=0.12.0" defer></script>
+<script src="premium-model.js?v=0.12.0" defer></script>
+<script src="app.js?v=0.12.0" defer></script>
+<script src="combat-ui.js?v=0.12.0" defer></script>
+<script src="helpers-ui.js?v=0.12.0" defer></script>
+<script src="ui-effects.js?v=0.12.0" defer></script>
+<script src="premium-ui.js?v=0.12.0" defer></script>
 </body>
 </html>
