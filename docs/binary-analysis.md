@@ -1,13 +1,37 @@
 # Analysis of the supplied Bless executables
 
-These findings supersede the assumption that sven-n/MuMain is the exact installed source. Analysis was static: neither uploaded executable was launched. Native functions were disassembled with Capstone and decompiled with Ghidra; the launcher's managed code was decompiled with ILSpy. This recovers relevant behavior, not the original complete source project or symbols.
+These findings supersede the assumption that sven-n/MuMain is the exact installed source. Analysis is static: neither game executable was launched. The updated `Main.exe` profile below was checked with PE inspection and targeted Capstone disassembly; the launcher and earlier client analysis remain historical evidence for their listed hashes. This recovers relevant behavior, not the original complete source project or symbols.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| Main.exe | 6,324,224 | `cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7` |
+| Main.exe | 6,348,288 | `9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6` |
 | Launcher.exe | 1,367,040 | `a18e98f406f1031fa5b416f5734d55be0a4103df742e4df93fc444ee95050314` |
 
-Main is native x86 MSVC code, with PE image base `00400000`, stripped relocations and image size `08858000`. The launcher is mixed native / C++/CLI .NET code. Its launch handlers start Main.exe without enabling a developer socket.
+Updated Main is native x86 code with image base `00400000` and image size `0885e000`. The launcher is mixed native / C++/CLI .NET code. Its launch handlers start Main.exe without enabling a developer socket.
+
+## Updated Main.exe profile
+
+The updated executable has a different data layout from the earlier supported build. Verified watcher fields are:
+
+| Field | Address / offset | Evidence |
+| --- | --- | --- |
+| Character table pointer | `077c8a40` | Repeated code references; death handler and key lookup |
+| Map number | `009eff2c` | Repeated scalar loads and map-ID comparisons |
+| Scene number | `009f0100`, world = `5` | Repeated comparisons against scene values 4 and 5 |
+| Text tree | `08522b68` | References from map/text lookup code |
+| Player attribute pointer | `08522b50` | References from player/attribute code |
+| Character stride / count | `570` / `400` | Key lookup at `0069e660` |
+| Death handler | `00655eef` | Writes float `1.0` to character `+34` |
+| Object key | `80` | Key lookup compares the word at character `+80` |
+| Monster type | `82` | Repeated word reads in monster/model lookup paths |
+| Name / death / live | `4a` / `34` / `308` | Name boundary at `6a`; death handler; key lookup live check |
+| Notice count / array / deadline | `085a3608` / `085a3610` / `085b62f0` | Direct code references, including `108`-byte queue stride |
+
+The existing pickup-handler byte proofs do not match this executable, so Space pickup remains unverified and should stay off. Loot, terrain, equipment, and some server-specific addresses have not all been revalidated for this build.
+
+## Previous Main.exe profile (superseded)
+
+The detailed function addresses and structures below were recovered from the previous `Main.exe` hash `cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7`. Do not apply those addresses or field offsets to the updated executable unless explicitly reverified.
 
 ## Death and removal are different operations
 

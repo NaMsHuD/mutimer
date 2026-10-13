@@ -126,9 +126,9 @@ public sealed class BlessProcessClient : IDisposable
         var pe = Read(BlessClientProfile.ImageBase + (uint)peOffset, 88);
         if (BlessMemoryParser.UInt32(pe, 0) != 0x4550 || BinaryPrimitives.ReadUInt16LittleEndian(pe.AsSpan(4, 2)) != 0x14c ||
             BinaryPrimitives.ReadUInt16LittleEndian(pe.AsSpan(24, 2)) != 0x10b || BlessMemoryParser.UInt32(pe, 52) != BlessClientProfile.ImageBase ||
-            BlessMemoryParser.UInt32(pe, 80) != 0x08858000) throw new InvalidDataException("Loaded client layout does not match the profile.");
-        var proof = Convert.FromHexString("0fb64b030fb64304c1e10803c851e8ee86040069f870050000b800010000033d60287c07c747340000803f");
-        if (!Read(0x00651b4f, proof.Length).AsSpan().SequenceEqual(proof)) throw new InvalidDataException("Loaded death-handler code differs from the analyzed executable. Observations stopped.");
+            BlessMemoryParser.UInt32(pe, 80) != 0x0885e000) throw new InvalidDataException("Loaded client layout does not match the profile.");
+        var proof = Convert.FromHexString("0fb64b030fb64304c1e10803c851e85e87040069f870050000b800010000033d408a7c07c747340000803f");
+        if (!Read(0x00655eef, proof.Length).AsSpan().SequenceEqual(proof)) throw new InvalidDataException("Loaded death-handler code differs from the analyzed executable. Observations stopped.");
         publish(new { type = "clientStatus", status = "connected", message = $"Watching Main.exe · PID {pid} · waiting for a world session" });
         long lastStatus = 0, lastPlayerPublish = 0; int deathCount = 0;
         var noticeParser = PublicNoticeParser.FromCatalogue(Path.Combine(AppContext.BaseDirectory, "Web", "boss-catalogue.json"));

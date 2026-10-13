@@ -10,11 +10,11 @@ namespace MuTimer;
 // Layout recovered from the uploaded PE, not from the newer MuMain source.
 public static class BlessClientProfile
 {
-    public const string Sha256 = "cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7";
-    public const uint ImageBase = 0x00400000, CharactersPointer = 0x077c2860, HeroPointer = 0x077c2864;
-    public const uint MapAddress = 0x009ea03c, SceneAddress = 0x009ea174, TextTree = 0x0851c988;
+    public const string Sha256 = "9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6";
+    public const uint ImageBase = 0x00400000, CharactersPointer = 0x077c8a40, HeroPointer = 0x077c8a44;
+    public const uint MapAddress = 0x009eff2c, SceneAddress = 0x009f0100, TextTree = 0x08522b68;
     public const int CharacterSize = 0x570, CharacterCount = 400, TableSize = CharacterSize * CharacterCount;
-    public const int Dead = 0x34, Name = 0x4a, NameSize = 32, Key = 0x7a, MonsterType = 0x80;
+    public const int Dead = 0x34, Name = 0x4a, NameSize = 32, Key = 0x80, MonsterType = 0x82;
     public const int TileX = 0xb4, TileY = 0xb8, Live = 0x308, Visible = 0x310, Kind = 0x31a;
     public const int WorldScene = 5;
     // Literal map labels / text indices from MapName at 007b2c40.

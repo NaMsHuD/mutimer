@@ -12,7 +12,7 @@ namespace MuTimer;
 public sealed record PlayerObservation(int ClassId, int Level, uint Experience, uint NextExperience);
 public static class ClientExtraParser
 {
-    public const uint AttributesPointer = 0x0851c970, NoticeCount = 0x0859d428, NoticeArray = 0x0859d430, NoticeDeadline = 0x085b0110;
+    public const uint AttributesPointer = 0x08522b50, NoticeCount = 0x085a3608, NoticeArray = 0x085a3610, NoticeDeadline = 0x085b62f0;
     public const int NoticeStride = 0x108, NoticeSlots = 6;
     public static PlayerObservation? Player(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second)
     {

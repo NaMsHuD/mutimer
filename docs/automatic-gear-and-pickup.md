@@ -1,6 +1,6 @@
 # Automatic gear, pickup and server timers · 0.10.0
 
-Quit the older MuTimer from its tray, extract the entire new ZIP into a separate folder and open MuTimer.exe. Existing local state is retained. Keep a backup before changing versions. The supported game executable remains the exact uploaded native x86 Main.exe with SHA256 `cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7`; the newer MuMain repository is reference material, not its exact source. Uploaded game executables are not executed or included in the package.
+Quit the older MuTimer from its tray, extract the entire new ZIP into a separate folder and open MuTimer.exe. Existing local state is retained. Keep a backup before changing versions. The updated native x86 `Main.exe` hash is `9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6`; the core watcher profile is statically checked, but pickup, terrain, equipment, and some server-specific reads have not been revalidated for this build. Keep Space pickup off. The newer MuMain repository is reference material, not its exact source. Uploaded game executables are not executed or included in the package.
 
 ## Gear and stat recommendations
 

@@ -350,7 +350,7 @@ function dungeonDiagnostics(snapshot) {
 function diagnosticMonster(monster) { return {name:monster.name,id:monster.id,type:monster.monster_type??null,alive:monster.alive,position:monster.position??null,deathCounter:monster.death_frames??null}; }
 $('copy-dungeon-diagnostics').onclick = async () => {
   if (!dungeonReadout) return;
-  const text = JSON.stringify({clientBuild:'cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7',...dungeonReadout,lastSeenMonsters:[...dungeonSeen.values()],observedDeaths:dungeonDeaths},null,2);
+  const text = JSON.stringify({clientBuild:'9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6',...dungeonReadout,lastSeenMonsters:[...dungeonSeen.values()],observedDeaths:dungeonDeaths},null,2);
   try {if(bridge)send({type:'copyText',text});else await navigator.clipboard.writeText(text);toast('Dungeon diagnostics copied');} catch {toast('Could not copy summary');}
 };
 $('pending-reviews').onclick = () => document.querySelector('.nav-button[data-page="history"]').click();

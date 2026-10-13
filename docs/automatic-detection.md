@@ -10,7 +10,7 @@ MuTimer 0.4 replaces the default MuMain developer-socket connection with an exac
 4. Star the boss/location entries you want to follow. Enable favorite notifications and, optionally, the favorite beep.
 5. Observe a listed boss alive, then kill it. Check that History contains one **Observed death state · local observation time** record and the correct map's timer starts. Walk away from a living boss and verify that it does not start a timer.
 
-Main.exe must match SHA-256 `cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7`. A different build is disabled in the selection list; the watcher also checks loaded PE metadata and the death-handler instruction bytes. Client updates require a separately verified profile. Do not override the guard by substituting a new hash.
+Main.exe must match SHA-256 `9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6`. A different build is disabled in the selection list; the watcher also checks loaded PE metadata and the death-handler instruction bytes. The updated profile was statically checked for the watcher fields. Space pickup and some optional gear/terrain/server reads are not yet revalidated for this build; keep pickup off. Client updates require a separately verified profile. Do not override the guard by substituting a new hash.
 
 If the game is not listed, start it and refresh. If Windows denies access, check that both programs run under the same Windows account and compatible elevation levels. The watcher does not elevate itself, bypass protection, or request write/debug access. A denial or unreadable process stops observations and explains the reason.
 
