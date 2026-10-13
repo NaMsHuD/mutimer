@@ -2,11 +2,11 @@
 
 **Latest: 0.11.0 — compact charcoal/violet menu, animated controls, tool search and rotatable 3D character preview.**
 
-- **[MuTimer-0.11.0-windows-x64.zip](https://github.com/NaMsHuD/mutimer/releases/download/v0.11.0/MuTimer-0.11.0-windows-x64.zip)**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
-- **[MuTimer-0.11.0-source.zip](https://github.com/NaMsHuD/mutimer/releases/download/v0.11.0/MuTimer-0.11.0-source.zip)**: supplied 0.11.0 source, documentation, formula catalogue, logo assets and regression checks.
+- **[MuTimer-0.11.0-windows-x64.zip](https://github.com/NaMsHuD/mutimer/blob/v0.11.0/downloads/MuTimer-0.11.0-windows-x64.zip)**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
+- **[MuTimer-0.11.0-source.zip](https://github.com/NaMsHuD/mutimer/blob/v0.11.0/downloads/MuTimer-0.11.0-source.zip)**: supplied 0.11.0 source, documentation, formula catalogue, logo assets and regression checks.
 - **SHA256SUMS.txt**: checksums for all retained packages.
 
-Sign in to GitHub with access to this private repository. Use the [0.11.0 release downloads](https://github.com/NaMsHuD/mutimer/releases/tag/v0.11.0), or open a ZIP in this directory and choose **Download raw file** or **View raw**.
+Sign in to GitHub with access to this private repository. Open one of the ZIP links above and choose **Download raw file** or **View raw**. The [0.11.0 release page](https://github.com/NaMsHuD/mutimer/releases/tag/v0.11.0) also links these packages in the repository's downloads directory.
 
 Existing valid timers load automatically. If storage is blocked, Settings shows the actual reason. Try **Use saved backup** first. **Archive files and start fresh** creates an empty active state after copying both original state files into a Recovery folder; it resets active timers and favorites while keeping their original files. See [storage recovery](../docs/storage-recovery.md).
 
