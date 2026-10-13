@@ -1,0 +1,10 @@
+.build/
+**/bin/
+**/obj/
+dist/*.zip
+dist/*.sha256
+artifacts/publish/
+artifacts/package/
+artifacts/performance.txt
+artifacts/ui-checks.txt
+artifacts/core-checks.txt

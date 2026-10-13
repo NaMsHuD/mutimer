@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>China#1</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="shell">
+    <aside class="rail">
+      <div class="identity"><div class="mark"><span>#</span>1</div><div><strong>CHINA#1</strong><small>TACTICAL COMPANION</small></div></div>
+      <nav aria-label="Primary">
+        <button class="nav active" data-page="overview"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <button class="nav" data-page="enemy"><span class="nav-icon">◎</span><span>Enemy Info</span><i id="enemy-count">0</i></button>
+        <button class="nav" data-page="loot"><span class="nav-icon">◇</span><span>Loot</span></button>
+        <button class="nav" data-page="events"><span class="nav-icon">◷</span><span>Events</span></button>
+        <button class="nav" data-page="character"><span class="nav-icon">♙</span><span>Character</span></button>
+      </nav>
+      <div class="rail-bottom">
+        <button class="nav" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+        <div class="build"><span class="status-dot" id="rail-dot"></span><div><strong id="rail-state">Disconnected</strong><small id="build-version">China#1 0.1.0</small></div></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><p class="eyebrow" id="page-kicker">COMMAND CENTER</p><h1 id="page-title">Overview</h1></div>
+        <div class="top-actions"><span class="verification" id="verification-badge">Review build</span><button class="icon-button" id="refresh" aria-label="Refresh clients">↻</button><button class="primary small" id="connect-action">Find game</button></div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="overview-page">
+          <div class="hero-card">
+            <div class="hero-copy"><p class="eyebrow">LIVE SESSION</p><h2 id="hero-name">Waiting for Main.exe</h2><p id="hero-detail">Select a supported client build to begin read-only observation.</p><div class="hero-actions"><button class="primary" id="hero-connect">Find game</button><button class="secondary" data-go="settings">Integration settings</button></div></div>
+            <div class="signal"><div class="signal-ring"><div><strong id="signal-value">—</strong><small>LEVEL</small></div></div><span id="signal-caption">No session</span></div>
+          </div>
+          <div class="metric-grid">
+            <article class="metric"><span>Experience</span><strong id="metric-xp">—</strong><small id="metric-xp-detail">Awaiting character</small></article>
+            <article class="metric"><span>Maximum HP</span><strong id="metric-hp">—</strong><small>Local character memory</small></article>
+            <article class="metric"><span>Observed DPS</span><strong id="metric-dps">—</strong><small>Client damage visuals</small></article>
+            <article class="metric"><span>Nearby</span><strong id="metric-nearby">0</strong><small>Received visible players</small></article>
+          </div>
+          <div class="split">
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">ATTRIBUTES</p><h3>Current build</h3></div><span class="source-tag" id="stats-source">Unavailable</span></div><div class="stat-list" id="stat-list"><div class="empty compact">Connect to a supported world session.</div></div></article>
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">SYSTEM</p><h3>Data integrity</h3></div><button class="text-button" id="copy-diagnostics">Copy</button></div><div class="integrity-list" id="integrity-list"></div></article>
+          </div>
+        </section>
+
+        <section class="page" id="enemy-page">
+          <article class="panel enemy-shell">
+            <button class="section-toggle" id="enemy-toggle" aria-expanded="true"><div><p class="eyebrow">OBSERVED COMBAT</p><h2>Enemy Info</h2></div><span>⌃</span></button>
+            <div id="enemy-body">
+              <div class="toolbar">
+                <div class="segmented" id="nearby-limits" aria-label="Nearby player limit"><button data-limit="5" class="active">5</button><button data-limit="10">10</button><button data-limit="15">15</button><button data-limit="20">20</button><button data-limit="-1">∞</button></div>
+                <label class="select-label">Sort<select id="enemy-sort"><option value="distance">Distance</option><option value="dps">Observed DPS</option></select></label>
+                <label class="switch-label"><input type="checkbox" id="player-names" checked><span class="switch"></span>Player names</label>
+              </div>
+              <div class="capability-strip" id="enemy-capabilities"></div>
+              <div class="enemy-table-head"><span>Player</span><span>Class</span><span>Distance</span><span>Received HP / MP</span><span>Observed DPS</span><span></span></div>
+              <div id="enemy-list" class="enemy-list"><div class="empty">No supported world session is active.</div></div>
+            </div>
+          </article>
+          <article class="panel deaths"><div class="panel-head"><div><p class="eyebrow">LAST 5</p><h3>PvP Death Analysis</h3></div><span class="source-tag muted">Confirmed fields only</span></div><div class="empty">No confirmed PvP death records. A local death without verified attacker data stays unclassified.</div></article>
+        </section>
+
+        <section class="page" id="loot-page">
+          <div class="page-grid">
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">COLLECTION POLICY</p><h2>Auto-pickup</h2></div><label class="switch-label strong" title="Input dispatch requires live Windows verification"><input type="checkbox" id="pickup-enabled" disabled><span class="switch"></span><span id="pickup-label">Detection only</span></label></div><div class="state-banner" id="pickup-state"><span class="status-dot"></span><div><strong>Read-only planning</strong><small>Filtered targets are detected; automatic input is unavailable in this review build.</small></div></div><div class="form-row"><label>Radius<input id="pickup-radius" type="range" min="0.5" max="3" step="0.5" value="3"><output id="pickup-radius-value">3.0 tiles</output></label><label>Attempt interval<input id="pickup-interval" type="range" min="250" max="3000" step="50" value="800"><output id="pickup-interval-value">800 ms</output></label></div><p class="policy-note">The new planner validates stable identity, filters, first-drop eligibility, radius, and bounded retries. Windows input and inventory confirmation stay disabled until live verification proves the complete collection loop.</p></article>
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">GROUND FEED</p><h3>Detected items</h3></div><span class="source-tag" id="loot-count">0 visible</span></div><div id="loot-list" class="loot-list"><div class="empty compact">No readable ground-item table.</div></div></article>
+          </div>
+        </section>
+
+        <section class="page" id="events-page">
+          <div class="event-hero"><div><p class="eyebrow">EUROPE / RIGA</p><h2>Event horizon</h2><p>Local schedule predictions stay separate from server announcements.</p></div><div class="clock" id="riga-clock">--:--:--</div></div>
+          <div id="event-list" class="event-grid"></div>
+        </section>
+
+        <section class="page" id="character-page">
+          <article class="character-stage"><div class="character-orbit"><div class="orbit-line one"></div><div class="orbit-line two"></div><div class="character-glyph">♙</div></div><div class="character-copy"><p class="eyebrow">AUTHENTIC ASSETS ONLY</p><h2>Live character window</h2><p id="character-status">Waiting for a supported live appearance snapshot and authentic local model assets. China#1 will not substitute a generic model.</p><button class="primary" id="open-character">Open docked window</button><div class="requirement"><span>01</span><div><strong>Supported client profile</strong><small id="character-client">Not connected</small></div></div><div class="requirement"><span>02</span><div><strong>Stable live appearance</strong><small id="character-appearance">Not observed</small></div></div><div class="requirement"><span>03</span><div><strong>Authentic local BMD assets</strong><small id="character-assets">Not configured</small></div></div></div></article>
+        </section>
+
+        <section class="page" id="settings-page">
+          <div class="settings-grid">
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">INTEGRATION</p><h3>Game client</h3></div><button class="secondary small" id="refresh-clients">Refresh</button></div><div id="client-list" class="client-list"><div class="empty compact">Scanning for Main.exe…</div></div></article>
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">APPEARANCE</p><h3>Interface</h3></div></div><label class="setting-row"><span><strong>Accent</strong><small>Applied across controls and charts</small></span><input type="color" id="accent" value="#8b7cff"></label><label class="setting-row"><span><strong>Enemy overlay</strong><small>Independent click-through window</small></span><input type="checkbox" id="overlay-enabled"></label><label class="setting-row"><span><strong>Overlay opacity</strong><small id="overlay-opacity-value">88%</small></span><input type="range" id="overlay-opacity" min="25" max="100" value="88"></label></article>
+            <article class="panel wide"><button class="section-toggle settings-toggle" id="notification-toggle" aria-expanded="false"><div><p class="eyebrow">SETTINGS</p><h3>Desktop Notifications</h3></div><span>⌄</span></button><div id="notification-body" hidden><div class="setting-columns"><label class="setting-row"><span><strong>Enabled</strong><small>Event and boss reminders</small></span><input type="checkbox" id="notifications-enabled" checked></label><label class="setting-row"><span><strong>Warning</strong><small>Minutes before schedule</small></span><input type="number" id="notification-lead" min="0" max="180" value="10"></label><label class="setting-row"><span><strong>Duration</strong><small>Seconds on screen</small></span><input type="number" id="notification-duration" min="2" max="60" value="8"></label><button class="secondary" id="test-notification">Test notification</button></div></div></article>
+            <article class="panel wide limitation"><div class="limitation-icon">i</div><div><h3>Verified access boundary</h3><p>China#1 uses read-only access to exact supported clients. It does not connect directly to the game server, bypass Cloudflare, inspect credentials, inject code, or modify the client. Enemy fields absent from the received client state remain unavailable.</p></div></article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
