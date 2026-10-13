@@ -1,9 +1,9 @@
 # MuTimer downloads
 
-**Latest: 0.9.1 — clearer/faster minimap, Quest Helper removed and automatic pickup diagnostics.**
+**Latest: 0.10.0 — automatic gear/buff observations, corrected pickup gates, separate alert sounds and server timers.**
 
-- **MuTimer-0.9.1-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
-- **MuTimer-0.9.1-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
+- **MuTimer-0.10.0-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
+- **MuTimer-0.10.0-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
 - **SHA256SUMS.txt**: checksums for all retained packages.
 
 Sign in to GitHub with access to this private repository. Open the Windows ZIP and choose **Download raw file** or **View raw**.
@@ -27,3 +27,5 @@ Version 0.8.1 defaults to nearby-mob capture on all readable maps. Current-targe
 Version 0.8.2 identifies Dungeon by its native map ID and preserves stable death states even when coordinates are unreadable. Pending part selection is visible in Mobs/History. After a missed kill, expand **Settings → Dungeon observations → Copy Dungeon diagnostics** and send the report before stopping the watcher. Actual Bless Dungeon 1/2 regions remain unverified; deployed World2/Gate/MoveReq assets or verified spawn coordinates are still needed. See [Dungeon detection](../docs/dungeon-detection.md).
 
 Version 0.9.1 removes the Quest Helper and improves minimap rendering and update cadence. With the game's auto pickup off, enable the app's Loot picker once per connection and return to the game with the pointer over the left part of its world view. The app sends Space automatically, with key/pickup-request diagnostics. The game's first-drop order can still block valuables; this is not an item-specific pickup API. See [setup and limits](../docs/loot-and-minimap.md). Live Windows/Bless pickup acceptance and overlay behavior remain untested.
+
+Version 0.10.0 reads equipped items, active ancient contributions, available stat points and supported buff activity. Main/Sub1/Sub2 timers retain their scope through Dungeon review and undo; older timers remain Unassigned. Each alert type has a separate WAV/MP3 or built-in choice. Terrain refreshes after context changes. Pickup uses the native panel-dependent world viewport and 3-tile Space range; ordinary first drops can still block valuables. For installation, limitations and diagnostics, read [automatic gear and pickup](../docs/automatic-gear-and-pickup.md).

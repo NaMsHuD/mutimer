@@ -2,6 +2,8 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
+**New in 0.10.0:** automatic equipped-item/ancient-option and supported buff activity reads; gear-aware PvE/PvP comparisons using allocated plus available points; corrected native pickup viewport/range checks and retained foreground diagnostics; independent alert sounds; separate Asgard Main/Sub1/Sub2 timers; expanded map labels and refreshed terrain. Full combat effect decoding and item-specific pickup remain incomplete; live Windows behavior needs testing. Read [automatic gear, pickup and server timers](docs/automatic-gear-and-pickup.md).
+
 **New in 0.9.1:** removed Quest Helper, improved the minimap with high-DPI rendering, crisp terrain contours and up to 10 position updates/second, and added automatic Space pickup input observation and diagnostics. Enable pickup in the app after disabling the game's collector; you do not press any keys yourself. The native Space handler still targets the first drop, so ordinary loot can block valuables. Read [loot and minimap](docs/loot-and-minimap.md) for setup, findings and live-test limits.
 
 **New in 0.8.2:** Dungeon map identification works without readable map text, and missing coordinates no longer discard stable death states. Pending part selection is visible in Mobs/History, with X/Y in review. Settings has live Dungeon observations and a copyable diagnostic report for missed kills. The actual Bless Dungeon 1/2 boundary still needs verified deployed assets or spawn coordinates; see [Dungeon detection](docs/dungeon-detection.md).
@@ -68,3 +70,5 @@ For gear, DPS and overlay features, run `node scripts/combat-ui-checks.cjs`, `no
 The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.
 
 Helper checks: run `dotnet run --project scripts/native-checks/NativeChecks.csproj -c Release`, then `node scripts/helpers-model-checks.cjs` (uses the generated native filter fixture) and `node scripts/helpers-ui-checks.cjs`. The last check exercises UI and desktop bridge contracts; it does not issue game input.
+
+For 0.10.0 gear and server/audio flows, also run `node scripts/equipment-ui-checks.cjs` and `node scripts/server-audio-ui-checks.cjs`.

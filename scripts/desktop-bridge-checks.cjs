@@ -30,13 +30,14 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
  await page.locator('#connect-client').click();
  assert.ok((await page.evaluate(()=>nativeMessages)).some(message=>message.type==='connectClient' && message.pid===8972));
 
+ await page.locator('details').filter({has:page.locator('#sound-mob-choose')}).locator('summary').click();
  // Sound selection persists only an app-owned ID, and preview uses the native host.
- await page.locator('#choose-sound').click();assert.equal((await page.evaluate(()=>nativeMessages)).at(-1).type,'chooseSound');
+ await page.locator('#sound-mob-choose').click();assert.equal((await page.evaluate(()=>nativeMessages)).at(-1).type,'chooseSound');
  await page.evaluate(()=>nativeSend({type:'soundSelected',id:'a'.repeat(64)+'.wav',name:'My notification.wav'}));
  assert.equal(await page.evaluate(()=>state.settings.customSound),'a'.repeat(64)+'.wav');
  assert.match(await page.locator('#custom-sound-name').textContent(),/My notification.wav/);
  await page.locator('#preview-sound').click();assert.equal((await page.evaluate(()=>nativeMessages)).at(-1).type,'previewSound');
- await page.locator('#clear-sound').click();assert.equal(await page.evaluate(()=>state.settings.customSound),'');
+ await page.locator('#sound-mob-clear').click();assert.equal(await page.evaluate(()=>state.settings.customSound),'');
 
  // A short torn player sample keeps the profile; prolonged unreadable data pauses XP.
  await page.evaluate(()=>nativeSend({type:'playerObservation',world_active:true,map:8,at:Date.now(),player:{class_id:4,level:120,xp:10000,next_xp:20000,session:'player-fixture'}}));

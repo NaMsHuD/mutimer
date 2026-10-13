@@ -39,6 +39,7 @@ public sealed class TimerWindow : Window
     private bool eventAlertsBlocked;
     private System.Media.SoundPlayer? sound;
     private MediaPlayer? compressedSound;
+    private long soundGeneration;
     private XpOverlay? xpOverlay, dpsOverlay;
     private MapOverlay? mapOverlay;
     private bool pickupArmed;
@@ -54,7 +55,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.9.1 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
+        Title = "MuTimer 0.10.0 · Asgard"; Width = 1240; Height = 900; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Content = web;
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "mutimer.ico")));
         session = new DesktopStateSession(StatePath);
@@ -141,8 +142,8 @@ public sealed class TimerWindow : Window
                 case "setPickup":
                     if(!session.Ready||session.Blocked||clientTask is null||clientTask.IsCompleted)throw new InvalidOperationException("Start watching the game before enabling pickup.");
                     pickupArmed=message.GetProperty("enabled").GetBoolean();ConfigurePickup();Send(new {type="pickupState",enabled=pickupArmed});break;
-                case "chooseSound": ChooseSound(); break;
-                case "previewSound": PlaySound(true); break;
+                case "chooseSound": ChooseSound(SoundKind(message)); break;
+                case "previewSound": PlaySound(SoundKind(message),true); break;
                 case "overlayMetrics":
                     var overlay = message.TryGetProperty("kind", out var kind) && kind.GetString() == "dps" ? dpsOverlay : xpOverlay;
                     if (overlay is not null && overlay.IsVisible) overlay.Update(message.GetProperty("payload")); break;
@@ -157,14 +158,16 @@ public sealed class TimerWindow : Window
                     var body = message.GetProperty("message").GetString() ?? "";
                     if (title.Length > 64 || body.Length > 200) throw new InvalidDataException("Invalid notification.");
                     tray.ShowBalloonTip(6000, title, body, Forms.ToolTipIcon.None);
-                    if (message.GetProperty("audio").GetBoolean()) PlaySound();
+                    if (message.GetProperty("audio").GetBoolean()) PlaySound(SoundKind(message));
                     break;
                 case "sightingAlert":
                     if (!session.Ready || session.Blocked) break;
                     var sighting = message.GetProperty("message").GetString() ?? "Favorite boss in game view";
                     if (sighting.Length > 200) throw new InvalidDataException("Invalid sighting alert.");
-                    tray.ShowBalloonTip(6000, "Favorite boss in view", sighting, Forms.ToolTipIcon.None);
-                    if (message.GetProperty("audio").GetBoolean()) PlaySound();
+                    if (!message.TryGetProperty("notification",out var notify)||notify.GetBoolean()) tray.ShowBalloonTip(6000, "Favorite boss in view", sighting, Forms.ToolTipIcon.None);
+                    bool beep=message.TryGetProperty("beep",out var b)&&b.GetBoolean();
+                    double length=beep?PlaySound("favorite"):0;
+                    if (message.GetProperty("audio").GetBoolean()) {if(beep)_=PlaySightingAfterBeep(length,soundGeneration);else PlaySound("sighting");}
                     break;
                 case "copyText":
                     string copied = message.GetProperty("text").GetString() ?? "";
@@ -227,6 +230,7 @@ public sealed class TimerWindow : Window
         var original = File.Exists(StatePath) ? StatePath : StatePath + ".bak";
         File.WriteAllBytes(dialog.FileName, payload.ValueKind == JsonValueKind.Null ? File.ReadAllBytes(original) : JsonSerializer.SerializeToUtf8Bytes(payload));
     }
+    private static string ServerSuffix(JsonElement timer)=>timer.TryGetProperty("server",out var server)?server.GetString() switch {"main"=>" (Main)","sub1"=>" (Sub1)","sub2"=>" (Sub2)",_=>" (Unassigned)"}:" (Unassigned)";
     private void Alerts()
     {
         if (!session.Ready || session.Blocked || alertsBlocked || quitting || latest is null) return;
@@ -237,7 +241,7 @@ public sealed class TimerWindow : Window
             var pending = new HashSet<string>(delivered, StringComparer.Ordinal);
             foreach (var timer in due) pending.Add(timer.GetProperty("eventId").GetString()!);
             Storage.SaveAlerts(AlertsPath, pending); delivered.UnionWith(pending);
-            var text = due.Count > 1 ? due.Count + " respawn estimates need attention. Spawns are unconfirmed." : due[0].GetProperty("name").GetString() + " · " + due[0].GetProperty("map").GetString() + ": respawn estimate or window approaching. Spawn unconfirmed.";
+            var text = due.Count > 1 ? due.Count + " respawn estimates need attention. Spawns are unconfirmed." : due[0].GetProperty("name").GetString() + " · " + due[0].GetProperty("map").GetString() + ServerSuffix(due[0]) + ": respawn estimate or window approaching. Spawn unconfirmed.";
             tray.ShowBalloonTip(6000, "MuTimer", text, Forms.ToolTipIcon.None);
             if (latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean()) PlaySound();
             Send(new { type = "alert", message = text });
@@ -258,11 +262,13 @@ public sealed class TimerWindow : Window
                 var text = item.Name + " · " + item.Marker.ToLowerInvariant() + (item.At > DateTimeOffset.UtcNow ? " soon" : " now (scheduled)") + (item.Map is null ? "" : " · expected " + item.Map);
                 tray.ShowBalloonTip(6000, "Event reminder", text, Forms.ToolTipIcon.None); Send(new { type = "alert", message = text });
             }
-            if (latest.Value.GetProperty("settings").TryGetProperty("eventAudio", out var audio) && audio.GetBoolean()) PlaySound();
+            if (latest.Value.GetProperty("settings").TryGetProperty("eventAudio", out var audio) && audio.GetBoolean()) PlaySound("event");
         }
         catch (Exception error) { eventAlertsBlocked = true; Send(new { type = "alertError", message = "Event reminders paused: " + error.Message }); }
     }
-    private void ChooseSound()
+    private static string SoundKind(JsonElement message){string kind=message.TryGetProperty("kind",out var value)?value.GetString()??"mob":"mob";if(kind is not ("mob" or "event" or "favorite" or "sighting"))throw new InvalidDataException("Invalid alert type.");return kind;}
+    private async Task PlaySightingAfterBeep(double length,long generation){await Task.Delay((int)Math.Max(350,length*1000+80));if(!quitting&&generation==soundGeneration)PlaySound("sighting");}
+    private void ChooseSound(string kind)
     {
         var picker = new Microsoft.Win32.OpenFileDialog { Filter = "Notification sounds (*.wav;*.mp3)|*.wav;*.mp3|PCM WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3", Title = "Choose notification sound", CheckFileExists = true };
         if (picker.ShowDialog(this) != true) return;
@@ -272,7 +278,7 @@ public sealed class TimerWindow : Window
         var id = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() + extension;
         var directory = Path.Combine(folder, "Sounds"); Directory.CreateDirectory(directory);
         File.WriteAllBytes(Path.Combine(directory, id), bytes);
-        Send(new { type = "soundSelected", id, name = Path.GetFileName(picker.FileName) });
+        Send(new { type = "soundSelected", kind, id, name = Path.GetFileName(picker.FileName) });
     }
     private void ConfigureOverlay()
     {
@@ -320,36 +326,42 @@ public sealed class TimerWindow : Window
         }
         alertsAreMuted = muted;
     }
-    private void PlaySound(bool preview = false)
+    private double PlaySound(string kind="mob",bool preview = false)
     {
-        if (!preview && latest is not null && latest.Value.GetProperty("settings").TryGetProperty("alertsMuted",out var muted) && muted.GetBoolean()) return;
+        if (!preview && latest is not null && latest.Value.GetProperty("settings").TryGetProperty("alertsMuted",out var muted) && muted.GetBoolean()) return 0;
+        soundGeneration++;
         sound?.Stop(); compressedSound?.Close(); compressedSound = null;
         var settings = latest?.GetProperty("settings");
-        if (settings.HasValue && settings.Value.TryGetProperty("customSound", out var selected) && selected.ValueKind == JsonValueKind.String)
+        JsonElement selected=default;string builtin=kind switch {"event"=>"bell","favorite"=>"beep","sighting"=>"pulse",_=>"chime"};
+        if(settings.HasValue&&settings.Value.TryGetProperty("alertSounds",out var sounds)&&sounds.TryGetProperty(kind,out var choice)){choice.TryGetProperty("id",out selected);if(choice.TryGetProperty("builtin",out var built))builtin=built.GetString()??builtin;}
+        else if(settings.HasValue)settings.Value.TryGetProperty("customSound",out selected);
+        if (selected.ValueKind == JsonValueKind.String)
         {
             var id = selected.GetString()!;
             if (Regex.IsMatch(id, @"\A[a-f0-9]{64}\.(?:wav|mp3)\z"))
             {
                 var path = Path.Combine(folder, "Sounds", id);
                 try {
-                    NotificationAudio.Validate(File.ReadAllBytes(path), Path.GetExtension(id));
+                    double seconds=NotificationAudio.Duration(File.ReadAllBytes(path), Path.GetExtension(id));
                     if (id.EndsWith(".mp3", StringComparison.Ordinal))
                     {
                         var player = new MediaPlayer(); compressedSound = player; player.Volume = 0.8;
-                        player.MediaFailed += (_, failure) => { if (compressedSound != player) return; player.Close(); compressedSound = null; Send(new { type = "soundError", message = "MP3 playback failed; using the built-in sound. " + failure.ErrorException.Message }); System.Media.SystemSounds.Asterisk.Play(); };
-                        player.MediaOpened += (_, _) => { if (compressedSound != player) return; if (!player.NaturalDuration.HasTimeSpan || player.NaturalDuration.TimeSpan.TotalSeconds > 30.1) { player.Close(); compressedSound = null; Send(new {type="soundError",message="MP3 duration could not be validated; using the built-in sound."}); System.Media.SystemSounds.Asterisk.Play(); } else player.Play(); };
+                        player.MediaFailed += (_, failure) => { if (compressedSound != player) return; player.Close(); compressedSound = null; Send(new { type = "soundError", message = "MP3 playback failed; using the built-in sound. " + failure.ErrorException.Message }); PlayBuiltIn(kind,builtin); };
+                        player.MediaOpened += (_, _) => { if (compressedSound != player) return; if (!player.NaturalDuration.HasTimeSpan || player.NaturalDuration.TimeSpan.TotalSeconds > 30.1) { player.Close(); compressedSound = null; Send(new {type="soundError",message="MP3 duration could not be validated; using the built-in sound."}); PlayBuiltIn(kind,builtin); } else player.Play(); };
                         player.MediaEnded += (_, _) => { player.Close(); if (compressedSound == player) compressedSound = null; };
-                        player.Open(new Uri(path)); return;
+                        player.Open(new Uri(path)); return seconds;
                     }
-                    sound?.Dispose(); sound = new System.Media.SoundPlayer(path); sound.Load(); sound.Play(); return;
+                    sound?.Dispose(); sound = new System.Media.SoundPlayer(path); sound.Load(); sound.Play(); return seconds;
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
                 { Send(new { type = "soundError", message = "Custom sound unavailable; using the built-in sound. " + error.Message }); }
             }
         }
-        System.Media.SystemSounds.Asterisk.Play();
+        PlayBuiltIn(kind,builtin);
+        return builtin=="pulse"?.32:.24;
     }
     private void Open() { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
+    private void PlayBuiltIn(string kind,string choice) {sound?.Dispose();sound=new System.Media.SoundPlayer(new MemoryStream(AlertTones.Create(choice)));sound.Play();}
     private async Task Quit()
     {
         if (quitting) return;

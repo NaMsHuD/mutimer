@@ -2,7 +2,8 @@
 // Interprets decoded client facts. Disappearance and HP snapshots never imply death.
 class ClientObserver {
   constructor(records, callbacks) { this.records = records; this.callbacks = callbacks; this.reset(); }
-  reset() { this.session = crypto.randomUUID(); this.map = null; this.mapId = null; this.objects = new Map(); this.dead = new Set(); this.armed = false; }
+  reset() { this.session = crypto.randomUUID(); this.server=null;this.map = null; this.mapId = null; this.objects = new Map(); this.dead = new Set(); this.armed = false; }
+  setServer(server){if(server!==this.server){this.objects.clear();this.dead.clear();}this.server=server;}
   context(map, mapId) {
     const label = mapId === 1 ? 'Dungeon' : map === 'Land of Trial' ? 'Land of Trial 1' : map;
     if (label !== this.map || mapId !== this.mapId) { this.objects.clear(); this.dead.clear(); }
@@ -31,7 +32,7 @@ class ClientObserver {
       const inView = object.in_view === true || (object.in_view === undefined && object.pixel &&
         Number.isFinite(object.pixel.x) && Number.isFinite(object.pixel.y));
       if (this.armed && !tracked.sighted && !tracked.dead && object.alive === true && inView && candidates.length) {
-        tracked.sighted = this.callbacks.sighting({ name: object.name, map: this.map, candidates, objectId: object.id });
+        tracked.sighted = this.callbacks.sighting({ name: object.name, server:this.server,map: this.map, candidates, objectId: object.id });
       }
     }
     for (const id of this.objects.keys()) if (!present.has(id)) this.objects.delete(id);
@@ -60,7 +61,7 @@ class ClientObserver {
       if (!candidates.length) continue;
       this.dead.add(victim.id);
       const tracked = this.objects.get(victim.id); if (tracked) tracked.dead = true;
-      const fact = { id: `${this.session}:${event.seq}`, name: victim.name, map: this.map, mapId: this.mapId, at, objectId: victim.id,
+      const fact = { id: `${this.session}:${event.seq}`, name: victim.name,server:this.server,map: this.map, mapId: this.mapId, at, objectId: victim.id,
         monsterType: victim.monster_type ?? null,
         position: Array.isArray(victim.position) && victim.position.length === 2 && victim.position.every(value => Number.isInteger(value) && value >= 0 && value <= 255) ? victim.position : null,
         candidates: candidates.map(record => record.id),

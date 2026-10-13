@@ -20,6 +20,10 @@ public static class BlessClientProfile
     // Literal map labels / text indices from MapName at 007b2c40.
     public static readonly IReadOnlyDictionary<int, string> LiteralMaps = new Dictionary<int, string>
     {
+        [43]="VIP Arena 1",[44]="VIP Arena 2",[45]="TDM Arena",[47]="VIP Arena 5",[48]="Endless Tower 1",[49]="Endless Tower 2",[50]="Endless Tower 3",
+        [90]="Blood Castle 7.1",[91]="Blood Castle 7.2",[92]="Blood Castle 7.3",[93]="Blood Castle 7.4",[94]="Blood Castle 7.5",[95]="Devil Square 6.1",[96]="Devil Square 6.2",
+        [111]="VIP Arena 3",[112]="VIP Arena 4",[113]="VIP Arena 6",[114]="VIP Arena 7",[115]="VIP Arena 8",[116]="VIP Arena 9",[117]="VIP Arena 10",
+        [120]="VIP Arena 11",[121]="VIP Arena 12",[122]="VIP Arena 13",[123]="VIP Arena 14",[124]="VIP Arena 15",[125]="Colosseum",[126]="Map Editor",[127]="Rating Matches",
         [46] = "Bless Arena", [106] = "Ruined Lorencia", [107] = "Hell Dungeon",
         [108] = "Snowstorm Devias", [109] = "Jungle Noria", [110] = "Arkania",
         [118] = "Land of Trial 2", [119] = "Land of Trial 3",

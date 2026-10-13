@@ -51,10 +51,7 @@ public sealed class StationaryPickup
     }
     public static bool MouseInWorld(Func<uint,int,byte[]> read)
     {
-        // 004dae00 checks the client's mouse against its playable rectangle.
-        // 007b3160 returns at least 260 logical pixels regardless of open panels.
-        // Use that common area rather than clicking/moving the mouse or guessing UI state.
-        var mouse=read(0x08b1eaf0,8);return WorldParser.SpaceMouseArea(mouse);
+        return PickupViewport.Read(read).AllowsSpace;
     }
     private static bool Send(bool up)=>SendInput(1,new[]{new KeyboardInput{Type=1,Key=0x20,Flags=up?2u:0u}},Marshal.SizeOf<KeyboardInput>())==1;
     [StructLayout(LayoutKind.Explicit,Size=40)] private struct KeyboardInput {[FieldOffset(0)] public uint Type;[FieldOffset(8)] public ushort Key;[FieldOffset(12)] public uint Flags;}

@@ -49,7 +49,6 @@ public static class ValuableItems
         // Space for the next item: that would collect an unselected item.
         var first=drops.OrderBy(drop=>drop.Slot).FirstOrDefault(drop=>drop.Visible&&hero.Distance(drop.Position)<300);
         if(first is null)return new("no-drop");
-        if(hero.Distance(first.Position)>150)return new("outside-reach",first);
         string? filter=Match(first.Name,first.Level);
         if(filter is null||!options.Filters.Contains(filter))return new("blocked-item",first);
         return new("ready",first);
