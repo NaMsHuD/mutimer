@@ -8,7 +8,7 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
  const context = await browser.newContext();
  await context.route('https://mutimer.test/**', route => {
   const file = new URL(route.request().url()).pathname.slice(1) || 'index.html';
-  if (!['index.html','i18n.js','app.js','client-observer.js','event-logic.js','xp-tracker.js','build-advisor.js','dps-tracker.js','combat-ui.js','helper-model.js','helpers-ui.js','app-icon.png','app.css','ui-effects.js','character-viewer.js','premium-model.js','premium-ui.js','premium.css','character.html','character-host.js'].includes(file)) return route.fulfill({status:404});
+  if (!['index.html','i18n.js','app.js','client-observer.js','event-logic.js','xp-tracker.js','build-advisor.js','dps-tracker.js','combat-ui.js','helper-model.js','helpers-ui.js','app-icon.png','app.css','ui-effects.js','character-viewer.js','premium-model.js','premium-ui.js','player-table.js','premium.css','character.html','character-host.js'].includes(file)) return route.fulfill({status:404});
   return route.fulfill({body:fs.readFileSync(path.join(web,file)),contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
  await context.addInitScript(() => {

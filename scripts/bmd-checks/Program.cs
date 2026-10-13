@@ -1,0 +1,15 @@
+using MuTimer;
+using System.Text.Json;
+int count=0;void Check(bool value,string message){if(!value)throw new Exception(message);count++;Console.WriteLine("PASS "+message);}
+byte[] Fixture(){using var m=new MemoryStream();using var w=new BinaryWriter(m);w.Write(new byte[]{66,77,68,10});w.Write(new byte[32]);w.Write((short)1);w.Write((short)1);w.Write((short)1);foreach(short n in new short[]{3,3,3,1,0})w.Write(n);for(int i=0;i<3;i++){w.Write((short)0);w.Write((short)0);w.Write((float)i);w.Write(0f);w.Write(i==2?1f:0f);}for(int i=0;i<3;i++){w.Write((short)0);w.Write((short)0);w.Write(0f);w.Write(0f);w.Write(1f);w.Write((short)i);w.Write((short)0);}for(int i=0;i<3;i++){w.Write(i==1?1f:0f);w.Write(i==2?1f:0f);}w.Write((byte)3);w.Write((byte)0);for(int k=0;k<3;k++)foreach(short n in new short[]{0,1,2,-1})w.Write(n);w.Write(new byte[38]);var name=new byte[32];System.Text.Encoding.ASCII.GetBytes("skin.jpg").CopyTo(name,0);w.Write(name);w.Write((short)2);w.Write((byte)0);w.Write((byte)0);w.Write(new byte[32]);w.Write((short)-1);for(int i=0;i<12;i++)w.Write(0f);return m.ToArray();}
+var file=Fixture();var model=BmdAssets.Parse(file);Check(model.meshes.Length==1&&model.meshes[0].faces.Length==1&&model.keys==2,"BMD 10 geometry, UVs, skeleton and idle keys parse");
+byte[] Encrypt(byte[] plain){byte[] result=new byte[plain.Length+4];plain.AsSpan(0,3).CopyTo(result);result[3]=12;BitConverter.GetBytes(plain.Length-4).CopyTo(result,4);byte[] key={0xd1,0x73,0x52,0xf6,0xd2,0x9a,0xcb,0x27,0x3e,0xaf,0x59,0x31,0x37,0xb3,0xe7,0xa2};int previous=0x5e;for(int i=4;i<plain.Length;i++){byte value=(byte)(((plain[i]+previous)&255)^key[(i-4)%16]);result[i+4]=value;previous=(value+0x3d)&255;}return result;}
+Check(BmdAssets.Parse(Encrypt(file)).meshes[0].texture=="skin.jpg","standard BMD 12 data-file encoding resolves the same geometry and texture");
+foreach(var corrupt in new[]{file[..30],file[..^5],new byte[50]}){bool rejected=false;try{BmdAssets.Parse(corrupt);}catch{rejected=true;}Check(rejected,"truncated/invalid BMD fails explicitly");}
+var other=(byte[])file.Clone();other[3]=14;bool unsupported=false;try{BmdAssets.Parse(other);}catch(InvalidDataException){unsupported=true;}Check(unsupported,"unsupported BMD versions are not guessed");
+if(args.Length==3&&args[0]=="--appearance"){
+ using var player=JsonDocument.Parse(File.ReadAllText(args[2]));var appearance=GameCharacterAssets.Read(args[1],player.RootElement,"data/classic-character-models.json");File.WriteAllText("artifacts/reference-bmd-appearance.json",JsonSerializer.Serialize(new{appearance,observed=player.RootElement}));
+ Console.WriteLine("Reference appearance: "+appearance.parts.Length+" parts / "+string.Join("; ",appearance.missing));return;
+}
+foreach(string path in args){var actual=BmdAssets.Parse(File.ReadAllBytes(path));Check(actual.bones.Length>0,"actual repository BMD parsed: "+Path.GetFileName(path)+" · "+actual.meshes.Length+" meshes / "+actual.bones.Length+" bones");}
+Console.WriteLine($"{count}/{count} BMD checks passed. Reference file decoding does not verify live Bless asset compatibility.");

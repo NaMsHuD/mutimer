@@ -48,16 +48,19 @@ public sealed class CharacterCompanion : Window
     private readonly WebView2 view=new();
     private readonly Action<object> publish;
     private readonly string folder;
-    private readonly DispatcherTimer resized;
+    private readonly DispatcherTimer resized,freshness;
+    private long playerAt;
     private JsonElement current=JsonSerializer.SerializeToElement(new{});
     private JsonElement? player;
     private bool loaded,closing,placing,arranging;
-    private string? sentModel;
+    private string? sentModel,sentAssets,gameFolder,gameSignature;
+    private long gameGeneration;
     public CharacterCompanion(Window main,string folder,Action<object> publish)
     {
         this.main=main;this.folder=folder;this.publish=publish;
         Title="MuTimer character companion";Width=370;Height=690;MinWidth=300;MinHeight=420;MaxWidth=900;MaxHeight=1200;WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanResizeWithGrip;ShowInTaskbar=false;ShowActivated=false;Background=new SolidColorBrush(Color.FromRgb(16,16,23));Content=view;
         System.Windows.Shell.WindowChrome.SetWindowChrome(this,new(){CaptionHeight=0,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),UseAeroCaptionButtons=false});
+        freshness=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};freshness.Tick+=(_,_)=>{if(player.HasValue&&DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-playerAt>5000){player=null;Send(new{type="characterPlayer",player=(object?)null});}};freshness.Start();
         resized=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(180)};resized.Tick+=(_,_)=>{resized.Stop();if(!placing)ReportPlacement(false);};
         main.LocationChanged+=Follow;main.SizeChanged+=FollowSize;
         SizeChanged+=(_,_)=>{if(loaded&&!placing){resized.Stop();resized.Start();}};
@@ -73,7 +76,7 @@ public sealed class CharacterCompanion : Window
             core.Settings.AreDevToolsEnabled=false;core.Settings.AreDefaultContextMenusEnabled=false;core.Settings.IsPasswordAutosaveEnabled=false;core.Settings.IsGeneralAutofillEnabled=false;
             bool Local(string value)=>Uri.TryCreate(value,UriKind.Absolute,out var uri)&&uri.Scheme=="https"&&uri.Host=="mutimer.local";
             core.NavigationStarting+=(_,e)=>{if(!Local(e.Uri))e.Cancel=true;};core.NewWindowRequested+=(_,e)=>e.Handled=true;core.DownloadStarting+=(_,e)=>e.Cancel=true;core.PermissionRequested+=(_,e)=>e.State=CoreWebView2PermissionState.Deny;
-            core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);core.WebResourceRequested+=(_,e)=>{if(!Local(e.Request.Uri))e.Response=environment.CreateWebResourceResponse(null,403,"External requests disabled","");};
+            core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);core.WebResourceRequested+=(_,e)=>{if(!Local(e.Request.Uri)&&!e.Request.Uri.StartsWith("blob:https://mutimer.local/",StringComparison.Ordinal)&&!e.Request.Uri.StartsWith("data:image/jpeg;base64,",StringComparison.Ordinal))e.Response=environment.CreateWebResourceResponse(null,403,"External requests disabled","");};
             core.WebMessageReceived+=(_,e)=>{
                 if(!Local(e.Source)||e.WebMessageAsJson.Length>4096)return;
                 try{using var doc=JsonDocument.Parse(e.WebMessageAsJson);var m=doc.RootElement;switch(m.GetProperty("type").GetString()){
@@ -81,6 +84,9 @@ public sealed class CharacterCompanion : Window
                     case "hideCharacter":Close();break;
                     case "dragCharacter":if(Mouse.LeftButton==MouseButtonState.Pressed){DragMove();ReportPlacement(true);}break;
                     case "chooseCharacterModel":ChooseModel();break;
+                    case "chooseCharacterAssets":ChooseAssets();break;
+                    case "useGameFiles":Send(new{type="characterUseGameFiles"});publish(new{type="characterWindowChanged",values=new{assetId="",assetName="",modelId="",modelName=""}});gameSignature=null;RefreshGameAssets();break;
+                    case "characterAssetsAccepted":publish(new{type="characterAssetsSelected",id=m.GetProperty("id").GetString(),name=m.GetProperty("name").GetString()});break;
                     case "characterModelAccepted":string id=m.GetProperty("id").GetString()!;if(Regex.IsMatch(id,"^[a-f0-9]{64}\\.obj$"))publish(new{type="characterModelSelected",id,name=m.GetProperty("name").GetString()});break;
                     case "characterPreference":string key=m.GetProperty("key").GetString()!;if(key=="lighting"&&m.GetProperty("value").TryGetDouble(out double value)&&value is >=.2 and <=1.5)publish(new{type="characterWindowChanged",values=new{lighting=value}});if(key=="spin"&&m.GetProperty("value").ValueKind is JsonValueKind.True or JsonValueKind.False)publish(new{type="characterWindowChanged",values=new{spin=m.GetProperty("value").GetBoolean()}});break;
                 }}catch(Exception error){publish(new{type="operationError",message="Character window: "+error.Message});}
@@ -97,10 +103,11 @@ public sealed class CharacterCompanion : Window
         placing=true;try{Width=CompanionConfig.Number(c,"width",370,300,900);Height=CompanionConfig.Number(c,"height",690,420,1200);if(!IsVisible)Show();Reposition();}finally{placing=false;}
         if(!loaded)return;
         var settings=state.TryGetProperty("settings",out var s)?s:JsonSerializer.SerializeToElement(new{});
-        Send(new{type="characterConfigure",character=c,settings=new{reducedMotion=CompanionConfig.Flag(settings,"reducedMotion"),language=CompanionConfig.Text(settings,"language","en")},accent=CompanionConfig.Text(settings,"accent","#ae78f0")});
-        string id=CompanionConfig.Text(c,"modelId");if(id!=""&&id!=sentModel)LoadModel(id,CompanionConfig.Text(c,"modelName","Local character asset"));
+        Send(new{type="characterConfigure",gameFilesAvailable=gameFolder is not null,character=c,settings=new{reducedMotion=CompanionConfig.Flag(settings,"reducedMotion"),language=CompanionConfig.Text(settings,"language","en")},accent=CompanionConfig.Text(settings,"accent","#ae78f0")});
+        string assetId=CompanionConfig.Text(c,"assetId");if(assetId!=""&&assetId!=sentAssets)LoadAssets(assetId,CompanionConfig.Text(c,"assetName","Character assets"));
+        string id=CompanionConfig.Text(c,"modelId");if(assetId==""&&id!=""&&id!=sentModel)LoadModel(id,CompanionConfig.Text(c,"modelName","Local character asset"));
     }
-    public void UpdatePlayer(JsonElement? value){player=value?.Clone();Send(new{type="characterPlayer",player});}
+    public void UpdatePlayer(JsonElement? value){playerAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();player=value?.Clone();Send(new{type="characterPlayer",player});RefreshGameAssets();}
     public void RefreshPlacement(){if(IsVisible)Reposition();}
     private void Follow(object? sender,EventArgs e){if(IsVisible&&main.IsVisible&&main.WindowState!=WindowState.Minimized&&CompanionConfig.Flag(CompanionConfig.Group(current,"character"),"dock",true))Reposition();}
     private void FollowSize(object sender,SizeChangedEventArgs e)=>Follow(sender,e);
@@ -116,6 +123,30 @@ public sealed class CharacterCompanion : Window
         }finally{arranging=false;}
     }
     private void ReportPlacement(bool manual){if(!loaded||!IsVisible)return;var r=DesktopWindows.Bounds(this);publish(new{type="characterWindowChanged",values=manual?new{x=r.X,y=r.Y,width=ActualWidth,height=ActualHeight,dock=false}:(object)new{width=ActualWidth,height=ActualHeight}});}
+    public void SetGameFolder(string? value){if(value==gameFolder)return;gameFolder=value;gameSignature=null;gameGeneration++;Send(new{type="characterGameAssetsReset",available=value is not null});RefreshGameAssets();}
+    private async void RefreshGameAssets()
+    {
+        if(!loaded||closing||gameFolder is null||!player.HasValue||!player.Value.TryGetProperty("equipment",out var equipment)||equipment.ValueKind!=JsonValueKind.Object)return;
+        var observed=player.Value.Clone();string signature=gameFolder+":"+observed.GetProperty("session").GetString()+":"+observed.GetProperty("class_id").GetInt32()+":"+JsonSerializer.Serialize(equipment.GetProperty("items").EnumerateArray().Select(i=>new{slot=i.GetProperty("slot"),type=i.GetProperty("type"),name=i.GetProperty("name"),level=i.GetProperty("level"),excellent_flags=i.GetProperty("excellent_flags"),ancient_version=i.GetProperty("ancient_version")}));if(signature==gameSignature)return;gameSignature=signature;long generation=++gameGeneration;string sourceFolder=gameFolder;
+        try{var appearance=await Task.Run(()=>GameCharacterAssets.Read(sourceFolder,observed,Path.Combine(AppContext.BaseDirectory,"Web","classic-character-models.json")));if(closing||generation!=gameGeneration)return;Send(new{type="characterGameAssets",appearance,observed});}
+        catch(Exception error){if(!closing&&generation==gameGeneration)Send(new{type="characterGameAssets",appearance=new{skeleton=(object?)null,parts=Array.Empty<object>(),missing=new[]{error.Message},source="Installed client data unavailable"}});}
+    }
+    private void ChooseAssets()
+    {
+        var picker=new Microsoft.Win32.OpenFileDialog{Title="Choose authorized exported character assets",Filter="MuTimer GLB asset pack (*.zip)|*.zip",CheckFileExists=true};if(picker.ShowDialog(this)!=true)return;
+        if(new FileInfo(picker.FileName).Length>CharacterAssets.MaximumBytes)throw new InvalidDataException("Choose an asset pack no larger than 64 MB.");
+        byte[] bytes=File.ReadAllBytes(picker.FileName);_=CharacterAssets.Read(bytes);string id=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()+".zip";
+        string path=Path.Combine(folder,"Models");Directory.CreateDirectory(path);File.WriteAllBytes(Path.Combine(path,id),bytes);LoadAssets(id,Path.GetFileName(picker.FileName));
+    }
+    private void LoadAssets(string id,string name)
+    {
+        if(!Regex.IsMatch(id,"^[a-f0-9]{64}\\.zip$"))return;
+        try{
+            var path=Path.Combine(folder,"Models",id);if(new FileInfo(path).Length>CharacterAssets.MaximumBytes)throw new InvalidDataException("Saved asset pack is too large.");
+            byte[] bytes=File.ReadAllBytes(path);if(Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()+".zip"!=id)throw new InvalidDataException("Saved assets changed.");
+            var pack=CharacterAssets.Read(bytes);Send(new{type="characterAssets",id,name,manifest=pack.Manifest,models=pack.Models});sentAssets=id;
+        }catch(Exception error){publish(new{type="operationError",message="Character assets unavailable: "+error.Message});}
+    }
     private void ChooseModel()
     {
         var picker=new Microsoft.Win32.OpenFileDialog{Title="Choose an authorized character mesh",Filter="Wavefront OBJ (*.obj)|*.obj",CheckFileExists=true};if(picker.ShowDialog(this)!=true)return;
@@ -129,7 +160,7 @@ public sealed class CharacterCompanion : Window
         try{var path=Path.Combine(folder,"Models",id);if(new FileInfo(path).Length>5*1024*1024)throw new InvalidDataException("Saved model is too large.");byte[] bytes=File.ReadAllBytes(path);if(Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()+".obj"!=id)throw new InvalidDataException("Saved model changed.");Send(new{type="characterMesh",id,name,content=new UTF8Encoding(false,true).GetString(bytes)});sentModel=id;}catch(Exception error){publish(new{type="operationError",message="Character asset unavailable: "+error.Message});}
     }
     private void Send(object value){if(loaded&&view.CoreWebView2 is not null)view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(value));}
-    public void DisposeWindow(){closing=true;resized.Stop();main.LocationChanged-=Follow;main.SizeChanged-=FollowSize;Close();view.Dispose();}
+    public void DisposeWindow(){closing=true;gameGeneration++;resized.Stop();freshness.Stop();main.LocationChanged-=Follow;main.SizeChanged-=FollowSize;Close();view.Dispose();}
 }
 
 public sealed class DesktopPopupManager : IDisposable

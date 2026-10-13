@@ -7,7 +7,8 @@ namespace MuTimer;
 public sealed record OpponentObservation(int Id,string? ReceivedName,int? X,int? Y,uint? Resource8c,uint? Resource90)
 {
     // These are the client's received fields, not recovered identities or fresh server telemetry.
-    public object Wire()=>new {id=Id,received_name=ReceivedName,name_is_unknown=ReceivedName?.Equals("Unknown",StringComparison.OrdinalIgnoreCase)==true,x=X,y=Y,raw_8c=Resource8c,raw_90=Resource90};
+    public object Wire(double? distance=null)=>new {id=Id,received_name=ReceivedName,name_is_unknown=ReceivedName?.Equals("Unknown",StringComparison.OrdinalIgnoreCase)==true,x=X,y=Y,distance_tiles=distance,class_id=(int?)null,level=(int?)null,guild=(string?)null,current_target=(string?)null,equipment=(object?)null,gear_score=(double?)null,dps=(double?)null,total_damage=(double?)null,raw_8c=Resource8c,raw_90=Resource90};
+    public static double? Distance(OpponentObservation player,WorldPoint? hero)=>hero is not null&&player.X.HasValue&&player.Y.HasValue?Math.Sqrt(Math.Pow(player.X.Value+.5-hero.X/100,2)+Math.Pow(player.Y.Value+.5-hero.Y/100,2)):null;
 }
 public static class OpponentParser
 {

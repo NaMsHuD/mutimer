@@ -3,9 +3,10 @@ class PremiumSettings {
   static defaults(old={}) {
     return {
       appearance:{preset:'violet',primary:old.settings?.accent||'#ae78f0',secondary:'#538cff',scale:1,glow:true,textGlow:false,fadeIn:true,fadeOut:false,ripple:true,splash:false,gradient:false,hover:true,blur:false,transparency:.94,blurPixels:12,rgb:false,speed:1,intensity:.5,globalShortcuts:false},
-      character:{enabled:false,dock:true,side:'right',topmost:false,x:null,y:null,width:370,height:690,lighting:.85,background:'#101017',glow:false,particles:false,idle:false,spin:false,modelId:'',modelName:''},
+      character:{enabled:false,dock:true,side:'right',topmost:false,x:null,y:null,width:370,height:690,lighting:.85,background:'#101017',glow:false,particles:false,idle:false,spin:false,modelId:'',modelName:'',assetId:'',assetName:''},
       notifications:{enabled:true,preset:'bottom-right',monitor:'primary',x:null,y:null,opacity:.94,scale:1,displaySeconds:7,glow:true,color:'#ae78f0',background:'#14121e',animation:'fade-slide',stack:true,quietEnabled:false,quietStart:'23:00',quietEnd:'07:00',bossWarnings:[old.settings?.leadSeconds??180],eventWarnings:[old.eventSettings?.leadSeconds??180],repeat:false,repeatSeconds:120,repeatLimit:2,bossMessage:'{boss} · {map} {server} · expected in {remaining}',eventMessage:'{event} · {phase} in {remaining} {map}',eventMessages:{},bossDisabled:[]},
-      names:{resolve:false}
+      names:{resolve:false},
+      dps:{scale:1,background:"#14121e",color:"#58bbff",textColor:"#e4e7f2",blur:false,shortcut:false,estimateGear:false,columns:["name","class","level","distance","dps","damage"]}
     };
   }
   static migrate(value,old={}) {
@@ -30,6 +31,7 @@ class PremiumSettings {
     num(a,'scale',.8,1.3);num(a,'speed',.25,2);num(a,'intensity',0,1);num(a,'transparency',.6,1);num(a,'blurPixels',0,20);
     bool(c,['enabled','dock','topmost','glow','particles','idle','spin']);position(c);
     if(!['left','right'].includes(c.side)||!color(c.background)||typeof c.modelId!=='string'||(c.modelId!==''&&!/^[a-f0-9]{64}\.obj$/.test(c.modelId))||typeof c.modelName!=='string'||c.modelName.length>255)throw Error('Invalid character preferences.');
+    if(typeof c.assetId!=='string'||(c.assetId!==''&&!/^[a-f0-9]{64}\.zip$/.test(c.assetId))||typeof c.assetName!=='string'||c.assetName.length>255)throw Error('Invalid character asset pack.');
     num(c,'width',300,900);num(c,'height',420,1200);num(c,'lighting',.2,1.5);
     bool(n,['enabled','glow','stack','quietEnabled','repeat']);position(n);
     if(!['top-left','top-right','bottom-left','bottom-right','center','custom'].includes(n.preset)||typeof n.monitor!=='string'||n.monitor.length>100||!color(n.color)||!color(n.background)||!['none','fade','fade-slide'].includes(n.animation))throw Error('Invalid notification appearance.');
@@ -39,7 +41,7 @@ class PremiumSettings {
     for(const k of ['bossMessage','eventMessage'])if(typeof n[k]!=='string'||n[k].length>300||n[k].includes('\0'))throw Error('Invalid reminder message.');
     if(!n.eventMessages||Array.isArray(n.eventMessages)||typeof n.eventMessages!=='object'||Object.keys(n.eventMessages).length>20||Object.entries(n.eventMessages).some(([k,v])=>!/^[a-z0-9-]{1,60}$/.test(k)||typeof v!=='string'||v.length>300||v.includes('\0')))throw Error('Invalid event messages.');
     if(!Array.isArray(n.bossDisabled)||n.bossDisabled.length>100||n.bossDisabled.some(v=>typeof v!=='string'||v.length>160)||new Set(n.bossDisabled).size!==n.bossDisabled.length)throw Error('Invalid disabled boss reminders.');
-    bool(s.names,['resolve']);return s;
+    bool(s.names,['resolve']);const d=s.dps;bool(d,['blur','shortcut','estimateGear']);num(d,'scale',.75,2);for(const k of ['background','color','textColor'])if(!color(d[k]))throw Error('Invalid DPS overlay color.');if(!Array.isArray(d.columns)||d.columns.length<1||d.columns.length>6||new Set(d.columns).size!==d.columns.length||d.columns.some(k=>!['name','class','level','distance','dps','damage'].includes(k)))throw Error('Choose at least one valid player column.');return s;
   }
   static warnings(text){const values=text.split(',').map(v=>Number(v.trim())*60);if(!text.trim()||values.some(v=>!Number.isInteger(v)||v<0||v>86400)||values.length>6||new Set(values).size!==values.length)throw Error('Enter up to six different minutes, for example 15, 5, 1, 0.');return values.sort((a,b)=>b-a);}
   static quiet(n,minute){if(!n.quietEnabled)return false;const value=t=>Number(t.slice(0,2))*60+Number(t.slice(3));const a=value(n.quietStart),b=value(n.quietEnd);return a===b||(a<b?minute>=a&&minute<b:minute>=a||minute<b);}
@@ -56,8 +58,8 @@ class ReceivedNameResolver {
     const seen=new Set(),players=Array.isArray(message.players)?message.players.slice(0,200):[];
     this.rows=players.filter(p=>Number.isInteger(p.id)&&p.id>=0&&p.id<=32767&&!seen.has(p.id)&&seen.add(p.id)).map(p=>{
       const name=typeof p.received_name==='string'&&p.received_name.length<=32?p.received_name:null;
-      const hidden=name?.trim().toLowerCase()==='unknown';
-      if(hidden){this.cache.delete(p.id);return {...p,name:name,status:enabled?'Client concealed name':'Original received name'};}
+      const hidden=p.name_is_unknown===true||name?.trim().toLowerCase()==='unknown';
+      if(hidden){this.cache.delete(p.id);return {...p,name:name||'Unknown',received_name:name||'Unknown',status:enabled?'Client concealed name':'Original received name'};}
       if(name?.trim()){if(enabled)this.cache.set(p.id,{name,at:now});return {...p,name,status:'Received from client'};}
       const prior=enabled?this.cache.get(p.id):null;
       return {...p,name:prior&&now-prior.at<=2000?prior.name:null,status:prior&&now-prior.at<=2000?'Last received · temporary missing sample':'Awaiting name data'};

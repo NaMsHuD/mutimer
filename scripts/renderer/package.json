@@ -1,0 +1,1 @@
+{"name":"mutimer-offline-renderer","private":true,"version":"0.12.1","scripts":{"build":"esbuild entry.js --bundle --minify --format=iife --global-name=MuThree --outfile=../../src/MuTimer.Desktop/Web/three-renderer.js"},"dependencies":{"three":"0.180.0"},"devDependencies":{"esbuild":"0.25.10"}}

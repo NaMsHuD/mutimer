@@ -427,7 +427,7 @@ window.addEventListener('pagehide', save);
 renderList(); settings();
 if (bridge) {
   bridge.addEventListener('message', event => { const message = event.data;
-    window.MuPremium?.message(message);
+    window.MuPremium?.message(message);window.MuPlayers?.message(message);
     if(['clientSnapshot','clientEvents','playerObservation','worldObservation','publicNotice'].includes(message.type)&&Object.hasOwn(message,'server'))observeServer(message.server);
     if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked, message.fromBackup);
     else if (message.type === 'storageReady') {
@@ -442,6 +442,7 @@ if (bridge) {
     else if (message.type === 'soundSelected') {const kind=message.kind||'mob';if(!Object.hasOwn(alertSoundTypes,kind))return;state.settings.alertSounds[kind].id=message.id;state.settings.alertSounds[kind].name=message.name;if(kind==='mob'){state.settings.customSound=message.id;state.settings.customSoundName=message.name;}settings();save();}
     else if(message.type==='opponentDiagnosticsCopied')toast('Opponent data check copied');
     else if (message.type === 'soundError') toast(message.message);
+    else if(message.type==='dpsOverlayChanged'){state.settings.dpsOverlay=Boolean(message.enabled);settings();window.MuCombat?.render();window.MuPlayers?.load();}
     else if (message.type === 'overlayHidden') {if(message.kind==='map'){state.helperSettings.minimap.enabled=false;window.MuHelpers?.load();}else state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
     else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){if(message.kind==='map'){state.helperSettings.minimap.x=message.x;state.helperSettings.minimap.y=message.y;}else{state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;}save();}}
     else if (message.type === 'worldObservation') {window.MuHelpers?.world(message);window.MuPremium?.statistics(message);}

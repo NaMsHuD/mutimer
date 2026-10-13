@@ -1,5 +1,7 @@
 # MuTimer downloads
 
+**0.12.1 review packages:** [Windows ZIP](MuTimer-0.12.1-windows-x64.zip) · [source ZIP](MuTimer-0.12.1-source.zip). These are on the review branch; the published release remains 0.11.0. Read the [follow-up report](../docs/followup-delivery.md) before live testing.
+
 **Latest: 0.11.0 — compact charcoal/violet menu, animated controls, tool search and rotatable 3D character preview.**
 
 - **[MuTimer-0.11.0-windows-x64.zip](https://github.com/NaMsHuD/mutimer/blob/v0.11.0/downloads/MuTimer-0.11.0-windows-x64.zip)**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.

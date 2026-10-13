@@ -12,6 +12,16 @@ var hero=new WorldPoint(100,100,0);var drops=new[]{new GroundDrop(0,1,0,"Ordinar
 Check(ValuableItems.Decide(policy,hero,drops,true,true,true,false,false,false).Status=="blocked-item","filters never skip the native first drop to collect another item");
 Check(ValuableItems.Decide(policy with{UseFilters=false},hero,drops,true,true,true,false,false,false).Drop?.Slot==0,"explicit unfiltered mode follows native first-slot pickup");
 Check(ValuableItems.Decide(policy with{Radius=.5},hero,new[]{drops[0] with{Position=new(170,100,0)}},true,true,true,false,false,false).Status=="outside-radius","configured radius cannot accidentally collect an out-of-radius native target");
+var diagnostic=PickupController.Plan(policy,hero,drops,false,false,false,false,false);
+Check(diagnostic.Decision.Status=="background"&&diagnostic.Decision.Drop?.Slot==0&&diagnostic.Candidates.Count(c=>c.Eligible)==1,"target and eligible drops remain diagnostic-visible while foreground or movement blocks action");
+Check(ValuableItems.Decide(policy,hero,new[]{drops[1]},true,true,false,false,false,false).Status=="ready","built-in picker ON does not disable independent MuTimer targeting");
+Check(ValuableItems.Decide(policy,hero,new[]{drops[1]},true,true,true,false,false,false).Status=="ready","built-in picker OFF uses the same independent controller");
+Check(PickupController.Plan(policy,hero,new[]{drops[1]},true,true,false,true,false).Decision.Status=="waiting-server","actual pending requests block conflicting pickup actions");
+var limited=new PickupSession();for(int i=0;i<3;i++)limited.Attempt(new(true,true,false),i*3000,i*3000,policy,drops[1].Name,drops[1]);
+Check(!limited.CanAttempt(drops[1])&&limited.Failed==3,"unreachable unchanged items stop after three failed actions");
+limited.Observe(Array.Empty<GroundDrop>(),10000);Check(limited.CanAttempt(drops[1]),"a removed or replaced drop clears the bounded retry identity");
+limited.Attempt(new(true,true,true),11000,11000,policy,drops[1].Name,drops[1]);Check(limited.AwaitingResult(drops[1]),"a request in progress cannot be duplicated");limited.Observe(Array.Empty<GroundDrop>(),12000);
+Check(limited.Disappeared==1&&Json(limited.Wire(12000)).GetProperty("confirmed_pickups").ValueKind==JsonValueKind.Null,"drop disappearance does not fabricate inventory success");
 var session=new PickupSession();session.Attempt(new(true,true,false),1000,1000,policy,"Jewel of Bless");
 Check(session.NextAttempt==3400&&session.Attempts==1&&session.Requests==0,"unconfirmed input backs off without claiming inventory acquisition");
 session.Attempt(new(true,true,true),4000,4000,policy,"Jewel of Bless");
@@ -53,6 +63,21 @@ var secondInput=new FakeInput{Foreground=false};var paused=await new StationaryP
 Check(!paused.Sent&&secondInput.Down==0,"losing foreground prevents normal input before any key-down");
 var ackInput=new FakeInput();var ack=await new StationaryPickup(ackInput).Pulse(1,CancellationToken.None,()=>true,()=>(2,7),7);
 Check(ack.Sent&&ack.RequestObserved&&ackInput.Up==1,"an observed request terminates the pulse and releases Space");
+var busyInput=new FakeInput();var race=await new StationaryPickup(busyInput).Pulse(1,CancellationToken.None,()=>true,()=>(2,7),7,()=>false);
+Check(!race.Sent&&busyInput.Down==0,"a pending-request race immediately before key-down does not send conflicting input");
+foreach(bool builtInOff in new[]{true,false}){
+ var plan=ValuableItems.Decide(policy,hero,new[]{drops[1]},true,true,builtInOff,false,false,false);var controllerInput=new FakeInput();
+ var action=await new StationaryPickup(controllerInput).Pulse(1,CancellationToken.None,()=>plan.Status=="ready",()=>(2,drops[1].Slot),drops[1].Slot);
+ Check(action.Sent&&action.RequestObserved&&controllerInput.Down==1&&controllerInput.Up==1,"eligible target executes one injected input action with built-in picker "+(builtInOff?"OFF":"ON"));
+}
+var nearby=new OpponentObservation(3,"Received",4,5,null,null);
+Check(Math.Abs(OpponentObservation.Distance(nearby,new WorldPoint(150,150,0))!.Value-5)<.001,"opponent distance derives from received tile coordinates and the live hero");
+var unavailable=Json(nearby.Wire());Check(unavailable.GetProperty("class_id").ValueKind==JsonValueKind.Null&&unavailable.GetProperty("equipment").ValueKind==JsonValueKind.Null&&unavailable.GetProperty("dps").ValueKind==JsonValueKind.Null,"unsupported opponent attributes are explicitly null rather than fabricated");
+byte[] Glb(string json){var utf=System.Text.Encoding.UTF8.GetBytes(json);int padded=(utf.Length+3)/4*4;byte[] result=new byte[20+padded];System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(result,0x46546c67);System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(4),2);System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(8),result.Length);System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(12),padded);System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(16),0x4e4f534a);result.AsSpan(20).Fill(32);utf.CopyTo(result.AsSpan(20));return result;}
+byte[] AssetZip(string file,string glbJson){using var memory=new MemoryStream();using(var zip=new System.IO.Compression.ZipArchive(memory,System.IO.Compression.ZipArchiveMode.Create,true)){using(var writer=new StreamWriter(zip.CreateEntry("manifest.json").Open()))writer.Write(Json(new{version=1,classes=new[]{new{class_id=1,file}}}).GetRawText());using(var stream=zip.CreateEntry(file).Open())stream.Write(Glb(glbJson));}return memory.ToArray();}
+var asset=CharacterAssets.Read(AssetZip("body.glb","{\"asset\":{\"version\":\"2.0\"}}"));Check(asset.Models.ContainsKey("body.glb"),"authorized self-contained GLB packs load without extracting archive paths");
+bool externalRejected=false;try{CharacterAssets.Read(AssetZip("body.glb","{\"buffers\":[{\"uri\":\"https://example.test/model.bin\"}]}"));}catch{externalRejected=true;}Check(externalRejected,"GLB external asset URLs are rejected before renderer access");
+bool pathRejected=false;try{CharacterAssets.Read(AssetZip("../body.glb","{}"));}catch{pathRejected=true;}Check(pathRejected,"asset archive path traversal is rejected");
 Console.WriteLine($"{checks}/{checks} modernization model checks passed. Native windows and live input require Windows verification.");
 
 sealed class FakeInput : IPickupInput

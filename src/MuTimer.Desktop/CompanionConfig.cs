@@ -27,9 +27,10 @@ public static class CompanionConfig
     {
         if(!state.TryGetProperty("companion",out var root))return;
         if(root.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid companion preferences.");
-        foreach(string key in new[]{"appearance","character","notifications","names"})if(root.TryGetProperty(key,out var group)&&group.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid companion preference group.");
+        foreach(string key in new[]{"appearance","character","notifications","names","dps"})if(root.TryGetProperty(key,out var group)&&group.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid companion preference group.");
         var c=Group(state,"character");string id=Text(c,"modelId");
         if(c.TryGetProperty("modelId",out _)&&id!=""&&!Regex.IsMatch(id,"^[a-f0-9]{64}\\.obj$"))throw new InvalidDataException("Invalid character model identity.");
+        string assetId=Text(c,"assetId");if(c.TryGetProperty("assetId",out _)&&assetId!=""&&!Regex.IsMatch(assetId,"^[a-f0-9]{64}\\.zip$"))throw new InvalidDataException("Invalid character asset identity.");
         var n=Group(state,"notifications");
         foreach(string key in new[]{"bossWarnings","eventWarnings"})if(n.TryGetProperty(key,out var values))
         {

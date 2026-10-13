@@ -1,0 +1,4123 @@
+{
+  "source": "https://github.com/sven-n/MuMain",
+  "source_commit": "98816a6e54fea90e67923102071b35f501cdf2b8",
+  "compatibility": "Season 5.2/6 family source mappings; require exact received English item-name match, local files and compatible vertex bone names/hierarchy. Custom or incompatible assets are unavailable.",
+  "items": [
+    {
+      "type": 0,
+      "name": "Kris",
+      "file": "Data/Item/Sword01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1,
+      "name": "Short Sword",
+      "file": "Data/Item/Sword02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2,
+      "name": "Rapier",
+      "file": "Data/Item/Sword03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3,
+      "name": "Katana",
+      "file": "Data/Item/Sword04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 4,
+      "name": "Sword of Assassin",
+      "file": "Data/Item/Sword05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 5,
+      "name": "Blade",
+      "file": "Data/Item/Sword06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6,
+      "name": "Gladius",
+      "file": "Data/Item/Sword07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 7,
+      "name": "Falchion",
+      "file": "Data/Item/Sword08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 8,
+      "name": "Serpent Sword",
+      "file": "Data/Item/Sword09.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 9,
+      "name": "Sword of Salamander",
+      "file": "Data/Item/Sword10.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 10,
+      "name": "Light Saber",
+      "file": "Data/Item/Sword11.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 11,
+      "name": "Legendary Sword",
+      "file": "Data/Item/Sword12.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 12,
+      "name": "Heliacal Sword",
+      "file": "Data/Item/Sword13.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 13,
+      "name": "Double Blade",
+      "file": "Data/Item/Sword14.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 14,
+      "name": "Lighting Sword",
+      "file": "Data/Item/Sword15.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 15,
+      "name": "Giant Sword",
+      "file": "Data/Item/Sword16.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 16,
+      "name": "Sword of Destruction",
+      "file": "Data/Item/Sword17.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 17,
+      "name": "Dark Breaker",
+      "file": "Data/Item/Sword18.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 18,
+      "name": "Thunder Blade",
+      "file": "Data/Item/Sword19.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 19,
+      "name": "Divine Sword of Archangel",
+      "file": "Data/Item/Sword20.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 20,
+      "name": "Knight Blade",
+      "file": "Data/Item/sword21.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 21,
+      "name": "Dark Reign Blade",
+      "file": "Data/Item/sword22.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 22,
+      "name": "Bone Blade",
+      "file": "Data/Item/HDK_Sword.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 23,
+      "name": "Explosion Blade",
+      "file": "Data/Item/HDK_Sword2.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 24,
+      "name": "Daybreak",
+      "file": "Data/Item/CW_Sword.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 25,
+      "name": "Sword Dancer",
+      "file": "Data/Item/CW_Sword2.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 26,
+      "name": "Flameberge",
+      "file": "Data/Item/Sword_27.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 27,
+      "name": "Sword Breaker",
+      "file": "Data/Item/Sword_28.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 28,
+      "name": "Rune Bastard Sword",
+      "file": "Data/Item/Sword_29.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 31,
+      "name": "Rune Blade",
+      "file": "Data/Item/Sword32.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 32,
+      "name": "Sacred Glove",
+      "file": "Data/Item/Sword33.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 33,
+      "name": "Holy Storm Claw",
+      "file": "Data/Item/Sword34.bmd",
+      "textures": [
+        "Item",
+        "Player"
+      ]
+    },
+    {
+      "type": 34,
+      "name": "Piercing Blade Glove",
+      "file": "Data/Item/Sword35.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 35,
+      "name": "Phoenix Soul Star",
+      "file": "Data/Item/Sword36.bmd",
+      "textures": [
+        "Player",
+        "Effect"
+      ]
+    },
+    {
+      "type": 512,
+      "name": "Small Axe",
+      "file": "Data/Item/Axe01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 513,
+      "name": "Hand Axe",
+      "file": "Data/Item/Axe02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 514,
+      "name": "Double Axe",
+      "file": "Data/Item/Axe03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 515,
+      "name": "Tomahawk",
+      "file": "Data/Item/Axe04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 516,
+      "name": "Elven Axe",
+      "file": "Data/Item/Axe05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 517,
+      "name": "Battle Axe",
+      "file": "Data/Item/Axe06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 518,
+      "name": "Nikea Axe",
+      "file": "Data/Item/Axe07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 519,
+      "name": "Larkan Axe",
+      "file": "Data/Item/Axe08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 520,
+      "name": "Crescent Axe",
+      "file": "Data/Item/Axe09.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1024,
+      "name": "Mace",
+      "file": "Data/Item/Mace01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1025,
+      "name": "Morning Star",
+      "file": "Data/Item/Mace02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1026,
+      "name": "Flail",
+      "file": "Data/Item/Mace03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1027,
+      "name": "Great Hammer",
+      "file": "Data/Item/Mace04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1028,
+      "name": "Crystal Morning Star",
+      "file": "Data/Item/Mace05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1029,
+      "name": "Crystal Sword",
+      "file": "Data/Item/Mace06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1030,
+      "name": "Chaos Dragon Axe",
+      "file": "Data/Item/Mace07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1031,
+      "name": "Elemental Mace",
+      "file": "Data/Item/Mace08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1032,
+      "name": "Battle Scepter",
+      "file": "Data/Item/Mace09.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1033,
+      "name": "Master Scepter",
+      "file": "Data/Item/Mace10.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1034,
+      "name": "Great Scepter",
+      "file": "Data/Item/Mace11.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1035,
+      "name": "Lord Scepter",
+      "file": "Data/Item/Mace12.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1036,
+      "name": "Great Lord Scepter",
+      "file": "Data/Item/Mace13.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1037,
+      "name": "Divine Scepter of Archangel",
+      "file": "Data/Item/saint.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1038,
+      "name": "Soleil Sceptor",
+      "file": "Data/Item/HDK_Mace.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1039,
+      "name": "Shining Scepter",
+      "file": "Data/Item/CW_Mace.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1040,
+      "name": "Frost Mace",
+      "file": "Data/Item/Mace_17.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1041,
+      "name": "Absolute Scepter",
+      "file": "Data/Item/Mace_18.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1042,
+      "name": "Striker Scepter",
+      "file": "Data/Item/gamble_safter01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1536,
+      "name": "Light Spear",
+      "file": "Data/Item/Spear01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1537,
+      "name": "Spear",
+      "file": "Data/Item/Spear02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1538,
+      "name": "Dragon Lance",
+      "file": "Data/Item/Spear03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1539,
+      "name": "Giant Trident",
+      "file": "Data/Item/Spear04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1540,
+      "name": "Serpent Spear",
+      "file": "Data/Item/Spear05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1541,
+      "name": "Double Poleaxe",
+      "file": "Data/Item/Spear06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1542,
+      "name": "Halberd",
+      "file": "Data/Item/Spear07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1543,
+      "name": "Berdysh",
+      "file": "Data/Item/Spear08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1544,
+      "name": "Great Scythe",
+      "file": "Data/Item/Spear09.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1545,
+      "name": "Bill of Balrog",
+      "file": "Data/Item/Spear10.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1546,
+      "name": "Dragon Spear",
+      "file": "Data/Item/spear11.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 1547,
+      "name": "Brova",
+      "file": "Data/Item/gamble_scyder01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2048,
+      "name": "Short Bow",
+      "file": "Data/Item/Bow01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2049,
+      "name": "Bow",
+      "file": "Data/Item/Bow02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2050,
+      "name": "Elven Bow",
+      "file": "Data/Item/Bow03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2051,
+      "name": "Battle Bow",
+      "file": "Data/Item/Bow04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2052,
+      "name": "Tiger Bow",
+      "file": "Data/Item/Bow05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2053,
+      "name": "Silver Bow",
+      "file": "Data/Item/Bow06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2054,
+      "name": "Chaos Nature Bow",
+      "file": "Data/Item/Bow07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2055,
+      "name": "Bolt",
+      "file": "Data/Item/Arrows01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2056,
+      "name": "Crossbow",
+      "file": "Data/Item/CrossBow01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2057,
+      "name": "Golden Crossbow",
+      "file": "Data/Item/CrossBow02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2058,
+      "name": "Arquebus",
+      "file": "Data/Item/CrossBow03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2059,
+      "name": "Light Crossbow",
+      "file": "Data/Item/CrossBow04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2060,
+      "name": "Serpent Crossbow",
+      "file": "Data/Item/CrossBow05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2061,
+      "name": "Bluewing Crossbow",
+      "file": "Data/Item/CrossBow06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2062,
+      "name": "Aquagold Crossbow",
+      "file": "Data/Item/CrossBow07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2063,
+      "name": "Arrow",
+      "file": "Data/Item/Arrows02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2064,
+      "name": "Saint Crossbow",
+      "file": "Data/Item/CrossBow17.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2065,
+      "name": "Celestial Bow",
+      "file": "Data/Item/Bow18.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2066,
+      "name": "Divine Crossbow of Archangel",
+      "file": "Data/Item/Bow19.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2067,
+      "name": "Great Reign Crossbow",
+      "file": "Data/Item/CrossBow20.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2068,
+      "name": "Arrow Viper Bow",
+      "file": "Data/Item/Bow20.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2069,
+      "name": "Sylph Wind Bow",
+      "file": "Data/Item/HDK_Bow.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2070,
+      "name": "Albatross Bow",
+      "file": "Data/Item/CW_Bow.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2071,
+      "name": "Dark Stinger",
+      "file": "Data/Item/Bow_24.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2072,
+      "name": "Aileen Bowr",
+      "file": "Data/Item/gamblebow.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2560,
+      "name": "Skull Staff",
+      "file": "Data/Item/Staff01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2561,
+      "name": "Angelic Staff",
+      "file": "Data/Item/Staff02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2562,
+      "name": "Serpent Staff",
+      "file": "Data/Item/Staff03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2563,
+      "name": "Thunder Staff",
+      "file": "Data/Item/Staff04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2564,
+      "name": "Gorgon Staff",
+      "file": "Data/Item/Staff05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2565,
+      "name": "Legendary Staff",
+      "file": "Data/Item/Staff06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2566,
+      "name": "Staff of Resurrection",
+      "file": "Data/Item/Staff07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2567,
+      "name": "Chaos Lighting Staff",
+      "file": "Data/Item/Staff08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2568,
+      "name": "Staff of Destruction",
+      "file": "Data/Item/Staff09.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2569,
+      "name": "Dragon Soul Staff",
+      "file": "Data/Item/Staff10.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2570,
+      "name": "Divine Staff of Archangel",
+      "file": "Data/Item/Staff11.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2571,
+      "name": "Staff of Kundun",
+      "file": "Data/Item/Staff12.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2572,
+      "name": "Grand Viper Staff",
+      "file": "Data/Item/HDK_Staff.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2573,
+      "name": "Platina Staff",
+      "file": "Data/Item/CW_Staff.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2574,
+      "name": "Mystery Stick",
+      "file": "Data/Item/Staff15.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2575,
+      "name": "Violent Wind Stick",
+      "file": "Data/Item/Staff16.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2576,
+      "name": "Red Wing Stick",
+      "file": "Data/Item/Staff17.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2577,
+      "name": "Ancient Stick",
+      "file": "Data/Item/Staff18.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2578,
+      "name": "Demonic Stick",
+      "file": "Data/Item/Staff19.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2579,
+      "name": "Storm Blitz Stick",
+      "file": "Data/Item/Staff20.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2580,
+      "name": "Eternal Wing Stick",
+      "file": "Data/Item/Staff21.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2581,
+      "name": "Book of Samut",
+      "file": "Data/Item/Book_of_Sahamutt.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2582,
+      "name": "Book of Neil",
+      "file": "Data/Item/Book_of_Neil.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2583,
+      "name": "Book of Lagle",
+      "file": "Data/Item/Book_of_Rargle.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2590,
+      "name": "Deadly Staff",
+      "file": "Data/Item/Staff_31.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2591,
+      "name": "Inberial Staff",
+      "file": "Data/Item/Staff_32.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2593,
+      "name": "Chromatic Staff",
+      "file": "Data/Item/gamble_wand.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2594,
+      "name": "Raven Stick",
+      "file": "Data/Item/gamble_stick.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 2596,
+      "name": "Divine Stick of the Archangel",
+      "file": "Data/Item/Archangelus.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3072,
+      "name": "Small Shield",
+      "file": "Data/Item/Shield01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3073,
+      "name": "Horn Shield",
+      "file": "Data/Item/Shield02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3074,
+      "name": "Kite Shield",
+      "file": "Data/Item/Shield03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3075,
+      "name": "Elven Shield",
+      "file": "Data/Item/Shield04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3076,
+      "name": "Buckler",
+      "file": "Data/Item/Shield05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3077,
+      "name": "Dragon Slayer Shield",
+      "file": "Data/Item/Shield06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3078,
+      "name": "Skull Shield",
+      "file": "Data/Item/Shield07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3079,
+      "name": "Spiked Shield",
+      "file": "Data/Item/Shield08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3080,
+      "name": "Tower Shield",
+      "file": "Data/Item/Shield09.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3081,
+      "name": "Plate Shield",
+      "file": "Data/Item/Shield10.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3082,
+      "name": "Large Round Shield",
+      "file": "Data/Item/Shield11.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3083,
+      "name": "Serpent Shield",
+      "file": "Data/Item/Shield12.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3084,
+      "name": "Bronze Shield",
+      "file": "Data/Item/Shield13.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3085,
+      "name": "Dragon Shield",
+      "file": "Data/Item/Shield14.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3086,
+      "name": "Legendary Shield",
+      "file": "Data/Item/Shield15.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3087,
+      "name": "Grand Soul Shield",
+      "file": "Data/Item/shield16.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3088,
+      "name": "Elemental Shield",
+      "file": "Data/Item/shield17.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3089,
+      "name": "Crimson Glory",
+      "file": "Data/Item/Shield_18.bmd",
+      "textures": [
+        "Item",
+        "Effect"
+      ]
+    },
+    {
+      "type": 3090,
+      "name": "Salamander Shield",
+      "file": "Data/Item/Shield_19.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3091,
+      "name": "Frost Barrier",
+      "file": "Data/Item/Shield_20.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3092,
+      "name": "Guardian Shield",
+      "file": "Data/Item/Shield_21.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3093,
+      "name": "Cross Shield",
+      "file": "Data/Item/crosssheild.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 3584,
+      "name": "Bronze Helm",
+      "file": "Data/Player/HelmMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3585,
+      "name": "Dragon Helm",
+      "file": "Data/Player/HelmMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3586,
+      "name": "Pad Helm",
+      "file": "Data/Player/HelmMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3587,
+      "name": "Legendary Helm",
+      "file": "Data/Player/HelmMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3588,
+      "name": "Bone Helm",
+      "file": "Data/Player/HelmMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3589,
+      "name": "Leather Helm",
+      "file": "Data/Player/HelmMale06.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3590,
+      "name": "Scale Helm",
+      "file": "Data/Player/HelmMale07.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3591,
+      "name": "Sphinx Mask",
+      "file": "Data/Player/HelmMale08.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3592,
+      "name": "Brass Helm",
+      "file": "Data/Player/HelmMale09.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3593,
+      "name": "Plate Helm",
+      "file": "Data/Player/HelmMale10.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3594,
+      "name": "Vine Helm",
+      "file": "Data/Player/HelmElf01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3595,
+      "name": "Silk Helm",
+      "file": "Data/Player/HelmElf02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3596,
+      "name": "Wind Helm",
+      "file": "Data/Player/HelmElf03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3597,
+      "name": "Spirit Helm",
+      "file": "Data/Player/HelmElf04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3598,
+      "name": "Guardian Helm",
+      "file": "Data/Player/HelmElf05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3600,
+      "name": "Black Dragon Helm",
+      "file": "Data/Player/HelmMale17.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3601,
+      "name": "Dark Phoenix Helm",
+      "file": "Data/Player/HelmMale18.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3602,
+      "name": "Grand Soul Helm",
+      "file": "Data/Player/HelmMale19.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3603,
+      "name": "Divine Helm",
+      "file": "Data/Player/HelmMaleTest20.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3605,
+      "name": "Great Dragon Helm",
+      "file": "Data/Player/HelmMale22.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3606,
+      "name": "Dark Soul Helm",
+      "file": "Data/Player/HelmMale23.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3608,
+      "name": "Red Spirit Helm",
+      "file": "Data/Player/HelmMale25.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3609,
+      "name": "Light Plate Mask",
+      "file": "Data/Player/HelmMale26.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3610,
+      "name": "Adamantine Mask",
+      "file": "Data/Player/HelmMale27.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3611,
+      "name": "Dark Steel Mask",
+      "file": "Data/Player/HelmMale28.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3612,
+      "name": "Dark Master Mask",
+      "file": "Data/Player/HelmMale29.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3613,
+      "name": "Dragon Knight Helm",
+      "file": "Data/Player/HDK_HelmMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3614,
+      "name": "Venom Mist Helm",
+      "file": "Data/Player/HDK_HelmMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3615,
+      "name": "Sylphid Ray Helm",
+      "file": "Data/Player/HDK_HelmMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3617,
+      "name": "Sunlight Mask",
+      "file": "Data/Player/HDK_HelmMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3618,
+      "name": "Ashcrow Helm",
+      "file": "Data/Player/CW_HelmMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3619,
+      "name": "Eclipse Helm",
+      "file": "Data/Player/CW_HelmMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3620,
+      "name": "Iris Helm",
+      "file": "Data/Player/CW_HelmMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3622,
+      "name": "Glorious Mask",
+      "file": "Data/Player/CW_HelmMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3623,
+      "name": "Violent Wind Helm",
+      "file": "Data/Player/HelmMale40.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3624,
+      "name": "Red Wing Helm",
+      "file": "Data/Player/HelmMale41.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3625,
+      "name": "Ancient Helm",
+      "file": "Data/Player/HelmMale42.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3626,
+      "name": "Demonic Helm",
+      "file": "Data/Player/HelmMale43.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3627,
+      "name": "Storm Blitz Helm",
+      "file": "Data/Player/HelmMale44.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3628,
+      "name": "Eternal Wing Helm",
+      "file": "Data/Player/HelmMale45.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3629,
+      "name": "Titan  Helm",
+      "file": "Data/Player/HelmMale46.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3630,
+      "name": "Brave Helm",
+      "file": "Data/Player/HelmMale47.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3633,
+      "name": "Seraphim Helm",
+      "file": "Data/Player/HelmMale50.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3634,
+      "name": "Divine Helm",
+      "file": "Data/Player/HelmMale51.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3635,
+      "name": "Royal Mask",
+      "file": "Data/Player/HelmMale52.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3636,
+      "name": "Hades Helm",
+      "file": "Data/Player/HelmMale53.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3643,
+      "name": "Sacred Fire Helm",
+      "file": "Data/Player/HelmMale60.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3644,
+      "name": "Storm Jahad Helm",
+      "file": "Data/Player/HelmMale61.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3645,
+      "name": "Piercing Groove Helm",
+      "file": "Data/Player/HelmMale62.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 3646,
+      "name": "Scale Helm",
+      "file": "Data/Player/LuckyItem/62/new_Helm01.bmd",
+      "textures": [
+        "Player/LuckyItem/62"
+      ]
+    },
+    {
+      "type": 3647,
+      "name": "Silk Helm",
+      "file": "Data/Player/LuckyItem/63/new_Helm02.bmd",
+      "textures": [
+        "Player/LuckyItem/63"
+      ]
+    },
+    {
+      "type": 3648,
+      "name": "Sphinx Helm",
+      "file": "Data/Player/LuckyItem/64/new_Helm03.bmd",
+      "textures": [
+        "Player/LuckyItem/64"
+      ]
+    },
+    {
+      "type": 3649,
+      "name": "Violent Wind Helm",
+      "file": "Data/Player/LuckyItem/65/new_Helm04.bmd",
+      "textures": [
+        "Player/LuckyItem/65"
+      ]
+    },
+    {
+      "type": 3650,
+      "name": "Dark Soul Helm",
+      "file": "Data/Player/LuckyItem/66/new_Helm05.bmd",
+      "textures": [
+        "Player/LuckyItem/66"
+      ]
+    },
+    {
+      "type": 3651,
+      "name": "Dragon Helm",
+      "file": "Data/Player/LuckyItem/67/new_Helm06.bmd",
+      "textures": [
+        "Player/LuckyItem/67"
+      ]
+    },
+    {
+      "type": 3652,
+      "name": "Guardian Helm",
+      "file": "Data/Player/LuckyItem/68/new_Helm07.bmd",
+      "textures": [
+        "Player/LuckyItem/68"
+      ]
+    },
+    {
+      "type": 3653,
+      "name": "Legendary Helm",
+      "file": "Data/Player/LuckyItem/69/new_Helm08.bmd",
+      "textures": [
+        "Player/LuckyItem/69"
+      ]
+    },
+    {
+      "type": 3654,
+      "name": "Red Wing Helm",
+      "file": "Data/Player/LuckyItem/70/new_Helm09.bmd",
+      "textures": [
+        "Player/LuckyItem/70",
+        "Player/LuckyItem/65"
+      ]
+    },
+    {
+      "type": 3656,
+      "name": "Storm Jahad Helm",
+      "file": "Data/Player/LuckyItem/72/new_Helm11.bmd",
+      "textures": [
+        "Player/LuckyItem/72"
+      ]
+    },
+    {
+      "type": 3657,
+      "name": "Phoenix Soul Helmet",
+      "file": "Data/Player/HelmMale74.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4096,
+      "name": "Bronze Armor",
+      "file": "Data/Player/ArmorMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4097,
+      "name": "Dragon Armor",
+      "file": "Data/Player/ArmorMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4098,
+      "name": "Pad Armor",
+      "file": "Data/Player/ArmorMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4099,
+      "name": "Legendary Armor",
+      "file": "Data/Player/ArmorMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4100,
+      "name": "Bone Armor",
+      "file": "Data/Player/ArmorMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4101,
+      "name": "Leather Armor",
+      "file": "Data/Player/ArmorMale06.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4102,
+      "name": "Scale Armor",
+      "file": "Data/Player/ArmorMale07.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4103,
+      "name": "Sphinx Armor",
+      "file": "Data/Player/ArmorMale08.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4104,
+      "name": "Brass Armor",
+      "file": "Data/Player/ArmorMale09.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4105,
+      "name": "Plate Armor",
+      "file": "Data/Player/ArmorMale10.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4106,
+      "name": "Vine Armor",
+      "file": "Data/Player/ArmorElf01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4107,
+      "name": "Silk Armor",
+      "file": "Data/Player/ArmorElf02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4108,
+      "name": "Wind Armor",
+      "file": "Data/Player/ArmorElf03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4109,
+      "name": "Spirit Armor",
+      "file": "Data/Player/ArmorElf04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4110,
+      "name": "Guardian Armor",
+      "file": "Data/Player/ArmorElf05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4111,
+      "name": "Storm Crow Armor",
+      "file": "Data/Player/ArmorMale16.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4112,
+      "name": "Black Dragon Armor",
+      "file": "Data/Player/ArmorMale17.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4113,
+      "name": "Dark Phoenix Armor",
+      "file": "Data/Player/ArmorMale18.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4114,
+      "name": "Grand Soul Armor",
+      "file": "Data/Player/ArmorMale19.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4115,
+      "name": "Divine Armor",
+      "file": "Data/Player/ArmorMaleTest20.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4116,
+      "name": "Thunder Hawk Armor",
+      "file": "Data/Player/ArmorMale21.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4117,
+      "name": "Great Dragon Armor",
+      "file": "Data/Player/ArmorMale22.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4118,
+      "name": "Dark Soul Armor",
+      "file": "Data/Player/ArmorMale23.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4119,
+      "name": "Hurricane Armor",
+      "file": "Data/Player/ArmorMale24.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4120,
+      "name": "Red Sprit Armor",
+      "file": "Data/Player/ArmorMale25.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4121,
+      "name": "Light Plate Armor",
+      "file": "Data/Player/ArmorMale26.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4122,
+      "name": "Adamantine Armor",
+      "file": "Data/Player/ArmorMale27.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4123,
+      "name": "Dark Steel Armor",
+      "file": "Data/Player/ArmorMale28.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4124,
+      "name": "Dark Master Armor",
+      "file": "Data/Player/ArmorMale29.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4125,
+      "name": "Dragon Knight Armor",
+      "file": "Data/Player/HDK_ArmorMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4126,
+      "name": "Venom Mist Armor",
+      "file": "Data/Player/HDK_ArmorMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4127,
+      "name": "Sylphid Ray Armor",
+      "file": "Data/Player/HDK_ArmorMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4128,
+      "name": "Volcano Armor",
+      "file": "Data/Player/HDK_ArmorMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4129,
+      "name": "Sunlight Armor",
+      "file": "Data/Player/HDK_ArmorMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4130,
+      "name": "Ashcrow Armor",
+      "file": "Data/Player/CW_ArmorMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4131,
+      "name": "Eclipse Armor",
+      "file": "Data/Player/CW_ArmorMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4132,
+      "name": "Iris Armor",
+      "file": "Data/Player/CW_ArmorMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4133,
+      "name": "Valiant Armor",
+      "file": "Data/Player/CW_ArmorMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4134,
+      "name": "Glorious Armor",
+      "file": "Data/Player/CW_ArmorMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4135,
+      "name": "Violent Wind Armor",
+      "file": "Data/Player/ArmorMale40.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4136,
+      "name": "Red Wing Armor",
+      "file": "Data/Player/ArmorMale41.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4137,
+      "name": "Ancient Armor",
+      "file": "Data/Player/ArmorMale42.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4138,
+      "name": "Demonic Armor",
+      "file": "Data/Player/ArmorMale43.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4139,
+      "name": "Storm Blitz Armor",
+      "file": "Data/Player/ArmorMale44.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4140,
+      "name": "Eternal Wing Armor",
+      "file": "Data/Player/ArmorMale45.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4141,
+      "name": "Titan  Armor",
+      "file": "Data/Player/ArmorMale46.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4142,
+      "name": "Brave Armor",
+      "file": "Data/Player/ArmorMale47.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4143,
+      "name": "Phantom  Armor",
+      "file": "Data/Player/ArmorMale48.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4144,
+      "name": "Destroy Armor",
+      "file": "Data/Player/ArmorMale49.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4145,
+      "name": "Seraphim Armor",
+      "file": "Data/Player/ArmorMale50.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4146,
+      "name": "Divine Armor",
+      "file": "Data/Player/ArmorMale51.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4147,
+      "name": "Royal Armor",
+      "file": "Data/Player/ArmorMale52.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4148,
+      "name": "Hades Armor",
+      "file": "Data/Player/ArmorMale53.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4155,
+      "name": "Sacred Fire Armor",
+      "file": "Data/Player/ArmorMale60.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4156,
+      "name": "Storm Jahad Armor",
+      "file": "Data/Player/ArmorMale61.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4157,
+      "name": "Piercing Groove Armor",
+      "file": "Data/Player/ArmorMale62.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4158,
+      "name": "Scale Armor",
+      "file": "Data/Player/LuckyItem/62/new_Armor01.bmd",
+      "textures": [
+        "Player/LuckyItem/62"
+      ]
+    },
+    {
+      "type": 4159,
+      "name": "Silk Armor",
+      "file": "Data/Player/LuckyItem/63/new_Armor02.bmd",
+      "textures": [
+        "Player/LuckyItem/63"
+      ]
+    },
+    {
+      "type": 4160,
+      "name": "Sphinx Armor",
+      "file": "Data/Player/LuckyItem/64/new_Armor03.bmd",
+      "textures": [
+        "Player/LuckyItem/64"
+      ]
+    },
+    {
+      "type": 4161,
+      "name": "Violent Wind Armor",
+      "file": "Data/Player/LuckyItem/65/new_Armor04.bmd",
+      "textures": [
+        "Player/LuckyItem/65"
+      ]
+    },
+    {
+      "type": 4162,
+      "name": "Dark Soul Armor",
+      "file": "Data/Player/LuckyItem/66/new_Armor05.bmd",
+      "textures": [
+        "Player/LuckyItem/66"
+      ]
+    },
+    {
+      "type": 4163,
+      "name": "Dragon Armor",
+      "file": "Data/Player/LuckyItem/67/new_Armor06.bmd",
+      "textures": [
+        "Player/LuckyItem/67"
+      ]
+    },
+    {
+      "type": 4164,
+      "name": "Guardian Armor",
+      "file": "Data/Player/LuckyItem/68/new_Armor07.bmd",
+      "textures": [
+        "Player/LuckyItem/68"
+      ]
+    },
+    {
+      "type": 4165,
+      "name": "Legendary Armor",
+      "file": "Data/Player/LuckyItem/69/new_Armor08.bmd",
+      "textures": [
+        "Player/LuckyItem/69"
+      ]
+    },
+    {
+      "type": 4166,
+      "name": "Red Wing Armor",
+      "file": "Data/Player/LuckyItem/70/new_Armor09.bmd",
+      "textures": [
+        "Player/LuckyItem/70"
+      ]
+    },
+    {
+      "type": 4167,
+      "name": "Atlans Armor",
+      "file": "Data/Player/LuckyItem/71/new_Armor10.bmd",
+      "textures": [
+        "Player/LuckyItem/71"
+      ]
+    },
+    {
+      "type": 4168,
+      "name": "Storm Jahad Armor",
+      "file": "Data/Player/LuckyItem/72/new_Armor11.bmd",
+      "textures": [
+        "Player/LuckyItem/72"
+      ]
+    },
+    {
+      "type": 4169,
+      "name": "Phoenix Soul Armor",
+      "file": "Data/Player/ArmorMale74.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4608,
+      "name": "Bronze Pants",
+      "file": "Data/Player/PantMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4609,
+      "name": "Dragon Pants",
+      "file": "Data/Player/PantMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4610,
+      "name": "Pad Pants",
+      "file": "Data/Player/PantMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4611,
+      "name": "Legendary Pants",
+      "file": "Data/Player/PantMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4612,
+      "name": "Bone Pants",
+      "file": "Data/Player/PantMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4613,
+      "name": "Leather Pants",
+      "file": "Data/Player/PantMale06.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4614,
+      "name": "Scale Pants",
+      "file": "Data/Player/PantMale07.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4615,
+      "name": "Sphinx Pants",
+      "file": "Data/Player/PantMale08.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4616,
+      "name": "Brass Pants",
+      "file": "Data/Player/PantMale09.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4617,
+      "name": "Plate Pants",
+      "file": "Data/Player/PantMale10.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4618,
+      "name": "Vine Pants",
+      "file": "Data/Player/PantElf01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4619,
+      "name": "Silk Pants",
+      "file": "Data/Player/PantElf02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4620,
+      "name": "Wind Pants",
+      "file": "Data/Player/PantElf03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4621,
+      "name": "Spirit Pants",
+      "file": "Data/Player/PantElf04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4622,
+      "name": "Guardian Pants",
+      "file": "Data/Player/PantElf05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4623,
+      "name": "Storm Crow Pants",
+      "file": "Data/Player/PantMale16.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4624,
+      "name": "Black Dragon Pants",
+      "file": "Data/Player/PantMale17.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4625,
+      "name": "Dark Phoenix Pants",
+      "file": "Data/Player/PantMale18.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4626,
+      "name": "Grand Soul Pants",
+      "file": "Data/Player/t_PantMale19.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4627,
+      "name": "Divine Pants",
+      "file": "Data/Player/PantMaleTest20.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4628,
+      "name": "Thunder Hawk Pants",
+      "file": "Data/Player/PantMale21.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4629,
+      "name": "Great Dragon Pants",
+      "file": "Data/Player/PantMale22.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4630,
+      "name": "Dark Soul Pants",
+      "file": "Data/Player/PantMale23.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4631,
+      "name": "Hurricane Pants",
+      "file": "Data/Player/PantMale24.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4632,
+      "name": "Red Spirit Pants",
+      "file": "Data/Player/PantMale25.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4633,
+      "name": "Light Plate Pants",
+      "file": "Data/Player/PantMale26.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4634,
+      "name": "Adamantine Pants",
+      "file": "Data/Player/PantMale27.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4635,
+      "name": "Dark Steel Pants",
+      "file": "Data/Player/PantMale28.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4636,
+      "name": "Dark Master Pants",
+      "file": "Data/Player/PantMale29.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4637,
+      "name": "Dragon Knight Pants",
+      "file": "Data/Player/HDK_PantMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4638,
+      "name": "Venom Mist Pants",
+      "file": "Data/Player/HDK_PantMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4639,
+      "name": "Sylphid Ray Pants",
+      "file": "Data/Player/HDK_PantMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4640,
+      "name": "Volcano Pants",
+      "file": "Data/Player/HDK_PantMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4641,
+      "name": "Sunlight Pants",
+      "file": "Data/Player/HDK_PantMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4642,
+      "name": "Ashcrow Pants",
+      "file": "Data/Player/CW_PantMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4643,
+      "name": "Eclipse Pants",
+      "file": "Data/Player/CW_PantMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4644,
+      "name": "Iris Pants",
+      "file": "Data/Player/CW_PantMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4645,
+      "name": "Valiant Pants",
+      "file": "Data/Player/CW_PantMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4646,
+      "name": "Glorious Pants",
+      "file": "Data/Player/CW_PantMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4647,
+      "name": "Violent Wind Pants",
+      "file": "Data/Player/PantMale40.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4648,
+      "name": "Red Wing Pants",
+      "file": "Data/Player/PantMale41.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4649,
+      "name": "Ancient Pants",
+      "file": "Data/Player/PantMale42.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4650,
+      "name": "Demonic Pants",
+      "file": "Data/Player/PantMale43.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4651,
+      "name": "Storm Blitz Pants",
+      "file": "Data/Player/PantMale44.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4652,
+      "name": "Eternal Wing Pants",
+      "file": "Data/Player/PantMale45.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4653,
+      "name": "Titan  Pants",
+      "file": "Data/Player/PantMale46.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4654,
+      "name": "Brave Pants",
+      "file": "Data/Player/PantMale47.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4655,
+      "name": "Phantom  Pants",
+      "file": "Data/Player/PantMale48.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4656,
+      "name": "Destroy Pants",
+      "file": "Data/Player/PantMale49.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4657,
+      "name": "Seraphim Pants",
+      "file": "Data/Player/PantMale50.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4658,
+      "name": "Divine Pants",
+      "file": "Data/Player/PantMale51.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4659,
+      "name": "Royal Pants",
+      "file": "Data/Player/PantMale52.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4660,
+      "name": "Hades Pants",
+      "file": "Data/Player/PantMale53.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4667,
+      "name": "Sacred Fire Pants",
+      "file": "Data/Player/PantMale60.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4668,
+      "name": "Storm Jahad Pants",
+      "file": "Data/Player/PantMale61.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4669,
+      "name": "Piercing Groove Pants",
+      "file": "Data/Player/PantMale62.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 4670,
+      "name": "Scale Pants",
+      "file": "Data/Player/LuckyItem/62/new_Pant01.bmd",
+      "textures": [
+        "Player/LuckyItem/62"
+      ]
+    },
+    {
+      "type": 4671,
+      "name": "Silk Pants",
+      "file": "Data/Player/LuckyItem/63/new_Pant02.bmd",
+      "textures": [
+        "Player/LuckyItem/63"
+      ]
+    },
+    {
+      "type": 4672,
+      "name": "Sphinx Pants",
+      "file": "Data/Player/LuckyItem/64/new_Pant03.bmd",
+      "textures": [
+        "Player/LuckyItem/64"
+      ]
+    },
+    {
+      "type": 4673,
+      "name": "Violent Wind Pants",
+      "file": "Data/Player/LuckyItem/65/new_Pant04.bmd",
+      "textures": [
+        "Player/LuckyItem/65"
+      ]
+    },
+    {
+      "type": 4674,
+      "name": "Dark Soul Pants",
+      "file": "Data/Player/LuckyItem/66/new_Pant05.bmd",
+      "textures": [
+        "Player/LuckyItem/66"
+      ]
+    },
+    {
+      "type": 4675,
+      "name": "Dragon Pants",
+      "file": "Data/Player/LuckyItem/67/new_Pant06.bmd",
+      "textures": [
+        "Player/LuckyItem/67"
+      ]
+    },
+    {
+      "type": 4676,
+      "name": "Guardian Pants",
+      "file": "Data/Player/LuckyItem/68/new_Pant07.bmd",
+      "textures": [
+        "Player/LuckyItem/68"
+      ]
+    },
+    {
+      "type": 4677,
+      "name": "Legendary Pants",
+      "file": "Data/Player/LuckyItem/69/new_Pant08.bmd",
+      "textures": [
+        "Player/LuckyItem/69"
+      ]
+    },
+    {
+      "type": 4678,
+      "name": "Red Wing Pants",
+      "file": "Data/Player/LuckyItem/70/new_Pant09.bmd",
+      "textures": [
+        "Player/LuckyItem/70"
+      ]
+    },
+    {
+      "type": 4679,
+      "name": "Atlans Pants",
+      "file": "Data/Player/LuckyItem/71/new_Pant10.bmd",
+      "textures": [
+        "Player/LuckyItem/71"
+      ]
+    },
+    {
+      "type": 4680,
+      "name": "Storm Jahad Pants",
+      "file": "Data/Player/LuckyItem/72/new_Pant11.bmd",
+      "textures": [
+        "Player/LuckyItem/72"
+      ]
+    },
+    {
+      "type": 4681,
+      "name": "Phoenix Soul Pants",
+      "file": "Data/Player/PantMale74.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5120,
+      "name": "Bronze Gloves",
+      "file": "Data/Player/GloveMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5121,
+      "name": "Dragon Gloves",
+      "file": "Data/Player/GloveMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5122,
+      "name": "Pad Gloves",
+      "file": "Data/Player/GloveMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5123,
+      "name": "Legendary Gloves",
+      "file": "Data/Player/GloveMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5124,
+      "name": "Bone Gloves",
+      "file": "Data/Player/GloveMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5125,
+      "name": "Leather Gloves",
+      "file": "Data/Player/GloveMale06.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5126,
+      "name": "Scale Gloves",
+      "file": "Data/Player/GloveMale07.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5127,
+      "name": "Sphinx Gloves",
+      "file": "Data/Player/GloveMale08.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5128,
+      "name": "Brass Gloves",
+      "file": "Data/Player/GloveMale09.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5129,
+      "name": "Plate Gloves",
+      "file": "Data/Player/GloveMale10.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5130,
+      "name": "Vine Gloves",
+      "file": "Data/Player/GloveElf01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5131,
+      "name": "Silk Gloves",
+      "file": "Data/Player/GloveElf02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5132,
+      "name": "Wind Gloves",
+      "file": "Data/Player/GloveElf03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5133,
+      "name": "Spirit Gloves",
+      "file": "Data/Player/GloveElf04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5134,
+      "name": "Guardian Gloves",
+      "file": "Data/Player/GloveElf05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5135,
+      "name": "Storm Crow Gloves",
+      "file": "Data/Player/GloveMale16.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5136,
+      "name": "Black Dragon Gloves",
+      "file": "Data/Player/GloveMale17.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5137,
+      "name": "Dark Phoenix Gloves",
+      "file": "Data/Player/GloveMale18.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5138,
+      "name": "Grand Soul Gloves",
+      "file": "Data/Player/GloveMale19.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5139,
+      "name": "Divine Gloves",
+      "file": "Data/Player/GloveMaleTest20.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5140,
+      "name": "Thunder Hawk Gloves",
+      "file": "Data/Player/GloveMale21.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5141,
+      "name": "Great Dragon Gloves",
+      "file": "Data/Player/GloveMale22.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5142,
+      "name": "Dark Soul Gloves",
+      "file": "Data/Player/GloveMale23.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5143,
+      "name": "Hurricane Gloves",
+      "file": "Data/Player/GloveMale24.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5144,
+      "name": "Red Spirit Gloves",
+      "file": "Data/Player/GloveMale25.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5145,
+      "name": "Light Plate Gloves",
+      "file": "Data/Player/GloveMale26.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5146,
+      "name": "Adamantine Gloves",
+      "file": "Data/Player/GloveMale27.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5147,
+      "name": "Dark Steel Gloves",
+      "file": "Data/Player/GloveMale28.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5148,
+      "name": "Dark Master Gloves",
+      "file": "Data/Player/GloveMale29.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5149,
+      "name": "Dragon Knight Gloves",
+      "file": "Data/Player/HDK_GloveMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5150,
+      "name": "Venom Mist Gloves",
+      "file": "Data/Player/HDK_GloveMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5151,
+      "name": "Sylphid Ray Gloves",
+      "file": "Data/Player/HDK_GloveMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5152,
+      "name": "Volcano Gloves",
+      "file": "Data/Player/HDK_GloveMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5153,
+      "name": "Sunlight Gloves",
+      "file": "Data/Player/HDK_GloveMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5154,
+      "name": "Ashcrow Gloves",
+      "file": "Data/Player/CW_GloveMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5155,
+      "name": "Eclipse Gloves",
+      "file": "Data/Player/CW_GloveMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5156,
+      "name": "Iris Gloves",
+      "file": "Data/Player/CW_GloveMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5157,
+      "name": "Valiant Gloves",
+      "file": "Data/Player/CW_GloveMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5158,
+      "name": "Glorious Gloves",
+      "file": "Data/Player/CW_GloveMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5159,
+      "name": "Violent Wind Gloves",
+      "file": "Data/Player/GloveMale40.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5160,
+      "name": "Red Wing Gloves",
+      "file": "Data/Player/GloveMale41.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5161,
+      "name": "Ancient Gloves",
+      "file": "Data/Player/GloveMale42.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5162,
+      "name": "Demonic Gloves",
+      "file": "Data/Player/GloveMale43.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5163,
+      "name": "Storm Blitz Gloves",
+      "file": "Data/Player/GloveMale44.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5164,
+      "name": "Eternal Wing Gloves",
+      "file": "Data/Player/GloveMale45.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5165,
+      "name": "Titan  Gloves",
+      "file": "Data/Player/GloveMale46.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5166,
+      "name": "Brave Gloves",
+      "file": "Data/Player/GloveMale47.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5167,
+      "name": "Phantom  Gloves",
+      "file": "Data/Player/GloveMale48.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5168,
+      "name": "Destroy Gloves",
+      "file": "Data/Player/GloveMale49.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5169,
+      "name": "Seraphim Gloves",
+      "file": "Data/Player/GloveMale50.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5170,
+      "name": "Divine Gloves",
+      "file": "Data/Player/GloveMale51.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5171,
+      "name": "Royal Gloves",
+      "file": "Data/Player/GloveMale52.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5172,
+      "name": "Hades Gloves",
+      "file": "Data/Player/GloveMale53.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5182,
+      "name": "Scale Gloves",
+      "file": "Data/Player/LuckyItem/62/new_Glove01.bmd",
+      "textures": [
+        "Player/LuckyItem/62"
+      ]
+    },
+    {
+      "type": 5183,
+      "name": "Silk Gloves",
+      "file": "Data/Player/LuckyItem/63/new_Glove02.bmd",
+      "textures": [
+        "Player/LuckyItem/63"
+      ]
+    },
+    {
+      "type": 5184,
+      "name": "Sphinx Gloves",
+      "file": "Data/Player/LuckyItem/64/new_Glove03.bmd",
+      "textures": [
+        "Player/LuckyItem/64"
+      ]
+    },
+    {
+      "type": 5185,
+      "name": "Violent Wind Gloves",
+      "file": "Data/Player/LuckyItem/65/new_Glove04.bmd",
+      "textures": [
+        "Player/LuckyItem/65"
+      ]
+    },
+    {
+      "type": 5186,
+      "name": "Dark Soul Gloves",
+      "file": "Data/Player/LuckyItem/66/new_Glove05.bmd",
+      "textures": [
+        "Player/LuckyItem/66"
+      ]
+    },
+    {
+      "type": 5187,
+      "name": "Dragon Gloves",
+      "file": "Data/Player/LuckyItem/67/new_Glove06.bmd",
+      "textures": [
+        "Player/LuckyItem/67"
+      ]
+    },
+    {
+      "type": 5188,
+      "name": "Guardian Gloves",
+      "file": "Data/Player/LuckyItem/68/new_Glove07.bmd",
+      "textures": [
+        "Player/LuckyItem/68"
+      ]
+    },
+    {
+      "type": 5189,
+      "name": "Legendary Gloves",
+      "file": "Data/Player/LuckyItem/69/new_Glove08.bmd",
+      "textures": [
+        "Player/LuckyItem/69"
+      ]
+    },
+    {
+      "type": 5190,
+      "name": "Red Wing Gloves",
+      "file": "Data/Player/LuckyItem/70/new_Glove09.bmd",
+      "textures": [
+        "Player/LuckyItem/70"
+      ]
+    },
+    {
+      "type": 5191,
+      "name": "Atlans Gloves",
+      "file": "Data/Player/LuckyItem/71/new_Glove10.bmd",
+      "textures": [
+        "Player/LuckyItem/71"
+      ]
+    },
+    {
+      "type": 5632,
+      "name": "Bronze Boots",
+      "file": "Data/Player/BootMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5633,
+      "name": "Dragon Boots",
+      "file": "Data/Player/BootMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5634,
+      "name": "Pad Boots",
+      "file": "Data/Player/BootMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5635,
+      "name": "Legendary Boots",
+      "file": "Data/Player/BootMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5636,
+      "name": "Bone Boots",
+      "file": "Data/Player/BootMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5637,
+      "name": "Leather Boots",
+      "file": "Data/Player/BootMale06.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5638,
+      "name": "Scale Boots",
+      "file": "Data/Player/BootMale07.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5639,
+      "name": "Sphinx Boots",
+      "file": "Data/Player/BootMale08.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5640,
+      "name": "Brass Boots",
+      "file": "Data/Player/BootMale09.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5641,
+      "name": "Plate Boots",
+      "file": "Data/Player/BootMale10.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5642,
+      "name": "Vine Boots",
+      "file": "Data/Player/BootElf01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5643,
+      "name": "Silk Boots",
+      "file": "Data/Player/BootElf02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5644,
+      "name": "Wind Boots",
+      "file": "Data/Player/BootElf03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5645,
+      "name": "Spirit Boots",
+      "file": "Data/Player/BootElf04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5646,
+      "name": "Guardian Boots",
+      "file": "Data/Player/BootElf05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5647,
+      "name": "Storm Crow Boots",
+      "file": "Data/Player/BootMale16.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5648,
+      "name": "Black Dragon Boots",
+      "file": "Data/Player/BootMale17.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5649,
+      "name": "Dark Phoenix Boots",
+      "file": "Data/Player/BootMale18.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5650,
+      "name": "Grand Soul Boots",
+      "file": "Data/Player/BootMale19.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5651,
+      "name": "Divine Boots",
+      "file": "Data/Player/BootMaleTest20.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5652,
+      "name": "Thunder Hawk Boots",
+      "file": "Data/Player/BootMale21.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5653,
+      "name": "Great Dragon Boots",
+      "file": "Data/Player/BootMale22.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5654,
+      "name": "Dark Soul Boots",
+      "file": "Data/Player/BootMale23.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5655,
+      "name": "Hurricane Boots",
+      "file": "Data/Player/BootMale24.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5656,
+      "name": "Red Spirit Boots",
+      "file": "Data/Player/BootMale25.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5657,
+      "name": "Light Plate Boots",
+      "file": "Data/Player/BootMale26.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5658,
+      "name": "Adamantine Boots",
+      "file": "Data/Player/BootMale27.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5659,
+      "name": "Dark Steel Boots",
+      "file": "Data/Player/BootMale28.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5660,
+      "name": "Dark Master Boots",
+      "file": "Data/Player/BootMale29.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5661,
+      "name": "Dragon Knight Boots",
+      "file": "Data/Player/HDK_BootMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5662,
+      "name": "Venom Mist Boots",
+      "file": "Data/Player/HDK_BootMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5663,
+      "name": "Sylphid Ray Boots",
+      "file": "Data/Player/HDK_BootMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5664,
+      "name": "Volcano Boots",
+      "file": "Data/Player/HDK_BootMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5665,
+      "name": "Sunlight Boots",
+      "file": "Data/Player/HDK_BootMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5666,
+      "name": "Ashcrow Boots",
+      "file": "Data/Player/CW_BootMale01.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5667,
+      "name": "Eclipse Boots",
+      "file": "Data/Player/CW_BootMale02.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5668,
+      "name": "Iris Boots",
+      "file": "Data/Player/CW_BootMale03.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5669,
+      "name": "Valiant Boots",
+      "file": "Data/Player/CW_BootMale04.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5670,
+      "name": "Glorious Boots",
+      "file": "Data/Player/CW_BootMale05.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5671,
+      "name": "Violent Wind Boots",
+      "file": "Data/Player/BootMale40.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5672,
+      "name": "Red Wing Boots",
+      "file": "Data/Player/BootMale41.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5673,
+      "name": "Ancient Boots",
+      "file": "Data/Player/BootMale42.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5674,
+      "name": "Demonic Boots",
+      "file": "Data/Player/BootMale43.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5675,
+      "name": "Storm Blitz Boots",
+      "file": "Data/Player/BootMale44.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5676,
+      "name": "Eternal Wing Boots",
+      "file": "Data/Player/BootMale45.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5677,
+      "name": "Titan Boots",
+      "file": "Data/Player/BootMale46.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5678,
+      "name": "Brave Boots",
+      "file": "Data/Player/BootMale47.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5679,
+      "name": "Phantom Boots",
+      "file": "Data/Player/BootMale48.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5680,
+      "name": "Destroy Boots",
+      "file": "Data/Player/BootMale49.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5681,
+      "name": "Seraphim Boots",
+      "file": "Data/Player/BootMale50.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5682,
+      "name": "Divine Boots",
+      "file": "Data/Player/BootMale51.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5683,
+      "name": "Royal Boots",
+      "file": "Data/Player/BootMale52.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5684,
+      "name": "Hades Boots",
+      "file": "Data/Player/BootMale53.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5691,
+      "name": "Sacred Fire Boots",
+      "file": "Data/Player/BootMale60.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5692,
+      "name": "Storm Jahad Boots",
+      "file": "Data/Player/BootMale61.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5693,
+      "name": "Piercing Groove Boots",
+      "file": "Data/Player/BootMale62.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 5694,
+      "name": "Scale Boots",
+      "file": "Data/Player/LuckyItem/62/new_Boot01.bmd",
+      "textures": [
+        "Player/LuckyItem/62"
+      ]
+    },
+    {
+      "type": 5695,
+      "name": "Silk Boots",
+      "file": "Data/Player/LuckyItem/63/new_Boot02.bmd",
+      "textures": [
+        "Player/LuckyItem/63"
+      ]
+    },
+    {
+      "type": 5696,
+      "name": "Sphinx Boots",
+      "file": "Data/Player/LuckyItem/64/new_Boot03.bmd",
+      "textures": [
+        "Player/LuckyItem/64"
+      ]
+    },
+    {
+      "type": 5697,
+      "name": "Violent Wind Boots",
+      "file": "Data/Player/LuckyItem/65/new_Boot04.bmd",
+      "textures": [
+        "Player/LuckyItem/65"
+      ]
+    },
+    {
+      "type": 5698,
+      "name": "Dark Soul Boots",
+      "file": "Data/Player/LuckyItem/66/new_Boot05.bmd",
+      "textures": [
+        "Player/LuckyItem/66"
+      ]
+    },
+    {
+      "type": 5699,
+      "name": "Dragon Boots",
+      "file": "Data/Player/LuckyItem/67/new_Boot06.bmd",
+      "textures": [
+        "Player/LuckyItem/67"
+      ]
+    },
+    {
+      "type": 5700,
+      "name": "Guardian Boots",
+      "file": "Data/Player/LuckyItem/68/new_Boot07.bmd",
+      "textures": [
+        "Player/LuckyItem/68"
+      ]
+    },
+    {
+      "type": 5701,
+      "name": "Legendary Boots",
+      "file": "Data/Player/LuckyItem/69/new_Boot08.bmd",
+      "textures": [
+        "Player/LuckyItem/69"
+      ]
+    },
+    {
+      "type": 5702,
+      "name": "Red Wing Boots",
+      "file": "Data/Player/LuckyItem/70/new_Boot09.bmd",
+      "textures": [
+        "Player/LuckyItem/70"
+      ]
+    },
+    {
+      "type": 5703,
+      "name": "Atlans Boots",
+      "file": "Data/Player/LuckyItem/71/new_Boot10.bmd",
+      "textures": [
+        "Player/LuckyItem/71"
+      ]
+    },
+    {
+      "type": 5704,
+      "name": "Storm Jahad Boots",
+      "file": "Data/Player/LuckyItem/72/new_Boot11.bmd",
+      "textures": [
+        "Player/LuckyItem/72"
+      ]
+    },
+    {
+      "type": 5705,
+      "name": "Phoenix Soul Boots",
+      "file": "Data/Player/BootMale74.bmd",
+      "textures": [
+        "Player"
+      ]
+    },
+    {
+      "type": 6144,
+      "name": "Wings of Elf",
+      "file": "Data/Item/Wing01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6145,
+      "name": "Wings of Heaven",
+      "file": "Data/Item/Wing02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6146,
+      "name": "Wings of Satan",
+      "file": "Data/Item/Wing03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6147,
+      "name": "Wings of Spirits",
+      "file": "Data/Item/Wing04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6148,
+      "name": "Wings of Soul",
+      "file": "Data/Item/Wing05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6149,
+      "name": "Wings of Dragon",
+      "file": "Data/Item/Wing06.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6150,
+      "name": "Wings of Darkness",
+      "file": "Data/Item/Wing07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6151,
+      "name": "Orb of Twisting Slash",
+      "file": "Data/Item/Gem01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6152,
+      "name": "Healing Orb",
+      "file": "Data/Item/Gem02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6153,
+      "name": "Orb of Greater Fortitude",
+      "file": "Data/Item/Gem03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6154,
+      "name": "Orb of Greater Damage",
+      "file": "Data/Item/Gem04.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6155,
+      "name": "Orb of Summoning",
+      "file": "Data/Item/Gem05.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6157,
+      "name": "Orb of Impale",
+      "file": "Data/Item/Gem07.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6158,
+      "name": "Orb of Greater Fortitude",
+      "file": "Data/Item/Gem08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6160,
+      "name": "Orb of Fire Slash",
+      "file": "Data/Item/Gem10.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6161,
+      "name": "Orb of Penetration",
+      "file": "Data/Item/Gem11.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6162,
+      "name": "Orb of Ice Arrow",
+      "file": "Data/Item/Gem12.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6163,
+      "name": "Orb of Death Stab",
+      "file": "Data/Item/Gem13.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6176,
+      "name": "box of red ribbon",
+      "file": "Data/Item/giftbox_r.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6177,
+      "name": "box of green ribbon",
+      "file": "Data/Item/giftbox_g.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6178,
+      "name": "box of blue ribbon",
+      "file": "Data/Item/giftbox_b.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6180,
+      "name": "Wing of Storm",
+      "file": "Data/Item/wing08.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6181,
+      "name": "Wing of Eternal",
+      "file": "Data/Item/wing09.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6182,
+      "name": "Wing of Illusion",
+      "file": "Data/Item/wing10.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6183,
+      "name": "Wing of Ruin",
+      "file": "Data/Item/wing11.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6184,
+      "name": "Cape of Emperor",
+      "file": "Data/Item/DarkLordRobe02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6185,
+      "name": "Wing of Curse",
+      "file": "Data/Item/Wing42.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6186,
+      "name": "Wind of Despair",
+      "file": "Data/Item/Wing43.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6187,
+      "name": "Wing of Dimension",
+      "file": "Data/Item/Wing44.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6194,
+      "name": "Cape of Overrule",
+      "file": "Data/Item/Wing51.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6214,
+      "name": "Sphere (Mono)",
+      "file": "Data/Item/s30_sphere_body01.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6215,
+      "name": "Sphere (Di)",
+      "file": "Data/Item/s30_sphere_body02.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6216,
+      "name": "Sphere (Tri)",
+      "file": "Data/Item/s30_sphere_body03.bmd",
+      "textures": [
+        "Item"
+      ]
+    },
+    {
+      "type": 6275,
+      "name": "Small Wing of Curse",
+      "file": "Data/Item/Ingameshop/alice1wing.bmd",
+      "textures": [
+        "Item/Ingameshop"
+      ]
+    },
+    {
+      "type": 6276,
+      "name": "Small Wings of Elf",
+      "file": "Data/Item/Ingameshop/elf_wing.bmd",
+      "textures": [
+        "Item/Ingameshop"
+      ]
+    },
+    {
+      "type": 6277,
+      "name": "Small Wings of Heaven",
+      "file": "Data/Item/Ingameshop/angel_wing.bmd",
+      "textures": [
+        "Item/Ingameshop"
+      ]
+    },
+    {
+      "type": 6278,
+      "name": "Small Wings of Satan",
+      "file": "Data/Item/Ingameshop/devil_wing.bmd",
+      "textures": [
+        "Item/Ingameshop"
+      ]
+    }
+  ]
+}

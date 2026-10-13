@@ -2,6 +2,8 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
+**0.12.1 follow-up review:** removes the built-in-picker toggle blocker; adds independent target diagnostics and bounded retries, a live asset-driven character renderer that reads installed BMD models/textures and supports authorized GLB packs, Player Names, received-player distance, configurable DPS overlay and collapsible enemy details. Live inventory pickup and exact Bless appearance remain unverified; actual reference BMD rendering was checked. See [follow-up guide and diagnosis](docs/followup-0.12.1.md) and [delivery report](docs/followup-delivery.md).
+
 **0.12.0 review build:** persistent Appearance/effect presets and scaling, a separate dockable character companion, configurable desktop popups with multiple warning times/repeats/quiet hours, permitted received-name controls, global shortcuts and stronger pickup policy/timing/diagnostics. Existing data and features remain. Exact MU equipped visuals, the game's hidden identities and live Windows pickup are not claimed. See [modernization guide](docs/modernization-guide.md) and [audit](docs/modernization-audit.md).
 
 **New in 0.11.0:** clip-inspired charcoal/violet menu, animated navigation brackets and switches, circular opacity controls, Ctrl+K tool search, editable accent color and movable 3D class preview with orbit/zoom and validated local OBJ import. The preview is an illustrative mannequin, not your actual equipped MU character. See [menu and character preview](docs/menu-and-character-preview.md).

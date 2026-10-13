@@ -47,15 +47,15 @@ public sealed class StationaryPickup
     public static bool BuiltinOff(Func<uint,int,byte[]> read)
     {
         uint clicker=BlessMemoryParser.UInt32(read(WorldParser.UiRoot+0xb4,4),0);
-        return BlessMapNames.ValidPointer(clicker)&&read(clicker+0x139,1)[0]==0;
+        if(!BlessMapNames.ValidPointer(clicker))throw new System.IO.InvalidDataException("Built-in picker state is unavailable.");byte value=read(clicker+0x139,1)[0];if(value>1)throw new System.IO.InvalidDataException("Built-in picker flag is unreadable.");return value==0;
     }
-    public async Task<PickupPulse> Pulse(int pid,CancellationToken token,Func<bool> eligible,Func<(int Key,int Pending)> observed,int expectedSlot)
+    public async Task<PickupPulse> Pulse(int pid,CancellationToken token,Func<bool> eligible,Func<(int Key,int Pending)> observed,int expectedSlot,Func<bool>? beforeSend=null)
     {
         if(Interlocked.Exchange(ref pressing,1)!=0)return new(false,false,false);
         bool down=false;
         try {
             token.ThrowIfCancellationRequested();
-            if(!input.IsForeground(pid)||input.UserKeysHeld()||!eligible())return new(false,false,false);
+            if(!input.IsForeground(pid)||input.UserKeysHeld()||!eligible()||beforeSend is not null&&!beforeSend())return new(false,false,false);
             down=input.SendSpace(false);if(!down)throw new Win32Exception(Marshal.GetLastWin32Error(),"Windows refused the Space input.");
             bool keySeen=false,requestSeen=false;
             // This client samples the high bit of GetAsyncKeyState once per frame.
