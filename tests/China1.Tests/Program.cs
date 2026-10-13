@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using China1.Core;
 
 int checks = 0;
@@ -48,9 +49,15 @@ Check(ClientDecoders.Stats(statBytes, tornStats) is null, "torn stat block rejec
 
 var equipment = new byte[ClientLayout.EquipmentCount * ClientLayout.EquipmentItemSize];
 for (int slot = 0; slot < ClientLayout.EquipmentCount; slot++) BinaryPrimitives.WriteInt16LittleEndian(equipment.AsSpan(slot * ClientLayout.EquipmentItemSize, 2), -1);
-U16(equipment, 0, 19); I32(equipment, 2, 13 << 3 | 4 | 128); equipment[0x16] = 80; equipment[0x17] = 3; equipment[0x18] = 1;
+U16(equipment, 0, 19); I32(equipment, 2, 13 << 3 | 4 | 128); equipment[8] = 1; U16(equipment, 9, 120); U16(equipment, 11, 180); U16(equipment, 14, 90); U16(equipment, 16, 25); equipment[0x12] = 40; equipment[0x13] = 15; equipment[0x16] = 80; equipment[0x17] = 3; equipment[0x18] = 1; U16(equipment, 0x19, 300); U16(equipment, 0x23, 250);
 var gear = ClientDecoders.DecodeEquipment(equipment, equipment, type => type == 19 ? "Test sword" : null);
 Check(gear.Items.Single() is { Slot: 0, Type: 19, Level: 13, Name: "Test sword", Durability: 80, Skill: true, Luck: true, ExcellentFlags: 3, AncientVersion: 1 }, "local equipment identity and packed options decoded");
+Check(gear.Items.Single() is { TwoHand: true, DamageMin: 120, DamageMax: 180, Defense: 90, MagicDefense: 25, Speed: 15, MagicPower: 40, RequiredLevel: 250 }, "equipment combat fields and requirements decoded");
+var added = new byte[14]; U16(added, 0, 25); U16(added, 2, 30); U16(added, 12, 10);
+var free = new byte[4]; U32(free, 0, 450);
+var speeds = new byte[14]; U16(speeds, 0, 165); U16(speeds, 12, 142);
+gear = ClientDecoders.EquipmentDetails(gear, added, added, free, free, speeds, speeds);
+Check(gear.AvailablePoints == 450 && gear.AttackSpeed == 165 && gear.MagicSpeed == 142 && gear.AddedStats?["strength"] == 25 && gear.AddedStats?["command"] == 10, "automatic gear-linked stats and speed counters decoded");
 var tornGear = (byte[])equipment.Clone(); tornGear[0x17]++;
 bool gearRejected = false; try { ClientDecoders.DecodeEquipment(equipment, tornGear); } catch (InvalidDataException) { gearRejected = true; }
 Check(gearRejected, "changing equipment record rejected");
@@ -94,11 +101,40 @@ Check(pickup.History.Last() is { Status: "drop-disappeared", CollectionConfirmed
 var validated = new China1Settings(Accent: "bad", NearbyLimit: 99, EnemySort: "wrong", Notifications: new(LeadMinutes: 999, Opacity: 5, DurationSeconds: 1), EnemyOverlay: new(Opacity: 0), Pickup: new(true, new HashSet<string> { "jewel-bless", "bogus" }, 1, 99, 8)).Validate();
 Check(validated is { Accent: "#8B7CFF", NearbyLimit: 5, EnemySort: "distance" }, "invalid presentation settings normalized");
 Check(validated.EffectivePickup.Filters.SetEquals(new[] { "jewel-bless" }) && validated.EffectivePickup.IntervalMilliseconds == 250 && validated.EffectivePickup.RadiusTiles == 3, "pickup settings bounded and unknown filters removed");
+string bridgeJson = JsonSerializer.Serialize(validated, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+var roundTrip = JsonSerializer.Deserialize<China1Settings>(bridgeJson, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.Validate();
+Check(roundTrip.EffectivePickup.Filters.SetEquals(new[] { "jewel-bless" }) && roundTrip.EffectiveEnemyOverlay.Opacity == .25, "feature-toggle settings survive desktop bridge JSON roundtrip");
 
 var combat = new CombatSession();
 var at = DateTimeOffset.UtcNow; combat.Record("session", 400, 500, at); combat.Record("session", 400, 250, at.AddSeconds(1));
 Check(combat.Snapshot(at.AddSeconds(1)).Single() is { ObjectId: 400, TotalDamage: 750, HitCount: 2 }, "observed damage session aggregates per stable object");
 combat.Reset("new-session"); Check(combat.Snapshot(at).Count == 0, "combat data never crosses sessions");
+
+var xpTracker = new XpSessionTracker();
+for (int i = 0; i <= 7; i++) xpTracker.Observe("session", new CharacterIdentity("Hero", 3, 400, (uint)(1000 + i * 100), 10000), at.AddSeconds(i * 5));
+var xpMetrics = xpTracker.Snapshot(at.AddSeconds(35));
+Check(xpMetrics is { Gained: 700, Lost: 0 } && xpMetrics.RecentPerHour is > 71900 and < 72100, "XP tracker measures active samples and produces a stable rate");
+xpTracker.Observe("session", null, at.AddMinutes(1));
+Check(xpTracker.Snapshot(at.AddMinutes(1)).Active == false, "XP tracker pauses across offline gaps");
+
+var dpsTracker = new DpsSessionTracker();
+dpsTracker.Observe("session", [new DamageSample(0, 1000, 0, 0, 0, 10, "excellent", false, false)], at);
+var dpsMetrics = dpsTracker.Observe("session", [new DamageSample(1, 500, 0, 0, 0, 10, "critical", false, false)], at.AddSeconds(4));
+Check(dpsMetrics.TotalDamage == 1500 && dpsMetrics.Hits == 2 && dpsMetrics.SessionDps == 375 && dpsMetrics.Kinds.Count == 2, "DPS tracker aggregates fresh damage with type breakdown");
+dpsTracker.Observe("new-session", [], at.AddSeconds(5));
+Check(dpsTracker.Snapshot(at.AddSeconds(5)).TotalDamage == 0, "DPS tracker never crosses game sessions");
+
+var bossTracker = new BossTracker([
+    new BossDefinition("boss-map", "Boss", "Map", "test", new BossRespawn("interval", "30min", 1800, null, null, null), false, null),
+    new BossDefinition("daily-map", "Daily", "Map", "test", new BossRespawn("daily", "Daily", null, null, null, null), false, null)
+]);
+var bossKill = bossTracker.Record("boss-map", "Main", at);
+Check(bossTracker.Timers(at).Single() is { StartsAt: not null } timer && timer.StartsAt == at.AddMinutes(30), "boss tracker calculates documented respawn interval");
+bossTracker.Record("daily-map", "Main", at);
+Check(bossTracker.Timers(at).Single(value => value.Boss.Id == "daily-map").StartsAt is null, "boss tracker does not invent missing daily schedule");
+Check(bossTracker.Undo(bossKill.Id), "boss tracker undo removes the selected history record");
+var catalogue = BossTracker.LoadCatalogue(Path.Combine("data", "boss-catalogue.json"));
+Check(catalogue.Count == 81 && catalogue.Count(value => value.Respawn.Kind == "interval") == 79 && catalogue.Any(value => value.Respawn.Kind == "window") && catalogue.Any(value => value.Respawn.Kind == "daily"), "complete boss catalogue loads with interval, window, and daily semantics");
 
 var schedule = new EventSchedule([new ScheduledEvent("test", "Test event", "Starts", [new TimeOnly(10, 0)], 0, 10, null)], TimeZoneInfo.Utc);
 var delivered = new HashSet<string>();

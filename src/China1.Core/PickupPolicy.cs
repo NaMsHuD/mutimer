@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace China1.Core;
 
-public sealed record PickupSettings(bool Enabled, IReadOnlySet<string> Filters, int IntervalMilliseconds = 800, int RetryMilliseconds = 2500, double RadiusTiles = 3);
+public sealed record PickupSettings(bool Enabled, HashSet<string> Filters, int IntervalMilliseconds = 800, int RetryMilliseconds = 2500, double RadiusTiles = 3);
 
 public sealed record PickupCandidate(GroundItem Item, double? DistanceTiles, string Filter, string Reason, bool Eligible);
 

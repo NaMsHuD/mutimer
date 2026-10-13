@@ -60,9 +60,26 @@ public static class ClientDecoders
                 throw new InvalidDataException("Equipment options changed or are invalid.");
             int encoded = I32(b, 2);
             if (encoded is < 0 or > 255) throw new InvalidDataException("Equipment level is invalid.");
-            result.Add(new(slot, type, encoded >> 3 & 15, resolveName?.Invoke(type), b[0x16], (encoded & 128) != 0, (encoded & 4) != 0, b[0x17] & 63, b[0x18] & 3, false));
+            int[] offsets = [0x19, 0x1b, 0x1f, 0x1d, 0x21];
+            string[] keys = ["strength", "agility", "vitality", "energy", "command"];
+            var requirements = new Dictionary<string, int>();
+            for (int index = 0; index < keys.Length; index++) requirements[keys[index]] = U16(b, offsets[index]);
+            result.Add(new(slot, type, encoded >> 3 & 15, resolveName?.Invoke(type), b[0x16], (encoded & 128) != 0, (encoded & 4) != 0, b[0x17] & 63, b[0x18] & 3, false,
+                b[8] != 0, U16(b, 9), U16(b, 11), U16(b, 14), U16(b, 16), b[0x13], b[0x12], requirements, U16(b, 0x23)));
         }
         return new(result, "Local CHARACTER_MACHINE equipment records");
+    }
+
+    public static EquipmentSnapshot EquipmentDetails(EquipmentSnapshot items, ReadOnlySpan<byte> addedA, ReadOnlySpan<byte> addedB, ReadOnlySpan<byte> pointsA, ReadOnlySpan<byte> pointsB, ReadOnlySpan<byte> speedA, ReadOnlySpan<byte> speedB)
+    {
+        if (addedA.Length != 14 || addedB.Length != 14 || !addedA.SequenceEqual(addedB)) throw new InvalidDataException("Added stats changed during sampling.");
+        if (pointsA.Length != 4 || pointsB.Length != 4 || !pointsA.SequenceEqual(pointsB)) throw new InvalidDataException("Available points changed during sampling.");
+        if (speedA.Length != 14 || speedB.Length != 14 || !speedA.SequenceEqual(speedB)) throw new InvalidDataException("Speed counters changed during sampling.");
+        string[] keys = ["strength", "agility", "vitality", "energy", "command"];
+        int[] offsets = [0, 2, 4, 6, 12];
+        var added = new Dictionary<string, int>();
+        for (int index = 0; index < keys.Length; index++) added[keys[index]] = U16(addedB, offsets[index]);
+        return items with { AddedStats = added, AvailablePoints = U32(pointsB, 0), AttackSpeed = U16(speedB, 0), MagicSpeed = U16(speedB, 12) };
     }
 
     public static Position? HeroPosition(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second)

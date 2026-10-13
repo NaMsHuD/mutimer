@@ -135,7 +135,7 @@ public sealed class BlessObserver : IGameObserver
         var pointsA = memory.Read(address.DamagePoints, ClientLayout.DamagePointCount * ClientLayout.DamagePointStride);
         var pointsB = memory.Read(address.DamagePoints, pointsA.Length);
         var points = ClientDecoders.DamagePoints(pointsA, pointsB);
-        AttributeDamage(session, players, points, now);
+        var freshPoints = AttributeDamage(session, players, points, now);
         var damageState = combat.Snapshot(now).ToDictionary(value => value.ObjectId);
         players = players.Select(player => damageState.TryGetValue(player.ObjectId, out var d) ? player with { ObservedDps = d.Dps, ObservedDamage = d.TotalDamage } : player).ToArray();
 
@@ -150,7 +150,7 @@ public sealed class BlessObserver : IGameObserver
         return new(session, now, identity, stats, equipment, world,
             Observation<IReadOnlyList<NearbyPlayer>>.Available(players, ObservationSource.ClientReceivedCache, now),
             Observation<IReadOnlyList<GroundItem>>.Available(cachedLoot, ObservationSource.ClientMemory, lastLoot),
-            Observation<IReadOnlyList<DamageSample>>.Available(points, ObservationSource.ClientVisualState, now),
+            Observation<IReadOnlyList<DamageSample>>.Available(freshPoints, ObservationSource.ClientVisualState, now),
             EnemyCapabilities.SuppliedClient, profile.Id, hash);
     }
 
@@ -164,6 +164,10 @@ public sealed class BlessObserver : IGameObserver
             var first = memory!.Read(machine + 0x1118, size);
             var second = memory.Read(machine + 0x1118, size);
             var value = ClientDecoders.DecodeEquipment(first, second, ResolveItemName);
+            var addedA = memory.Read(attributes + 0x44, 14); var addedB = memory.Read(attributes + 0x44, 14);
+            var pointsA = memory.Read(attributes + 0x9c, 4); var pointsB = memory.Read(attributes + 0x9c, 4);
+            var speedA = memory.Read(attributes + 0x78, 14); var speedB = memory.Read(attributes + 0x78, 14);
+            value = ClientDecoders.EquipmentDetails(value, addedA, addedB, pointsA, pointsB, speedA, speedB);
             if (machine != ReadUInt(address.MachinePointer) || attributes != ReadUInt(address.AttributesPointer)) throw new InvalidDataException("Equipment context changed during sampling.");
             return Observation<EquipmentSnapshot>.Available(value, ObservationSource.ClientMemory, now);
         }
@@ -173,20 +177,23 @@ public sealed class BlessObserver : IGameObserver
         }
     }
 
-    private void AttributeDamage(string session, IReadOnlyList<NearbyPlayer> players, IReadOnlyList<DamageSample> points, DateTimeOffset now)
+    private IReadOnlyList<DamageSample> AttributeDamage(string session, IReadOnlyList<NearbyPlayer> players, IReadOnlyList<DamageSample> points, DateTimeOffset now)
     {
         combat.Reset(session);
         var currentSlots = new HashSet<int>();
+        var freshPoints = new List<DamageSample>();
         foreach (var point in points)
         {
             currentSlots.Add(point.Slot);
             bool fresh = !pointBaseline.TryGetValue(point.Slot, out var before) || point.Gravity > before.Gravity + .5f || point.Damage != before.Damage;
             pointBaseline[point.Slot] = (point.Gravity, point.Damage);
             if (!fresh) continue;
+            freshPoints.Add(point);
             var matches = players.Where(player => player.Position is not null && Math.Abs(player.Position.X - point.X) <= 3 && Math.Abs(player.Position.Y - point.Y) <= 3).Take(2).ToArray();
             if (matches.Length == 1) combat.Record(session, matches[0].ObjectId, point.Damage, now);
         }
         foreach (int stale in pointBaseline.Keys.Where(slot => !currentSlots.Contains(slot)).ToArray()) pointBaseline.Remove(stale);
+        return freshPoints;
     }
 
     private GameSnapshot DisconnectedSnapshot(string session, DateTimeOffset now, ClientProfile profile, string hash, int map)

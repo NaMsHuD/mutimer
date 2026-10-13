@@ -11,16 +11,16 @@ This file is updated by the delivery build. Verification levels are intentionall
 
 The current environment can complete the first four levels. Windows and live-game rows remain pending until the package runs on the user's Windows PC.
 
-## China#1 0.1.0 results
+## China#1 0.2.0 results
 
 Run date: 2026-10-13.
 
 | Check | Result | Scope |
 |---|---:|---|
 | Release solution build | Passed, 0 warnings / 0 errors | All four projects; 2.38 s MSBuild time on the managed Linux runner. |
-| Core/integration checks | 34 / 34 passed | Stable/torn identity and stats, equipment records, nearby received fields, damage palette, loot, pickup policy, settings, combat session, event reminders, and both supplied PE files. The run took 3.31 s including host startup and hashing both executables. |
+| Core/integration checks | 39 / 39 passed | Stable/torn identity and stats, detailed equipment, nearby received fields, damage palette, loot, pickup and settings, XP/DPS sessions, complete boss catalogue/timers, combat sessions, and event reminders. |
 | Static supplied-client checks | 6 / 6 passed | SHA-256 recognition, PE image size, and death-handler proof for the original and 2026-10-13 update. The files were inspected; they were not executed. |
-| Browser checks | 14 / 14 passed | Real shipped UI at desktop and compact widths, Enemy Info, capability labels, resource-age disclosure, limits/sorting/name toggle, collapsible notifications, settings bridge, character unavailable state, and reduced motion. Chromium run: 4.80 s. |
+| Browser checks | 22 / 22 passed | Real shipped UI at desktop and compact widths, Enemy Info, boss search/recording, XP/DPS metrics, build/equipment output, overlay/settings bridge, character unavailable state, and reduced motion. |
 | Windows self-contained publish | Passed | PE32+ x64 GUI executable plus local WebView assets; no game executable or extracted client asset is included. |
 | Windows launch/window tests | Pending | The managed environment is Linux and cannot execute the WPF/WebView2 package. |
 | Live game observation | Pending | Requires the user's updated client on Windows. No claim is made for live stat, gear, overlay, or performance behavior. |
@@ -35,3 +35,4 @@ The screenshots under `artifacts/` use a deterministic browser fixture and displ
 - `china1-enemy-info.png`
 - `china1-character.png`
 - `china1-settings.png`
+- `china1-trackers.png`

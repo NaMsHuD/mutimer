@@ -17,11 +17,15 @@ internal sealed class NotificationLedger
     }
     public void Save(ISet<string> values)
     {
-        string? directory = System.IO.Path.GetDirectoryName(path); if (directory is null) return;
-        Directory.CreateDirectory(directory);
-        var retained = values.TakeLast(500).ToArray();
-        string temporary = path + ".tmp";
-        File.WriteAllBytes(temporary, JsonSerializer.SerializeToUtf8Bytes(retained));
-        File.Move(temporary, path, true);
+        try
+        {
+            string? directory = System.IO.Path.GetDirectoryName(path); if (directory is null) return;
+            Directory.CreateDirectory(directory);
+            var retained = values.TakeLast(500).ToArray();
+            string temporary = path + ".tmp";
+            File.WriteAllBytes(temporary, JsonSerializer.SerializeToUtf8Bytes(retained));
+            File.Move(temporary, path, true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or NotSupportedException) { CrashLog.Write("notification-ledger", error); }
     }
 }

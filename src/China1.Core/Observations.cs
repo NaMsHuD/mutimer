@@ -57,9 +57,24 @@ public sealed record EquipmentItem(
     bool Luck,
     int ExcellentFlags,
     int? AncientVersion,
-    bool VisualOnly);
+    bool VisualOnly,
+    bool TwoHand = false,
+    int DamageMin = 0,
+    int DamageMax = 0,
+    int Defense = 0,
+    int MagicDefense = 0,
+    int Speed = 0,
+    int MagicPower = 0,
+    IReadOnlyDictionary<string, int>? Requirements = null,
+    int RequiredLevel = 0);
 
-public sealed record EquipmentSnapshot(IReadOnlyList<EquipmentItem> Items, string Provenance);
+public sealed record EquipmentSnapshot(
+    IReadOnlyList<EquipmentItem> Items,
+    string Provenance,
+    IReadOnlyDictionary<string, int>? AddedStats = null,
+    uint AvailablePoints = 0,
+    int AttackSpeed = 0,
+    int MagicSpeed = 0);
 
 public sealed record Position(float X, float Y, float Z)
 {

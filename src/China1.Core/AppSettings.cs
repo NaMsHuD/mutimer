@@ -13,10 +13,14 @@ public sealed record China1Settings(
     bool PlayerNames = true,
     NotificationSettings? Notifications = null,
     OverlaySettings? EnemyOverlay = null,
+    OverlaySettings? XpOverlay = null,
+    OverlaySettings? DpsOverlay = null,
     PickupSettings? Pickup = null)
 {
     public NotificationSettings EffectiveNotifications => Notifications ?? new();
     public OverlaySettings EffectiveEnemyOverlay => EnemyOverlay ?? new();
+    public OverlaySettings EffectiveXpOverlay => XpOverlay ?? new(X: 24, Y: 120);
+    public OverlaySettings EffectiveDpsOverlay => DpsOverlay ?? new(X: 24, Y: 280);
     public PickupSettings EffectivePickup => Pickup ?? new(false, new HashSet<string>(ValuableLoot.KnownFilters));
 
     public China1Settings Validate()
@@ -31,6 +35,8 @@ public sealed record China1Settings(
             DurationSeconds = Math.Clamp(EffectiveNotifications.DurationSeconds, 2, 60)
         };
         var overlay = EffectiveEnemyOverlay with { Opacity = Math.Clamp(EffectiveEnemyOverlay.Opacity, .25, 1) };
+        var xpOverlay = EffectiveXpOverlay with { Opacity = Math.Clamp(EffectiveXpOverlay.Opacity, .25, 1) };
+        var dpsOverlay = EffectiveDpsOverlay with { Opacity = Math.Clamp(EffectiveDpsOverlay.Opacity, .25, 1) };
         var pickup = EffectivePickup with
         {
             IntervalMilliseconds = Math.Clamp(EffectivePickup.IntervalMilliseconds, 250, 5000),
@@ -38,6 +44,6 @@ public sealed record China1Settings(
             RadiusTiles = Math.Clamp(EffectivePickup.RadiusTiles, .5, 3),
             Filters = new HashSet<string>(EffectivePickup.Filters.Where(ValuableLoot.KnownFilters.Contains))
         };
-        return this with { Accent = accent, NearbyLimit = limit, EnemySort = sort, Notifications = notifications, EnemyOverlay = overlay, Pickup = pickup };
+        return this with { Accent = accent, NearbyLimit = limit, EnemySort = sort, Notifications = notifications, EnemyOverlay = overlay, XpOverlay = xpOverlay, DpsOverlay = dpsOverlay, Pickup = pickup };
     }
 }

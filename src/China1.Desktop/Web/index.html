@@ -17,11 +17,15 @@
         <button class="nav" data-page="enemy"><span class="nav-icon">◎</span><span>Enemy Info</span><i id="enemy-count">0</i></button>
         <button class="nav" data-page="loot"><span class="nav-icon">◇</span><span>Loot</span></button>
         <button class="nav" data-page="events"><span class="nav-icon">◷</span><span>Events</span></button>
+        <button class="nav" data-page="bosses"><span class="nav-icon">♜</span><span>Boss Tracker</span></button>
+        <button class="nav" data-page="xp"><span class="nav-icon">↟</span><span>XP Tracker</span></button>
+        <button class="nav" data-page="dps"><span class="nav-icon">ϟ</span><span>DPS Tracker</span></button>
+        <button class="nav" data-page="build"><span class="nav-icon">◆</span><span>Stats Build</span></button>
         <button class="nav" data-page="character"><span class="nav-icon">♙</span><span>Character</span></button>
       </nav>
       <div class="rail-bottom">
         <button class="nav" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
-        <div class="build"><span class="status-dot" id="rail-dot"></span><div><strong id="rail-state">Disconnected</strong><small id="build-version">China#1 0.1.0</small></div></div>
+        <div class="build"><span class="status-dot" id="rail-dot"></span><div><strong id="rail-state">Disconnected</strong><small id="build-version">China#1 0.2.0</small></div></div>
       </div>
     </aside>
 
@@ -78,6 +82,33 @@
           <div id="event-list" class="event-grid"></div>
         </section>
 
+        <section class="page" id="bosses-page">
+          <div class="tracker-hero"><div><p class="eyebrow">PERSISTED PER SERVER</p><h2>Boss respawn tracker</h2><p>Record a confirmed kill. China#1 calculates only the interval or window documented in the local catalogue.</p></div><span class="source-tag" id="boss-count">Loading catalogue…</span></div>
+          <div class="boss-layout">
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">RECORD</p><h3>Confirmed kill</h3></div></div><label class="field">Find boss<input id="boss-search" placeholder="Name or map"></label><label class="field">Boss and map<select id="boss-select"></select></label><label class="field">Server<input id="boss-server" value="Main" maxlength="40"></label><button class="primary wide-button" id="boss-record">Record kill now</button><p class="policy-note">Daily entries without a catalogue time stay recorded without an invented countdown.</p></article>
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">NEXT SPAWNS</p><h3>Active timers</h3></div><span class="source-tag" id="boss-active-count">0 active</span></div><div id="boss-timers" class="tracker-list"><div class="empty compact">No recorded kills.</div></div></article>
+          </div>
+          <article class="panel tracker-history"><div class="panel-head"><div><p class="eyebrow">AUDIT TRAIL</p><h3>Recent kills</h3></div></div><div id="boss-history" class="tracker-list"><div class="empty compact">Nothing recorded yet.</div></div></article>
+        </section>
+
+        <section class="page" id="xp-page">
+          <div class="tracker-hero"><div><p class="eyebrow">GAPS EXCLUDED</p><h2>XP session</h2><p>Rates use stable local XP counters. A rate appears after 30 seconds of observed play.</p></div><button class="secondary" id="xp-reset">Reset session</button></div>
+          <div class="metric-grid tracker-metrics"><article class="metric"><span>Recent XP / hour</span><strong id="xp-rate">—</strong><small>Rolling five-minute samples</small></article><article class="metric"><span>Session XP / hour</span><strong id="xp-session-rate">—</strong><small id="xp-active-time">00:00 active</small></article><article class="metric"><span>Net gained</span><strong id="xp-net">0</strong><small id="xp-gross">0 gained · 0 lost</small></article><article class="metric"><span>Next level</span><strong id="xp-eta">—</strong><small id="xp-status">Waiting for character</small></article></div>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">METHOD</p><h3>Session integrity</h3></div><span class="source-tag">Client memory</span></div><div class="state-banner"><span class="status-dot good"></span><div><strong>Active time only</strong><small>Samples more than five seconds apart are treated as gaps. Character and session changes start a clean baseline.</small></div></div></article>
+        </section>
+
+        <section class="page" id="dps-page">
+          <div class="tracker-hero"><div><p class="eyebrow">CLIENT VISUAL OBSERVATION</p><h2>DPS tracker</h2><p>Fresh outgoing damage visuals are deduplicated by slot, value, and animation state.</p></div><button class="secondary" id="dps-reset">Reset session</button></div>
+          <div class="metric-grid tracker-metrics"><article class="metric"><span>Recent 30s DPS</span><strong id="dps-rate">—</strong><small>Observed active window</small></article><article class="metric"><span>Session DPS</span><strong id="dps-session-rate">—</strong><small id="dps-active-time">00:00 active</small></article><article class="metric"><span>Observed damage</span><strong id="dps-total">0</strong><small id="dps-hits">0 hits</small></article><article class="metric"><span>One-hour projection</span><strong id="dps-projection">—</strong><small>Recent rate × 3600</small></article></div>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">DAMAGE TYPES</p><h3>Session breakdown</h3></div><span class="source-tag">Not server-authoritative</span></div><div id="dps-kinds" class="breakdown"><div class="empty compact">Deal damage to begin.</div></div></article>
+        </section>
+
+        <section class="page" id="build-page">
+          <div class="tracker-hero"><div><p class="eyebrow">OBSERVED STATS + PUBLISHED FORMULAS</p><h2>Stats build</h2><p>Formula estimates update from the local character and detected equipment. Server caps and hidden bonuses may differ.</p></div><label class="select-label">Mode<select id="build-mode"><option value="physical">Physical</option><option value="magic">Magic</option></select></label></div>
+          <div class="metric-grid tracker-metrics"><article class="metric"><span>Formula damage</span><strong id="build-damage">—</strong><small id="build-damage-range">Awaiting stats</small></article><article class="metric"><span>Formula defense</span><strong id="build-defense">—</strong><small>Before unknown server modifiers</small></article><article class="metric"><span>Attack speed</span><strong id="build-speed">—</strong><small>Class agility divisor</small></article><article class="metric"><span>Detected gear</span><strong id="build-gear-count">—</strong><small id="build-gear-source">Awaiting equipment</small></article></div>
+          <div class="split"><article class="panel"><div class="panel-head"><div><p class="eyebrow">NEXT 100 POINTS</p><h3>Formula comparison</h3></div></div><div id="build-priorities" class="stat-list"><div class="empty compact">Connect to calculate.</div></div></article><article class="panel"><div class="panel-head"><div><p class="eyebrow">EQUIPMENT</p><h3>Automatic detection</h3></div><span class="source-tag" id="gear-provenance">Unavailable</span></div><div id="gear-list" class="tracker-list"><div class="empty compact">No equipment snapshot.</div></div></article></div>
+        </section>
+
         <section class="page" id="character-page">
           <article class="character-stage"><div class="character-orbit"><div class="orbit-line one"></div><div class="orbit-line two"></div><div class="character-glyph">♙</div></div><div class="character-copy"><p class="eyebrow">AUTHENTIC ASSETS ONLY</p><h2>Live character window</h2><p id="character-status">Waiting for a supported live appearance snapshot and authentic local model assets. China#1 will not substitute a generic model.</p><button class="primary" id="open-character">Open docked window</button><div class="requirement"><span>01</span><div><strong>Supported client profile</strong><small id="character-client">Not connected</small></div></div><div class="requirement"><span>02</span><div><strong>Stable live appearance</strong><small id="character-appearance">Not observed</small></div></div><div class="requirement"><span>03</span><div><strong>Authentic local BMD assets</strong><small id="character-assets">Not configured</small></div></div></div></article>
         </section>
@@ -85,7 +116,7 @@
         <section class="page" id="settings-page">
           <div class="settings-grid">
             <article class="panel"><div class="panel-head"><div><p class="eyebrow">INTEGRATION</p><h3>Game client</h3></div><button class="secondary small" id="refresh-clients">Refresh</button></div><div id="client-list" class="client-list"><div class="empty compact">Scanning for Main.exe…</div></div></article>
-            <article class="panel"><div class="panel-head"><div><p class="eyebrow">APPEARANCE</p><h3>Interface</h3></div></div><label class="setting-row"><span><strong>Accent</strong><small>Applied across controls and charts</small></span><input type="color" id="accent" value="#8b7cff"></label><label class="setting-row"><span><strong>Enemy overlay</strong><small>Independent click-through window</small></span><input type="checkbox" id="overlay-enabled"></label><label class="setting-row"><span><strong>Overlay opacity</strong><small id="overlay-opacity-value">88%</small></span><input type="range" id="overlay-opacity" min="25" max="100" value="88"></label></article>
+            <article class="panel"><div class="panel-head"><div><p class="eyebrow">APPEARANCE</p><h3>Interface & overlays</h3></div></div><label class="setting-row"><span><strong>Accent</strong><small>Applied across controls and charts</small></span><input type="color" id="accent" value="#8b7cff"></label><label class="setting-row"><span><strong>Enemy overlay</strong><small>Independent click-through window</small></span><input type="checkbox" id="overlay-enabled"></label><label class="setting-row"><span><strong>XP overlay</strong><small>Recent rate and level ETA</small></span><input type="checkbox" id="xp-overlay-enabled"></label><label class="setting-row"><span><strong>DPS overlay</strong><small>Recent and session damage</small></span><input type="checkbox" id="dps-overlay-enabled"></label><label class="setting-row"><span><strong>Metric click-through</strong><small>Turn off to drag XP and DPS overlays</small></span><input type="checkbox" id="metric-click-through" checked></label><label class="setting-row"><span><strong>Overlay opacity</strong><small id="overlay-opacity-value">88%</small></span><input type="range" id="overlay-opacity" min="25" max="100" value="88"></label></article>
             <article class="panel wide"><button class="section-toggle settings-toggle" id="notification-toggle" aria-expanded="false"><div><p class="eyebrow">SETTINGS</p><h3>Desktop Notifications</h3></div><span>⌄</span></button><div id="notification-body" hidden><div class="setting-columns"><label class="setting-row"><span><strong>Enabled</strong><small>Event and boss reminders</small></span><input type="checkbox" id="notifications-enabled" checked></label><label class="setting-row"><span><strong>Warning</strong><small>Minutes before schedule</small></span><input type="number" id="notification-lead" min="0" max="180" value="10"></label><label class="setting-row"><span><strong>Duration</strong><small>Seconds on screen</small></span><input type="number" id="notification-duration" min="2" max="60" value="8"></label><button class="secondary" id="test-notification">Test notification</button></div></div></article>
             <article class="panel wide limitation"><div class="limitation-icon">i</div><div><h3>Verified access boundary</h3><p>China#1 uses read-only access to exact supported clients. It does not connect directly to the game server, bypass Cloudflare, inspect credentials, inject code, or modify the client. Enemy fields absent from the received client state remain unavailable.</p></div></article>
           </div>
@@ -94,6 +125,9 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <script src="models/xp-tracker.js"></script>
+  <script src="models/dps-tracker.js"></script>
+  <script src="models/build-advisor.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace China1.Desktop;
 
@@ -15,6 +16,13 @@ public static class Program
             return;
         }
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+        app.DispatcherUnhandledException += (_, args) =>
+        {
+            CrashLog.Write("dispatcher", args.Exception);
+            if (args.Exception is not OutOfMemoryException) args.Handled = true;
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) => { CrashLog.Write("task", args.Exception); args.SetObserved(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => { if (args.ExceptionObject is Exception error) CrashLog.Write("process", error); };
         app.Run(new MainWindow());
         singleton.ReleaseMutex();
     }

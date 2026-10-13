@@ -4,7 +4,7 @@ China#1 is a new Windows companion for the Bless Reforged MU client. It keeps th
 
 The application is deliberately conservative: it reads only exact, analyzed client builds with `PROCESS_VM_READ` and `PROCESS_QUERY_LIMITED_INFORMATION`. It does not inject code, write game memory, extract credentials, or infer fields the client has not received.
 
-## Current review build
+## Current 0.2.0 review build
 
 The first China#1 review build provides:
 
@@ -15,6 +15,9 @@ The first China#1 review build provides:
 - explicit freshness and availability metadata for every observation group;
 - Enemy Info limits of 5, 10, 15, 20, or unlimited, with distance/DPS sorting and persistent collapse state;
 - event schedules, configurable desktop notification settings, diagnostics, and safe atomic settings storage;
+- persisted per-server boss kill history and interval/window countdowns from the supplied catalogue;
+- active-time XP and deduplicated damage sessions, with separate click-through native overlays;
+- formula-based build comparisons backed by automatic local stats, equipment combat fields, bonus stats, available points, and speed counters;
 - a pickup planner that identifies eligible filtered drops and records attempt state without claiming collection until disappearance is observed;
 - unsupported-state cards for data that cannot be proved, including enemy level, base attributes, SD, exact equipped inventory, final-hit attribution, skill names, and authoritative gear score;
 - an isolated character-preview surface that stays unavailable until a supported live appearance snapshot and authentic local assets are both present.
