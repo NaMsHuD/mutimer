@@ -1,5 +1,7 @@
 # Loot and minimap · 0.9.1
 
+Historical behavior for 0.9.1. Current viewport/range, terrain, diagnostics and pickup instructions are in [0.10.0 automatic gear and pickup](automatic-gear-and-pickup.md).
+
 Quest Helper, its navigation tab, calculations and quest observation callbacks are removed. Existing quest fields are left inert in old saved data so updating does not reset timers, filters, builds or overlays.
 
 ## Automatic pickup setup

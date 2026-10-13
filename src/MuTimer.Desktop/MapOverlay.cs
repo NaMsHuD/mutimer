@@ -87,7 +87,7 @@ public sealed class MapSurface : FrameworkElement
         var grid=new Pen(new SolidColorBrush(Color.FromArgb(26,185,203,213)),.5);for(int k=0;k<=256;k+=16){dc.DrawLine(grid,P(k,oy),P(k,oy+span));dc.DrawLine(grid,P(ox,k),P(ox+span,k));}
         if(active&&ShowMobs)foreach(var mob in observation.GetProperty("monsters").EnumerateArray())dc.DrawEllipse(mob.GetProperty("visible").GetBoolean()?new SolidColorBrush(Color.FromRgb(242,135,109)):Brushes.Gray,new Pen(new SolidColorBrush(Color.FromRgb(11,18,26)),1.2),P(mob.GetProperty("x").GetDouble(),mob.GetProperty("y").GetDouble()),2,2);
         if(active&&ShowLoot)foreach(var drop in observation.GetProperty("drops").EnumerateArray())if(drop.GetProperty("filter").ValueKind==JsonValueKind.String&&drop.TryGetProperty("selected",out var selected)&&selected.GetBoolean()){var p=drop.GetProperty("position");dc.DrawEllipse(Brushes.Gold,null,P(p.GetProperty("x").GetDouble(),p.GetProperty("y").GetDouble()),3,3);}
-        if(hero.ValueKind==JsonValueKind.Object){var p=P(cx,cy);dc.DrawEllipse(null,new Pen(Brushes.LightGreen,.8),p,1.5*scale,1.5*scale);dc.DrawEllipse(Brushes.LightGreen,new Pen(Brushes.White,1),p,4,4);}
+        if(hero.ValueKind==JsonValueKind.Object){var p=P(cx,cy);dc.DrawEllipse(null,new Pen(Brushes.LightGreen,.8),p,3*scale,3*scale);dc.DrawEllipse(Brushes.LightGreen,new Pen(Brushes.White,1),p,4,4);}
         var north=new FormattedText("N ↑",System.Globalization.CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),11,Brushes.LightGray,VisualTreeHelper.GetDpi(this).PixelsPerDip);dc.DrawText(north,new Point(size-30,6));
         dc.Pop();
     }

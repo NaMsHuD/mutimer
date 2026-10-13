@@ -25,7 +25,7 @@ public static class BlessMapNames
         if (BlessClientProfile.LiteralMaps.TryGetValue(map, out var literal)) return literal;
         if (!BlessClientProfile.MapTextIds.TryGetValue(map, out int key))
         {
-            if (map is < 0 or > 9) return null;
+            if (map is < 0 or > 127) return null;
             key = map + 30;
         }
         uint head = BlessMemoryParser.UInt32(read(BlessClientProfile.TextTree, 4), 0);
@@ -63,7 +63,7 @@ public sealed class BlessProcessClient : IDisposable
     private readonly Func<PickupOptions> pickupOptions;
     private readonly StationaryPickup pickup = new();
     private readonly Dictionary<int,string> itemNames=new();
-    private long lastWorld,lastLoot,stationarySince,lastPickup;
+    private long lastWorld,lastLoot,stationarySince,lastPickup,lastTerrain,terrainSince;
     private List<GroundDrop> cachedDrops=new();
     private bool cachedLootReadable;
     private PickupDecision cachedDecision=new("off");
@@ -75,6 +75,7 @@ public sealed class BlessProcessClient : IDisposable
     private bool pickupFaulted;
     private object? pickupAttempt;
     private string? pickupReadError;
+    private PickupViewport? pickupViewport;
     public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null,Func<PickupOptions>? pickupOptions=null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2);this.pickupOptions=pickupOptions??(()=>new(false,new HashSet<string>())); }
 
     public static object[] Discover()
@@ -126,6 +127,7 @@ public sealed class BlessProcessClient : IDisposable
         {
             var clock = Stopwatch.GetTimestamp();
             var globals = ReadGlobals();
+            ServerObservation? selectedServer=null;try{selectedServer=ServerParser.Read(Read);}catch(Exception e)when(e is Win32Exception or InvalidDataException){}
             var monsters = new List<MonsterObservation>(); string? mapName = null; bool worldSession = false;
             if (globals.Scene == BlessClientProfile.WorldScene && BlessMapNames.ValidPointer(globals.Table) && globals.Hero >= globals.Table &&
                 globals.Hero < globals.Table + BlessClientProfile.TableSize && (globals.Hero - globals.Table) % BlessClientProfile.CharacterSize == 0)
@@ -140,6 +142,7 @@ public sealed class BlessProcessClient : IDisposable
                     if (!mapNames.TryGetValue(globals.Map, out mapName))
                     {
                         mapName = BlessMapNames.Resolve(globals.Map, Read);
+                        if(mapName!=BlessMapNames.Resolve(globals.Map,Read))mapName=null;
                         if (mapName is not null) mapNames[globals.Map] = mapName;
                     }
                     monsters = BlessMemoryParser.ParseStable(first, second);
@@ -149,8 +152,9 @@ public sealed class BlessProcessClient : IDisposable
             long tick = (long)(Stopwatch.GetTimestamp() * (1000.0 / Stopwatch.Frequency));
             // Include the hero's object key so a same-map character change invalidates the baseline.
             ulong session = !worldSession ? 0 : (ulong)globals.Hero << 16;
+            if(session!=0&&selectedServer is not null)session|=(ulong)(1+selectedServer.Group*20+selectedServer.Index)<<48;
             if (session != 0) session |= BinaryPrimitives.ReadUInt16LittleEndian(second.AsSpan(checked((int)(globals.Hero - globals.Table)) + BlessClientProfile.Key, 2));
-            PlayerObservation? player = null; ObservedStats? stats = null; BonusSnapshot? bonuses = null; var publicNotices = new List<string>();
+            PlayerObservation? player = null; ObservedStats? stats = null; BonusSnapshot? bonuses = null; IReadOnlySet<int>? activeBuffs=null;EquipmentSnapshot? equipment=null;string? equipmentError=null; var publicNotices = new List<string>();
             var points = new List<DamagePoint>(); var targets = new List<CombatTarget>(); bool pointsReady=false;
             if (session != 0)
             {
@@ -162,6 +166,8 @@ public sealed class BlessProcessClient : IDisposable
                         stats = CombatParser.Stats(Read(attributes + 0x1c, 64), Read(attributes + 0x1c, 64));
                         if (attributes != BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer,4),0)) { player=null;stats=null; }
                     }
+                    if(tick-lastPlayerPublish>=1000){try{activeBuffs=ActiveBuffParser.Read(first,second,checked((int)(globals.Hero-globals.Table)),Read);}catch(Exception e)when(e is Win32Exception or InvalidDataException){}}
+                    if(player is not null&&stats is not null&&tick-lastPlayerPublish>=1000){try{equipment=EquipmentParser.Read(Read,attributes);}catch(Exception e)when(e is Win32Exception or InvalidDataException){equipmentError=e.Message;}}
                     if (player is not null && BlessMapNames.ValidPointer(attributes))
                     {
                         try
@@ -194,7 +200,7 @@ public sealed class BlessProcessClient : IDisposable
                 catch (Exception error) when (error is Win32Exception or InvalidDataException) { }
             }
             var sampledGlobals = ReadGlobals();
-            if (globals != sampledGlobals) { player = null; stats = null; bonuses = null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
+            if (globals != sampledGlobals) { player = null; stats = null; bonuses = null;equipment=null;activeBuffs=null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
             int selection=combatSelection();
             var gameTarget=session==0?null:CombatParser.CurrentTarget(first,second,checked((int)(globals.Hero-globals.Table)),monsters,targets);
             CombatTarget? focused=selection>=0?targets.FirstOrDefault(item=>item.Id==selection):gameTarget;
@@ -210,44 +216,46 @@ public sealed class BlessProcessClient : IDisposable
             if (tick - lastPlayerPublish >= 1000)
             {
                 publish(new { type = "playerObservation", player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, level = player.Level, xp = player.Experience,
-                    next_xp = player.NextExperience, session = session.ToString("X16"), bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=false }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, world_active = session != 0, map = globals.Map, map_name = mapName, at = observedAt });
+                    next_xp = player.NextExperience, session = session.ToString("X16"), equipment=equipment?.Wire(),equipment_error=equipmentError,active_buffs=activeBuffs?.Order().ToArray(),bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values,active=activeBuffs is not null&&ActiveBuffParser.SourceIds.TryGetValue(source.Id,out int buffId)&&activeBuffs.Contains(buffId),active_verified=activeBuffs is not null}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=activeBuffs is not null }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, world_active = session != 0, server=selectedServer?.Wire(),map = globals.Map, map_name = mapName, at = observedAt });
+                publish(new {type="opponentObservation",world_active=session!=0,server=selectedServer?.Wire(),map=globals.Map,map_name=mapName,at=observedAt,players=session==0?Array.Empty<object>():OpponentParser.Read(first,second,checked((int)(globals.Hero-globals.Table))).Select(item=>item.Wire()).ToArray(),sd_verified=false,resource_freshness_verified=false});
                 lastPlayerPublish = tick;
             }
             foreach (string text in noticeTracker.Observe(session == 0 ? null : session.ToString("X16"), publicNotices, tick))
             {
                 var fact = noticeParser.Parse(text); if (fact is null) continue;
                 publish(new { type = "publicNotice", id = "notice:" + noticeSession + ":" + ++noticeSequence, kind = fact.Kind, name = fact.Name, map = fact.Map,
-                    phase = fact.Phase, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+                    phase = fact.Phase, server=selectedServer?.Wire(),at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
             }
             var batch = tracker.Observe(globals.Scene, globals.Map, mapName, session, activeView, monsters, tick, DateTimeOffset.UtcNow);
             deathCount += batch.DeathCount;
-            if (batch.Events.Count != 0) publish(new { type = "clientEvents", payload = new { events = batch.Events } });
-            publish(new { type = "clientSnapshot", payload = batch.Snapshot });
+            if (batch.Events.Count != 0) publish(new { type = "clientEvents",server=selectedServer?.Wire(), payload = new { events = batch.Events } });
+            publish(new { type = "clientSnapshot",server=selectedServer?.Wire(), payload = batch.Snapshot });
             if(tick-lastWorld>=100)
             {
-                await ObserveWorld(pid,globals,session,mapName,monsters,activeView,tick,cancellation);
+                await ObserveWorld(pid,globals,session,mapName,monsters,activeView,tick,selectedServer,cancellation);
                 lastWorld=tick;
             }
             if (tick - lastStatus >= 2000)
             {
                 publish(new { type = "clientStatus", status = "connected", message = mapName is null ? "Waiting for a readable world session · no kills inferred" :
-                    $"{mapName} · {monsters.Count} nearby monsters · {deathCount} death transitions observed · local view coverage" });
+                    $"{mapName} · {selectedServer?.Realm} {selectedServer?.Label} · {monsters.Count} nearby monsters · {deathCount} death transitions observed · local view coverage" });
                 lastStatus = tick;
             }
             var elapsed = Stopwatch.GetElapsedTime(clock);
             await Task.Delay(elapsed < TimeSpan.FromMilliseconds(100) ? TimeSpan.FromMilliseconds(100) - elapsed : TimeSpan.FromMilliseconds(1), cancellation);
         }
     }
-    private async Task ObserveWorld(int pid,(uint Table,uint Hero,int Map,int Scene) globals,ulong session,string? mapName,IReadOnlyList<MonsterObservation> monsters,bool active,long tick,CancellationToken token)
+    private async Task ObserveWorld(int pid,(uint Table,uint Hero,int Map,int Scene) globals,ulong session,string? mapName,IReadOnlyList<MonsterObservation> monsters,bool active,long tick,ServerObservation? server,CancellationToken token)
     {
         string? context=session==0?null:$"{session}:{globals.Map}";
-        if(context!=terrainContext){terrainContext=context;terrainFlags=null;lastPosition=null;stationarySince=tick;itemNames.Clear();cachedDrops.Clear();cachedLootReadable=false;cachedDecision=new("off");lastLoot=0;pickupAttempt=null;pickupReadError=null;}
-        WorldPoint? hero=session==0?null:WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table)));
-        if(hero is null||lastPosition is null||hero.Distance(lastPosition)>1)stationarySince=tick;
+        if(context!=terrainContext){terrainContext=context;terrainFlags=null;terrainSince=tick;lastTerrain=0;lastPosition=null;stationarySince=tick;itemNames.Clear();cachedDrops.Clear();cachedLootReadable=false;cachedDecision=new("off");lastLoot=0;pickupAttempt=null;pickupReadError=null;pickupViewport=null;}
+        WorldPoint? hero=session==0?null:WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table)),false);
+        bool stableHorizontal=session!=0&&WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table))) is not null;
+        if(!stableHorizontal||hero is null||lastPosition is null||hero.HorizontalDistance(lastPosition)>1)stationarySince=tick;
         lastPosition=hero;
-        if(session!=0&&terrainFlags is null)
+        if(session!=0&&tick-terrainSince>=800&&tick-lastTerrain>=1000)
         {
-            try {var a=Read(WorldParser.Terrain,WorldParser.TerrainSize);var b=Read(WorldParser.Terrain,WorldParser.TerrainSize);if(globals==ReadGlobals())terrainFlags=WorldParser.TerrainFlags(a,b);}
+            try {lastTerrain=tick;var a=Read(WorldParser.Terrain,WorldParser.TerrainSize);var b=Read(WorldParser.Terrain,WorldParser.TerrainSize);var flags=WorldParser.TerrainFlags(a,b);if(globals==ReadGlobals()&&flags is not null&&(terrainFlags is null||!flags.AsSpan().SequenceEqual(terrainFlags)))terrainFlags=flags;}
             catch(Exception e)when(e is Win32Exception or InvalidDataException){}
         }
         var drops=cachedDrops;bool readable=cachedLootReadable;
@@ -267,8 +275,9 @@ public sealed class BlessProcessClient : IDisposable
                         bool builtinOff=!options.Armed||StationaryPickup.BuiltinOff(Read);
                         bool focused=options.Armed&&StationaryPickup.ChatFocused(Read,pid);
                         bool busy=options.Armed&&BlessMemoryParser.Int32(Read(WorldParser.PendingPickup,4),0)!=-1;
-                        decision=ValuableItems.Decide(options,hero,drops,active&&(!options.Armed||StationaryPickup.Foreground(Read,pid)),tick-stationarySince>=800,builtinOff,focused,busy,options.Armed&&StationaryPickup.UserKeyHeld());
-                        if(decision.Status=="ready"&&!StationaryPickup.MouseInWorld(Read))decision=new("mouse-outside",decision.Drop);
+                        decision=ValuableItems.Decide(options,hero,drops,active&&(!options.Armed||StationaryPickup.Foreground(Read,pid)),stableHorizontal&&tick-stationarySince>=800,builtinOff,focused,busy,options.Armed&&StationaryPickup.UserKeyHeld());
+                        if(options.Armed&&active)pickupViewport=PickupViewport.Read(Read);
+                        if(decision.Status=="ready"&&pickupViewport?.AllowsSpace!=true)decision=new("mouse-outside",decision.Drop);
                         if(decision.Status=="ready"&&!pickupFaulted&&tick-lastPickup>=800)
                         {
                             var spaceProof=Convert.FromHexString("6a01c6406b0153ff3564287c07893d94005b08c605cfda590801e818002300a164287c07c6406b00c605cfda590800");
@@ -282,7 +291,7 @@ public sealed class BlessProcessClient : IDisposable
                             {
                                 var freshHero=WorldParser.Hero(Read(globals.Hero,BlessClientProfile.CharacterSize),Read(globals.Hero,BlessClientProfile.CharacterSize),0);
                                 var freshDrops=WorldParser.Ground(Read(WorldParser.Drops,WorldParser.DropTableSize),Read(WorldParser.Drops,WorldParser.DropTableSize),Name);
-                                var freshDecision=ValuableItems.Decide(options,freshHero,freshDrops,ActiveView(pid),freshHero is not null&&hero.Distance(freshHero)<=1,true,false,false,StationaryPickup.UserKeyHeld());
+                                var freshDecision=ValuableItems.Decide(options,freshHero,freshDrops,ActiveView(pid),freshHero is not null&&hero.HorizontalDistance(freshHero)<=1,true,false,false,StationaryPickup.UserKeyHeld());
                                 if(freshDecision.Status=="ready"&&freshDecision.Drop==decision.Drop&&ReferenceEquals(options,pickupOptions())&&globals==ReadGlobals()&&StationaryPickup.BuiltinOff(Read)&&!StationaryPickup.ChatFocused(Read,pid)&&BlessMemoryParser.Int32(Read(WorldParser.PendingPickup,4),0)==-1)
                                 {
                                     try {
@@ -299,15 +308,16 @@ public sealed class BlessProcessClient : IDisposable
             }
             cachedDrops=drops;cachedLootReadable=readable;cachedDecision=decision;
         }
-        if(globals!=ReadGlobals()){hero=null;drops.Clear();readable=false;terrainFlags=null;decision=new(options.Armed?"world-change":"off");}
+        bool coherent=globals==ReadGlobals();
+        if(!coherent){hero=null;drops.Clear();readable=false;terrainFlags=null;decision=new(options.Armed?"world-change":"off");}
         bool terrainChanged=context!=publishedContext||!ReferenceEquals(terrainFlags,publishedTerrain);
         publishedContext=context;publishedTerrain=terrainFlags;
         var mapHero=session==0?null:WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table)),false);
         if(globals!=ReadGlobals())mapHero=null;
-        publish(new {type="worldObservation",active=session!=0,session=session.ToString("X16"),map_id=globals.Map,map_name=mapName,hero=mapHero?.TileWire(),terrain_changed=terrainChanged,terrain=terrainChanged&&terrainFlags is not null?Convert.ToBase64String(terrainFlags):null,
-            monsters=monsters.Where(m=>m.Alive&&m.HasPosition).Select(m=>new {name=m.Name,x=m.X+0.5,y=m.Y+0.5,visible=m.Visible}).ToArray(),
+        publish(new {type="worldObservation",active=session!=0&&coherent,server=server?.Wire(),session=session.ToString("X16"),map_id=globals.Map,map_name=mapName,hero=mapHero?.TileWire(),terrain_changed=terrainChanged,terrain=terrainChanged&&terrainFlags is not null?Convert.ToBase64String(terrainFlags):null,
+            monsters=monsters.Where(m=>coherent&&m.Alive&&m.HasPosition).Select(m=>new {name=m.Name,x=m.X+0.5,y=m.Y+0.5,visible=m.Visible}).ToArray(),
             drops=readable?drops.Where(d=>d.Visible).Select(d=>d.Wire(hero,options.Filters)).ToArray():Array.Empty<object>(),loot_readable=readable,
-            pickup=new {status=decision.Status,item=decision.Drop?.Wire(hero),last_attempt=pickupAttempt,read_error=pickupReadError}});
+            pickup=new {status=decision.Status,item=decision.Drop?.Wire(hero),last_attempt=pickupAttempt,read_error=pickupReadError,stationary_ms=tick-stationarySince,hero_readable=hero is not null,position=hero is null?null:new {x=hero.X,y=hero.Y,z=hero.Z},viewport=pickupViewport is null?null:new {width=pickupViewport.Width,x=pickupViewport.X,y=pickupViewport.Y,verified=pickupViewport.Verified}},in_foreground=active});
     }
     private (uint Table, uint Hero, int Map, int Scene) ReadGlobals()
     {

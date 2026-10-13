@@ -58,7 +58,8 @@ public sealed class EventSchedule
 
 public static class NotificationWave
 {
-    public static void Validate(ReadOnlySpan<byte> data)
+    public static void Validate(ReadOnlySpan<byte> data)=>Duration(data);
+    public static double Duration(ReadOnlySpan<byte> data)
     {
         if (data.Length is < 44 or > 10485760 || !data[..4].SequenceEqual("RIFF"u8) || !data.Slice(8, 4).SequenceEqual("WAVE"u8))
             throw new InvalidDataException("Choose a PCM WAV notification sound (up to 30 seconds and 10 MB).");
@@ -84,5 +85,6 @@ public static class NotificationWave
         }
         if (!format || byteRate == 0 || audioBytes == 0 || audioBytes / (double)byteRate > 30)
             throw new InvalidDataException("Choose a WAV notification sound no longer than 30 seconds.");
+        return audioBytes/(double)byteRate;
     }
 }

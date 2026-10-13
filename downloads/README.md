@@ -1,12 +1,12 @@
 # MuTimer downloads
 
-**Latest: 0.9.1 — clearer/faster minimap, Quest Helper removed and automatic pickup diagnostics.**
+**Latest: 0.11.0 — compact charcoal/violet menu, animated controls, tool search and rotatable 3D character preview.**
 
-- **MuTimer-0.9.1-windows-x64.zip**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
-- **MuTimer-0.9.1-source.zip**: source, documentation, formula catalogue, logo assets and regression checks.
+- **[MuTimer-0.11.0-windows-x64.zip](https://github.com/NaMsHuD/mutimer/releases/download/v0.11.0/MuTimer-0.11.0-windows-x64.zip)**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
+- **[MuTimer-0.11.0-source.zip](https://github.com/NaMsHuD/mutimer/releases/download/v0.11.0/MuTimer-0.11.0-source.zip)**: supplied 0.11.0 source, documentation, formula catalogue, logo assets and regression checks.
 - **SHA256SUMS.txt**: checksums for all retained packages.
 
-Sign in to GitHub with access to this private repository. Open the Windows ZIP and choose **Download raw file** or **View raw**.
+Sign in to GitHub with access to this private repository. Use the [0.11.0 release downloads](https://github.com/NaMsHuD/mutimer/releases/tag/v0.11.0), or open a ZIP in this directory and choose **Download raw file** or **View raw**.
 
 Existing valid timers load automatically. If storage is blocked, Settings shows the actual reason. Try **Use saved backup** first. **Archive files and start fresh** creates an empty active state after copying both original state files into a Recovery folder; it resets active timers and favorites while keeping their original files. See [storage recovery](../docs/storage-recovery.md).
 
@@ -27,3 +27,5 @@ Version 0.8.1 defaults to nearby-mob capture on all readable maps. Current-targe
 Version 0.8.2 identifies Dungeon by its native map ID and preserves stable death states even when coordinates are unreadable. Pending part selection is visible in Mobs/History. After a missed kill, expand **Settings → Dungeon observations → Copy Dungeon diagnostics** and send the report before stopping the watcher. Actual Bless Dungeon 1/2 regions remain unverified; deployed World2/Gate/MoveReq assets or verified spawn coordinates are still needed. See [Dungeon detection](../docs/dungeon-detection.md).
 
 Version 0.9.1 removes the Quest Helper and improves minimap rendering and update cadence. With the game's auto pickup off, enable the app's Loot picker once per connection and return to the game with the pointer over the left part of its world view. The app sends Space automatically, with key/pickup-request diagnostics. The game's first-drop order can still block valuables; this is not an item-specific pickup API. See [setup and limits](../docs/loot-and-minimap.md). Live Windows/Bless pickup acceptance and overlay behavior remain untested.
+
+Version 0.11.0 also includes the 0.10.0/0.10.1 gear and active-buff observations, Main/Sub1/Sub2 timer separation, four individual WAV/MP3 imports, refreshed minimap context and dark Windows title bar. Its 3D preview supports orbit, zoom, class selection and local OBJ import; the included model is an illustrative mannequin. See [menu and character preview](../docs/menu-and-character-preview.md) and [automatic gear and pickup](../docs/automatic-gear-and-pickup.md). Windows cross-publish and regression checks passed. Live Windows/Bless behavior remains untested; selective pickup and exact Dungeon part assignment remain incomplete.

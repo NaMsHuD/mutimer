@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
- let connected=false,armed=false,world=null,worldAt=0,mapImage=null,mapSource=null,mapContext=null,mapEdges=null;
+ let connected=false,armed=false,world=null,worldAt=0,mapImage=null,mapSource=null,mapContext=null,mapEdges=null,lastForeground=null,foregroundHistory=[];
  const s=()=>state.helperSettings,num=v=>Number.isFinite(v)?new Intl.NumberFormat(state.settings.language==='ru'?'ru-RU':'en-GB',{maximumFractionDigits:1}).format(v):'—';
  function change(mutator){if(!ready||blocked||!storageReady)return;const next=clone(s());mutator(next);try{CompanionSettings.validate(next);state.helperSettings=next;save();load();}catch(error){toast(error.message);load();}}
  function load(){
@@ -20,14 +20,16 @@
  for(const [id,key]of [['map-size','size'],['map-zoom','zoom'],['map-opacity','opacity']])$(id).onchange=e=>change(next=>next.minimap[key]=Number(e.target.value));
  $('map-reset').onclick=()=>{change(next=>{next.minimap.x=null;next.minimap.y=null;});if(bridge)send({type:'resetOverlayPosition',kind:'map'});};
  $('copy-pickup-diagnostics').onclick=async()=>{
-   const text=JSON.stringify({version:'0.9.1',connected,armed,observation_age_ms:worldAt?Date.now()-worldAt:null,selected_filters:s().lootFilters,world:world?{...world,terrain:world.terrain?'available':null,monsters:world.monsters.slice(0,80),drops:world.drops.slice(0,80)}:null},null,2);
+   const compact=w=>w?{...w,terrain:w.terrain?'available':null,drop_count:w.drops.length,monsters:w.monsters.slice(0,80),drops:w.drops.slice(0,80)}:null;
+   const text=JSON.stringify({version:'0.11.0',connected,armed,observation_age_ms:worldAt?Date.now()-worldAt:null,selected_filters:s().lootFilters,world:compact(world),last_foreground:lastForeground?{observed_at:lastForeground.at,age_ms:Date.now()-lastForeground.at,world:compact(lastForeground.world)}:null,foreground_history:foregroundHistory},null,2);
    try{if(bridge)send({type:'copyText',text});else await navigator.clipboard.writeText(text);toast('Pickup diagnostics copied');}catch{toast('Could not copy summary');}
  };
- const pickupText={off:'Pickup is off.',background:'Paused: game is not in the foreground.',moving:'Paused: stand still before pickup.', 'builtin-picker':'Switch off the built-in autoclicker pickup setting.', 'user-input':'Paused while typing or holding Space / a modifier.', 'waiting-server':'Waiting for the previous pickup response.', 'no-drop':'No visible nearby drops.', 'outside-reach':'First Space target is outside the 1.5-tile pickup range.', 'blocked-item':'Blocked by an unselected first drop.',ready:'Selected valuable is in pickup range.',requested:'Client registered Space; inventory acquisition is not confirmed.', 'request-observed':'Client pickup request observed; awaiting the game result.', 'key-not-seen':'Windows accepted Space, but no client key transition was observed.', 'mouse-outside':'Paused: keep the pointer over the left part of the game world.',unreadable:'Ground items are not reliably readable.', 'world-change':'Paused: map or character changed.', 'input-failed':'Pickup input failed; automation stopped.'};
+ const pickupText={off:'Pickup is off.',background:'Paused: game is not in the foreground.',moving:'Paused: stand still before pickup.', 'builtin-picker':'Switch off the built-in autoclicker pickup setting.', 'user-input':'Paused while typing or holding Space / a modifier.', 'waiting-server':'Waiting for the previous pickup response.', 'no-drop':'No visible nearby drops.', 'outside-reach':'First Space target is outside the 3-tile Space pickup range.', 'blocked-item':'Blocked by an unselected first drop.',ready:'Selected valuable is in pickup range.',requested:'Client registered Space; inventory acquisition is not confirmed.', 'request-observed':'Client pickup request observed; awaiting the game result.', 'key-not-seen':'Windows accepted Space, but no client key transition was observed.', 'mouse-outside':'Paused: keep the pointer over the playable game world.',unreadable:'Ground items are not reliably readable.', 'world-change':'Paused: map or character changed.', 'input-failed':'Pickup input failed; automation stopped.'};
  function renderLoot(){
   const current=world&&Date.now()-worldAt<=3000?world:null,item=current?.pickup?.item;
   $('pickup-status').textContent=!connected?'Start watching the game to enable pickup.':!armed?'Pickup is off.':!current?'Waiting for a current ground-item observation.':`${pickupText[current.pickup?.status]||'Waiting for ground items.'}${item?` ${item.name||'Item #'+item.type}${item.level?' +'+item.level:''} · ${num(item.distance)} tiles`:''}`;
   const attempt=current?.pickup?.last_attempt;$('pickup-attempt').textContent=attempt?`${attempt.time} · ${attempt.request_observed?'Client pickup request observed; awaiting the game result.':attempt.key_observed?'Client registered Space; inventory acquisition is not confirmed.':'Windows accepted Space, but no client key transition was observed.'}`:'';
+  $('pickup-foreground').textContent=lastForeground?`Last foreground game status: ${pickupText[lastForeground.world.pickup?.status]||''} · ${lastForeground.world.drops.length} visible drops · ${Math.floor((Date.now()-lastForeground.at)/1000)}s ago`:'Return to the game to capture a foreground pickup observation.';
   $('loot-nearby').innerHTML=current?.loot_readable&&current.drops.length?`<table class="compact-table"><thead><tr><th>Item</th><th>Distance</th><th>Filter</th></tr></thead><tbody>${current.drops.filter(item=>item.distance<3).slice(0,60).map(item=>`<tr><td data-no-i18n>${escaped(item.name||'Item #'+item.type)}${item.level?' +'+item.level:''}</td><td>${num(item.distance)} tiles</td><td>${item.filter&&s().lootFilters.includes(item.filter)?'Selected':'Not selected'}</td></tr>`).join('')}</tbody></table>`:'<p class="setting-description">No readable nearby drops.</p>';
  }
  function drawMap(){
@@ -41,13 +43,15 @@
   const dot=(x,y,color,r)=>{const p=project(x,y);c.fillStyle=color;c.strokeStyle='#0b121a';c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,r,0,2*Math.PI);c.fill();c.stroke();};
   if(current&&m.showMobs)for(const mob of current.monsters)dot(mob.x,mob.y,mob.visible?'#f2876d':'#89939b',2.5);
   if(current&&m.showLoot)for(const drop of current.drops)if(drop.filter&&s().lootFilters.includes(drop.filter))dot(drop.position.x,drop.position.y,'#edc870',3);
-  if(hero){dot(hero.x,hero.y,'#b3e2cc',4);const p=project(hero.x,hero.y);c.strokeStyle='#b3e2cc';c.beginPath();c.arc(p.x,p.y,1.5*size/view.span,0,Math.PI*2);c.stroke();}
+  if(hero){dot(hero.x,hero.y,'#b3e2cc',4);const p=project(hero.x,hero.y);c.strokeStyle='#b3e2cc';c.beginPath();c.arc(p.x,p.y,3*size/view.span,0,Math.PI*2);c.stroke();}
   c.fillStyle='#d6e5e8';c.font='600 11px system-ui';c.fillText('N ↑',size-30,18);
   $('map-status').textContent=!current?'Connect the game to show the map.':`${current.map_name||'Map '+current.map_id} · ${hero?'X '+Math.floor(hero.x)+', Y '+Math.floor(hero.y):'Position unavailable'} · ${mapImage?'Observed game terrain':'Terrain unavailable; showing coordinates only'}`;
  }
  function render(){if(!s())return;if(!$('loot-page').hidden)renderLoot();if(!$('map-page').hidden)drawMap();}
- window.MuHelpers={load,render,connected:value=>{connected=value;if(!value){armed=false;world=null;mapImage=null;mapSource=null;mapContext=null;mapEdges=null;}$('pickup-arm').disabled=!bridge||!connected||blocked||!storageReady;$('pickup-arm').checked=armed;render();},pickupState:value=>{armed=Boolean(value);load();},world:message=>{
+ window.MuHelpers={load,render,connected:value=>{connected=value;if(!value){armed=false;world=null;mapImage=null;mapSource=null;mapContext=null;mapEdges=null;lastForeground=null;foregroundHistory=[];}$('pickup-arm').disabled=!bridge||!connected||blocked||!storageReady;$('pickup-arm').checked=armed;render();},pickupState:value=>{armed=Boolean(value);load();},world:message=>{
    world=message;worldAt=Date.now();
+   if(message.in_foreground===true){lastForeground={at:worldAt,world:message};const sample={at:worldAt,status:message.pickup?.status,drop_count:message.drops.length,item:message.pickup?.item||null,read_error:message.pickup?.read_error||null};if(!foregroundHistory.length||foregroundHistory.at(-1).status!==sample.status||foregroundHistory.at(-1).drop_count!==sample.drop_count||JSON.stringify(foregroundHistory.at(-1).item)!==JSON.stringify(sample.item)){foregroundHistory.push(sample);if(foregroundHistory.length>20)foregroundHistory.shift();}}
+
    const context=message.active?`${message.session||''}:${message.map_id}`:null;
    if(context!==mapContext){mapContext=context;mapImage=null;mapSource=null;mapEdges=null;}
    const changed=message.terrain_changed??true;

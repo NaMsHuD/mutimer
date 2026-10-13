@@ -9,6 +9,7 @@ namespace MuTimer;
 
 public sealed record WorldPoint(float X, float Y, float Z)
 {
+    public double HorizontalDistance(WorldPoint p)=>Math.Sqrt(Math.Pow(X-p.X,2)+Math.Pow(Y-p.Y,2));
     public double Distance(WorldPoint p) => Math.Sqrt(Math.Pow(X-p.X,2)+Math.Pow(Y-p.Y,2)+Math.Pow(Z-p.Z,2));
     public object TileWire() => new { x=X/100.0, y=Y/100.0 };
 }
@@ -49,7 +50,6 @@ public static class ValuableItems
         // Space for the next item: that would collect an unselected item.
         var first=drops.OrderBy(drop=>drop.Slot).FirstOrDefault(drop=>drop.Visible&&hero.Distance(drop.Position)<300);
         if(first is null)return new("no-drop");
-        if(hero.Distance(first.Position)>150)return new("outside-reach",first);
         string? filter=Match(first.Name,first.Level);
         if(filter is null||!options.Filters.Contains(filter))return new("blocked-item",first);
         return new("ready",first);
@@ -71,7 +71,7 @@ public static class WorldParser
     {
         if(offset<0||offset+BlessClientProfile.CharacterSize>a.Length||b.Length!=a.Length)return null;
         a=a.Slice(offset,BlessClientProfile.CharacterSize);b=b.Slice(offset,BlessClientProfile.CharacterSize);
-        if(a[BlessClientProfile.Live]!=1||b[BlessClientProfile.Live]!=1||F(a,0x34)!=0||F(b,0x34)!=0||!a.Slice(BlessClientProfile.Key,2).SequenceEqual(b.Slice(BlessClientProfile.Key,2))||!a.Slice(BlessClientProfile.Name,32).SequenceEqual(b.Slice(BlessClientProfile.Name,32))||(requireStationary&&!a.Slice(0x40c,12).SequenceEqual(b.Slice(0x40c,12))))return null;
+        if(a[BlessClientProfile.Live]!=1||b[BlessClientProfile.Live]!=1||F(a,0x34)!=0||F(b,0x34)!=0||!a.Slice(BlessClientProfile.Key,2).SequenceEqual(b.Slice(BlessClientProfile.Key,2))||!a.Slice(BlessClientProfile.Name,32).SequenceEqual(b.Slice(BlessClientProfile.Name,32))||(requireStationary&&(!a.Slice(BlessClientProfile.TileX,8).SequenceEqual(b.Slice(BlessClientProfile.TileX,8))||!a.Slice(0x40c,8).SequenceEqual(b.Slice(0x40c,8)))))return null;
         var point=Point(b,0x40c);int x=BlessMemoryParser.Int32(b,BlessClientProfile.TileX),y=BlessMemoryParser.Int32(b,BlessClientProfile.TileY);
         return point is not null&&x is >=0 and <=255&&y is >=0 and <=255&&Math.Abs(point.X-(x+0.5f)*100)<=100&&Math.Abs(point.Y-(y+0.5f)*100)<=100?point:null;
     }

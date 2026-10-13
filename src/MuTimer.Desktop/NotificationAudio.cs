@@ -6,9 +6,10 @@ namespace MuTimer;
 
 public static class NotificationAudio
 {
-    public static void Validate(ReadOnlySpan<byte> bytes, string extension)
+    public static void Validate(ReadOnlySpan<byte> bytes,string extension)=>Duration(bytes,extension);
+    public static double Duration(ReadOnlySpan<byte> bytes, string extension)
     {
-        if (extension == ".wav") { NotificationWave.Validate(bytes); return; }
+        if (extension == ".wav") { return NotificationWave.Duration(bytes); }
         if (extension != ".mp3" || bytes.Length is < 8 or > 10485760)
             throw new InvalidDataException("Choose a WAV or MP3 alert, up to 30 seconds and 10 MB.");
         int offset = 0, frames = 0; double seconds = 0;
@@ -42,5 +43,6 @@ public static class NotificationAudio
             offset += size; frames++;
         }
         if (frames < 2) throw new InvalidDataException("The MP3 contains too little audio.");
+        return seconds;
     }
 }
