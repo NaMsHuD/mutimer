@@ -1,8 +1,10 @@
 # MuTimer downloads
 
-**0.13.0 review packages:** [Windows ZIP](MuTimer-0.13.0-windows-x64.zip) · [source ZIP](MuTimer-0.13.0-source.zip). These are on the review branch; the published release remains 0.11.0. Read the [client guide and limits](../docs/client-0.13.0.md) and [delivery evidence](../docs/delivery-0.13.0.md) before live testing. Previous 0.12.0/0.12.1 review packages remain available.
+**Latest: 0.13.1 — updated Bless client profile and local compatibility check.** [Windows ZIP](MuTimer-0.13.1-windows-x64.zip) · [source ZIP](MuTimer-0.13.1-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. The app checks the installed game locally and shows an update-required screen if its memory layout changes. See [compatibility and test limits](../docs/client-0.13.1.md). Live Windows gameplay still needs verification.
 
-**Latest: 0.11.0 — compact charcoal/violet menu, animated controls, tool search and rotatable 3D character preview.**
+**0.13.0 review packages:** [Windows ZIP](MuTimer-0.13.0-windows-x64.zip) · [source ZIP](MuTimer-0.13.0-source.zip). Read the [client guide and limits](../docs/client-0.13.0.md) and [delivery evidence](../docs/delivery-0.13.0.md) before live testing. Previous 0.12.0/0.12.1 review packages remain available.
+
+**Earlier 0.11.0 — compact charcoal/violet menu, animated controls, tool search and rotatable 3D character preview.**
 
 - **[MuTimer-0.11.0-windows-x64.zip](https://github.com/NaMsHuD/mutimer/blob/v0.11.0/downloads/MuTimer-0.11.0-windows-x64.zip)**: Windows 11 app. Quit the older app from its tray, extract the entire ZIP into a new folder, and open MuTimer.exe. Includes .NET; requires Edge WebView2 Runtime.
 - **[MuTimer-0.11.0-source.zip](https://github.com/NaMsHuD/mutimer/blob/v0.11.0/downloads/MuTimer-0.11.0-source.zip)**: supplied 0.11.0 source, documentation, formula catalogue, logo assets and regression checks.
