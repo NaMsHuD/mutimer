@@ -1,0 +1,2 @@
+7d15e0151d528bfc5423670262d816df6cf28fc041b659a113e6ae3dc51dda58  MuTimer-nearby-experimental-windows-x64.zip
+742b2b2d87dce5deb96cfea71bdd61f6da8eaae0a866700c2119f20459a2b294  MuTimer-NetworkDiagnostic-experimental-win-x64.zip
