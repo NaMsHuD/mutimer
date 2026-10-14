@@ -203,6 +203,7 @@ public sealed class DesktopPopup : Window
     private readonly bool preview;
     private readonly Action<double,double,string> moved;
     private readonly int messageLength;private readonly bool detailed,persistent;
+    private readonly TextBlock heading,text;
     private JsonElement state;
     private bool force,animating;
     public DesktopPopup(string title,string message,bool preview,JsonElement state,Action<double,double,string> moved,bool detailed=false,bool persistent=false)
@@ -212,8 +213,8 @@ public sealed class DesktopPopup : Window
         surface=new Border{CornerRadius=new CornerRadius(13),BorderThickness=new Thickness(1),Padding=new Thickness(19),Margin=new Thickness(10),RenderTransform=new TranslateTransform()};Content=surface;
         var stack=new StackPanel();surface.Child=stack;var head=new DockPanel{LastChildFill=true};stack.Children.Add(head);
         var close=new Button{Content="×",Background=Brushes.Transparent,Foreground=Brushes.White,BorderThickness=new Thickness(0),Width=25,Focusable=false};DockPanel.SetDock(close,Dock.Right);head.Children.Add(close);close.PreviewMouseLeftButtonDown+=(_,e)=>{e.Handled=true;ForceClose();};
-        var heading=new TextBlock{Text=title,Foreground=Brushes.White,FontSize=13,FontWeight=FontWeights.SemiBold};head.Children.Add(heading);
-        var text=new TextBlock{Text=message,Foreground=new SolidColorBrush(Color.FromRgb(215,216,231)),FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,12,0,0)};if(detailed)stack.Children.Add(new ScrollViewer{Content=text,MaxHeight=290,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});else stack.Children.Add(text);
+        heading=new TextBlock{Text=title,Foreground=Brushes.White,FontSize=13,FontWeight=FontWeights.SemiBold};head.Children.Add(heading);
+        text=new TextBlock{Text=message,Foreground=new SolidColorBrush(Color.FromRgb(215,216,231)),FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,12,0,0)};if(detailed)stack.Children.Add(new ScrollViewer{Content=text,MaxHeight=290,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});else stack.Children.Add(text);
         if(preview){head.Cursor=Cursors.SizeAll;head.MouseLeftButtonDown+=(_,e)=>{if(e.OriginalSource==close)return;DragMove();var r=DesktopWindows.Bounds(this);moved(r.X,r.Y,DesktopWindows.Monitor("",this).DeviceName);};}
         else MouseLeftButtonUp+=(_,_)=>Close();
         SourceInitialized+=(_,_)=>DesktopWindows.NonActivating(this);
@@ -223,6 +224,7 @@ public sealed class DesktopPopup : Window
         Closed+=(_,_)=>lifetime.Stop();
     }
     private bool Reduced()=>!SystemParameters.ClientAreaAnimation||(state.TryGetProperty("settings",out var s)&&CompanionConfig.Flag(s,"reducedMotion"));
+    public void UpdateContent(string title,string message){heading.Text=title;text.Text=message;}
     public void Configure(JsonElement value)
     {
         state=value.Clone();var n=CompanionConfig.Group(state,"notifications");double scale=CompanionConfig.Number(n,"scale",1,.75,1.5);Width=350*scale;Height=(detailed?420:Math.Clamp(106+Math.Ceiling(messageLength/35d)*18,160,340))*scale;surface.LayoutTransform=new ScaleTransform(scale,scale);Opacity=CompanionConfig.Number(n,"opacity",.94,.4,1);
@@ -242,21 +244,14 @@ public sealed class DeathPopupManager : IDisposable
 {
     private DesktopPopup? popup;private JsonElement state=JsonSerializer.SerializeToElement(new{});private string? shownId;private readonly Action<object> publish;
     public DeathPopupManager(Action<object> publish)=>this.publish=publish;
-    public void Configure(JsonElement value){state=value.Clone();if(popup is not null){var d=CompanionConfig.Group(state,"deaths");if(!d.TryGetProperty("records",out var records)||!records.EnumerateArray().Any(r=>r.GetProperty("id").GetString()==shownId)){Close();return;}popup.Configure(PopupState());popup.Place(0);}}
+    public void Configure(JsonElement value){state=value.Clone();if(popup is not null){var d=CompanionConfig.Group(state,"deaths");if(!d.TryGetProperty("records",out var records)||!records.EnumerateArray().Any(r=>r.GetProperty("id").GetString()==shownId)){Close();return;}var record=records.EnumerateArray().First(r=>r.GetProperty("id").GetString()==shownId);var presentation=DeathLogFormatter.Format(record);popup.UpdateContent(presentation.Title,presentation.Message);popup.Configure(PopupState());popup.Place(0);}}
     private JsonElement PopupState(){var d=CompanionConfig.Group(state,"deaths");return JsonSerializer.SerializeToElement(new{settings=state.TryGetProperty("settings",out var settings)?settings:JsonSerializer.SerializeToElement(new{}),companion=new{notifications=new{preset=CompanionConfig.Position(d,"x").HasValue?"custom":"bottom-right",monitor=CompanionConfig.Position(d,"x") is double x&&CompanionConfig.Position(d,"y") is double y?DesktopWindows.At(x,y).DeviceName:"primary",x=CompanionConfig.Position(d,"x"),y=CompanionConfig.Position(d,"y"),opacity=CompanionConfig.Number(d,"opacity",.94,.4,1),scale=CompanionConfig.Number(d,"scale",1,.75,1.5),displaySeconds=CompanionConfig.Number(d,"duration",12,2,60),animation=CompanionConfig.Text(d,"animation","fade-slide"),color="#58bbff",background="#101722",glow=true}}});}
     public bool Show(string id,bool automatic)
     {
         var d=CompanionConfig.Group(state,"deaths");if(automatic&&(!CompanionConfig.Flag(d,"enabled")||!CompanionConfig.Flag(d,"autoPopup")))return false;
         if(!d.TryGetProperty("records",out var records))return false;var r=records.EnumerateArray().FirstOrDefault(r=>r.GetProperty("id").GetString()==id);if(r.ValueKind!=JsonValueKind.Object)return false;
-        string Text(string key)=>r.TryGetProperty(key,out var v)&&v.ValueKind!=JsonValueKind.Null?v.ToString():"Unknown";
-        string Class()=>r.TryGetProperty("class_id",out var v)&&v.TryGetInt32(out int c)&&c is >=0 and <=6?new[]{"Dark Wizard","Dark Knight","Fairy Elf","Magic Gladiator","Dark Lord","Summoner","Rage Fighter"}[c]:"Unknown";
-        string speed=Text("attack_speed");if(speed=="Unknown"&&Text("estimated_attack_speed")!="Unknown")speed=Text("estimated_attack_speed")+" observed attacks/s (estimated)";else if(speed!="Unknown")speed+=" (verified)";
-        string time=DateTimeOffset.FromUnixTimeMilliseconds(r.GetProperty("at").GetInt64()).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss.fff zzz");
-        string damage="Unknown";if(r.TryGetProperty("damage_samples",out var samples)&&samples.ValueKind==JsonValueKind.Array&&samples.GetArrayLength()>0)
-            damage=string.Join("\n",samples.EnumerateArray().TakeLast(20).Select(s=>$"{(s.TryGetProperty("direction",out var dir)?dir.ToString():"?")} · {(s.TryGetProperty("kind",out var kind)?kind.ToString():"?")} · {(s.TryGetProperty("amount",out var amount)?amount.ToString():"?")} ({(s.TryGetProperty("evidence",out var evidence)?evidence.ToString():"observed")})"));
-        bool confirmed=r.TryGetProperty("confirmed_pvp",out var pvp)&&pvp.ValueKind==JsonValueKind.True;
-        string message=$"{time}\nPvP: {(confirmed?(Text("source").StartsWith("User confirmed",StringComparison.Ordinal)?"User confirmed":"Verified"):"Unverified")} · Attacker: {Text("killer")}\nClass: {Class()} · Level: {Text("level")}\nHealth: {Text("hp")} / {Text("max_hp")} · SD: {Text("sd")} / {Text("max_sd")}\nDefense: {Text("defense")}\nFinal damage: {Text("final_damage")} · {Text("damage_type")}\nDamage observations:\n{damage}\nAttack speed: {speed}\nDistance: {Text("distance")} tiles\nSkill: {Text("skill")}\nLocation: {Text("map")} · {Text("x")}, {Text("y")}\nEvidence: {Text("source")}\nTime precision: {Text("timestamp_precision")}";
-        Close();shownId=id;popup=new DesktopPopup((confirmed?"PvP death":"Observed death")+" · "+Text("killer"),message,true,PopupState(),(x,y,_)=>publish(new{type="deathPopupMoved",x,y}),detailed:true,persistent:!automatic);popup.Show();popup.Place(0);return true;
+        var presentation=DeathLogFormatter.Format(r);
+        Close();shownId=id;popup=new DesktopPopup(presentation.Title,presentation.Message,true,PopupState(),(x,y,_)=>publish(new{type="deathPopupMoved",x,y}),detailed:true,persistent:!automatic);popup.Show();popup.Place(0);return true;
     }
     public void Close(){popup?.ForceClose();popup=null;shownId=null;}
     public void Dispose()=>Close();

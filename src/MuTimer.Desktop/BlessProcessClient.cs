@@ -63,7 +63,14 @@ public sealed class BlessProcessClient : IDisposable
     private readonly HeroDeathObserver heroDeaths=new();
     private readonly DeathCombatTracker deathCombat=new();
     private readonly Dictionary<int,string> itemNames=new();
-    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2); }
+    private readonly Action<object>? diagnosticPublish;
+    private readonly Action<PacketWorldContext>? packetContext;
+    private PacketActorObservation[] packetActors=Array.Empty<PacketActorObservation>();
+    private string? packetActorSession;
+    private readonly bool rememberInstallation;
+    private Dictionary<int,DamagePoint> diagnosticPoints=new();
+    private string? diagnosticSession;
+    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null, Action<object>? diagnosticPublish = null, bool rememberInstallation = true, Action<PacketWorldContext>? packetContext = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2); this.diagnosticPublish=diagnosticPublish;this.rememberInstallation=rememberInstallation;this.packetContext=packetContext; }
 
     public static object[] Discover()
     {
@@ -118,7 +125,7 @@ public sealed class BlessProcessClient : IDisposable
             BinaryPrimitives.ReadUInt16LittleEndian(pe.AsSpan(24, 2)) != 0x10b || BlessMemoryParser.UInt32(pe, 52) != BlessClientProfile.ImageBase ||
             BlessMemoryParser.UInt32(pe, 80) != profile.ImageSize) throw new InvalidDataException("Loaded client layout does not match the profile.");
         if (!Read(profile.DeathProofAddress, profile.DeathProof.Length).AsSpan().SequenceEqual(profile.DeathProof)) throw new InvalidDataException("Loaded death-handler code differs from the analyzed executable. Observations stopped.");
-        try { ClientCompatibility.RecordCompatible(match); ClientCompatibility.RememberInstallation(path); }
+        try { if(rememberInstallation){ClientCompatibility.RecordCompatible(match); ClientCompatibility.RememberInstallation(path);} }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         publish(new { type = "clientStatus", status = "connected", message = $"Watching Main.exe · PID {pid} · waiting for a world session" });
         long lastStatus = 0, lastPlayerPublish = 0; int deathCount = 0;
@@ -155,7 +162,7 @@ public sealed class BlessProcessClient : IDisposable
             ulong session = !worldSession ? 0 : (ulong)globals.Hero << 16;
             if(session!=0&&selectedServer is not null)session|=(ulong)(1+selectedServer.Group*20+selectedServer.Index)<<48;
             if (session != 0) session |= BinaryPrimitives.ReadUInt16LittleEndian(second.AsSpan(checked((int)(globals.Hero - globals.Table)) + BlessClientProfile.Key, 2));
-            PlayerObservation? player = null; ObservedStats? stats = null; BonusSnapshot? bonuses = null; IReadOnlySet<int>? activeBuffs=null;EquipmentSnapshot? equipment=null;string? equipmentError=null;string? playerError=null; var publicNotices = new List<string>();
+            PlayerObservation? player = null; ObservedStats? stats = null; object? diagnosticAttributes=null; BonusSnapshot? bonuses = null; IReadOnlySet<int>? activeBuffs=null;EquipmentSnapshot? equipment=null;string? equipmentError=null;string? playerError=null; var publicNotices = new List<string>();
             var points = new List<DamagePoint>(); var targets = new List<CombatTarget>(); bool pointsReady=false;
             if (session != 0)
             {
@@ -164,9 +171,11 @@ public sealed class BlessProcessClient : IDisposable
                     uint attributes = BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer, 4), 0);
                     if (BlessMapNames.ValidPointer(attributes)) {
                         player = ClientExtraParser.Player(Read(attributes + 0xb, 17), Read(attributes + 0xb, 17));
-                        stats = CombatParser.Stats(Read(attributes + 0x1c, 64), Read(attributes + 0x1c, 64));
+                        var attributeFirst=Read(attributes+0x1c,64);var attributeSecond=Read(attributes+0x1c,64);
+                        stats = CombatParser.Stats(attributeFirst,attributeSecond);
+                        if(diagnosticPublish is not null)diagnosticAttributes=new{base_offset="1C",first_hex=Convert.ToHexString(attributeFirst),second_hex=Convert.ToHexString(attributeSecond),evidence="Raw attribute words for resource/layout cross-check; profile labels are not proof of server semantics"};
                         if(player is null)playerError="Class/level/XP sample changed or is invalid.";else if(stats is null)playerError="Attribute/resource sample changed or is uninitialized.";
-                        if (attributes != BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer,4),0)) { player=null;stats=null;playerError="Attribute pointer changed during the sample."; }
+                        if (attributes != BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer,4),0)) { player=null;stats=null;diagnosticAttributes=null;playerError="Attribute pointer changed during the sample."; }
                     }
                     if(tick-lastPlayerPublish>=1000){try{activeBuffs=ActiveBuffParser.Read(first,second,checked((int)(globals.Hero-globals.Table)),Read);}catch(Exception e)when(e is Win32Exception or InvalidDataException){}}
                     if(BlessMapNames.ValidPointer(attributes)&&tick-lastPlayerPublish>=1000){try{equipment=EquipmentParser.Read(Read,attributes);}catch(Exception e)when(e is Win32Exception or InvalidDataException){equipmentError=e.Message;}}
@@ -202,7 +211,7 @@ public sealed class BlessProcessClient : IDisposable
                 catch (Exception error) when (error is Win32Exception or InvalidDataException) { }
             }
             var sampledGlobals = ReadGlobals();
-            if (globals != sampledGlobals) { player = null; stats = null; bonuses = null;equipment=null;activeBuffs=null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
+            if (globals != sampledGlobals) { player = null; stats = null; diagnosticAttributes=null; bonuses = null;equipment=null;activeBuffs=null; publicNotices.Clear(); targets.Clear(); points.Clear(); session = 0; pointsReady=false; }
             int selection=combatSelection();
             var gameTarget=session==0?null:CombatParser.CurrentTarget(first,second,checked((int)(globals.Hero-globals.Table)),monsters,targets);
             CombatTarget? focused=selection>=0?targets.FirstOrDefault(item=>item.Id==selection):gameTarget;
@@ -214,6 +223,46 @@ public sealed class BlessProcessClient : IDisposable
             float heroX=renderOffset<0?float.NaN:BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(second,renderOffset+0x40c));
             float heroY=renderOffset<0?float.NaN:BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(second,renderOffset+0x410));
             deathCombat.Observe(session==0?null:combatSession,stats,points,heroX,heroY,tick,observedAt);
+            if(packetContext is not null)
+            {
+                int heroId=renderOffset>=0&&first.AsSpan(renderOffset+BlessClientProfile.Key,2).SequenceEqual(second.AsSpan(renderOffset+BlessClientProfile.Key,2))?BinaryPrimitives.ReadInt16LittleEndian(second.AsSpan(renderOffset+BlessClientProfile.Key,2)):-1;
+                int? Tile(int offset,int field)
+                {
+                    if(offset<0||!first.AsSpan(offset+field,4).SequenceEqual(second.AsSpan(offset+field,4)))return null;
+                    int value=BlessMemoryParser.Int32(second,offset+field);return value is >=0 and <=255?value:null;
+                }
+                if(packetActorSession!=combatSession||session==0){packetActors=Array.Empty<PacketActorObservation>();packetActorSession=combatSession;}
+                if(tick-lastPlayerPublish>=1000&&session!=0)
+                {
+                    var actors=new List<PacketActorObservation>();
+                    for(int slot=0;slot<BlessClientProfile.CharacterCount;slot++)
+                    {
+                        int offset=slot*BlessClientProfile.CharacterSize;
+                        if(first[offset+BlessClientProfile.Live]!=1||second[offset+BlessClientProfile.Live]!=1||first[offset+BlessClientProfile.Kind]!=1||second[offset+BlessClientProfile.Kind]!=1||!first.AsSpan(offset+BlessClientProfile.Key,2).SequenceEqual(second.AsSpan(offset+BlessClientProfile.Key,2)))continue;
+                        int id=BinaryPrimitives.ReadInt16LittleEndian(second.AsSpan(offset+BlessClientProfile.Key,2));string? name=BlessMemoryParser.HeroNickname(first,second,offset);
+                        if(id<0||name is null)continue;
+                        actors.Add(new(id,name,RenderModelParser.Class(first.AsSpan(offset,BlessClientProfile.CharacterSize),second.AsSpan(offset,BlessClientProfile.CharacterSize)),Tile(offset,BlessClientProfile.TileX),Tile(offset,BlessClientProfile.TileY),observedAt));
+                    }
+                    packetActors=actors.ToArray();
+                }
+                packetContext(new PacketWorldContext(combatSession,heroId,renderOffset>=0?BlessMemoryParser.HeroNickname(first,second,renderOffset):null,globals.Map,mapName,observedAt,packetActors,Tile(renderOffset,BlessClientProfile.TileX),Tile(renderOffset,BlessClientProfile.TileY)));
+            }
+            if(diagnosticPublish is not null)
+            {
+                bool prime=diagnosticSession!=combatSession||session==0;
+                var newVisuals=prime?Array.Empty<DamagePoint>():points.Where(point=>!diagnosticPoints.TryGetValue(point.Slot,out var old)||point.Gravity>old.Gravity+.5f).ToArray();
+                diagnosticPublish(new{type="combatSample",at=observedAt,session=combatSession,world_active=session!=0,map=globals.Map,map_name=mapName,
+                    hero_id=renderOffset<0?(int?)null:BinaryPrimitives.ReadInt16LittleEndian(second.AsSpan(renderOffset+BlessClientProfile.Key,2)),hero_x=float.IsFinite(heroX)?(float?)heroX:null,hero_y=float.IsFinite(heroY)?(float?)heroY:null,
+                    stats,raw_attribute_sample=diagnosticAttributes,resource_evidence=stats?.Hp is null?"HP unavailable under the current profile; inspect raw fields and decoded packets":"Profile-observed resources; cross-check with decoded packets",player_error=playerError,points_readable=pointsReady,baseline_visuals=prime?points.ToArray():null,new_visual_generations=newVisuals,recent_taken_observations=deathCombat.Recent(observedAt),attacker_id=(int?)null,attacker_evidence="Not established by memory observations"});
+                diagnosticPoints=points.ToDictionary(point=>point.Slot);diagnosticSession=combatSession;
+                if(tick-lastPlayerPublish>=1000&&session!=0)
+                {
+                    var players=Enumerable.Range(0,BlessClientProfile.CharacterCount).Where(slot=>first[slot*BlessClientProfile.CharacterSize+BlessClientProfile.Live]==1&&second[slot*BlessClientProfile.CharacterSize+BlessClientProfile.Live]==1&&first[slot*BlessClientProfile.CharacterSize+BlessClientProfile.Kind]==1&&second[slot*BlessClientProfile.CharacterSize+BlessClientProfile.Kind]==1)
+                        .Select(slot=>new{slot,id=BinaryPrimitives.ReadInt16LittleEndian(second.AsSpan(slot*BlessClientProfile.CharacterSize+BlessClientProfile.Key,2)),name=BlessMemoryParser.HeroNickname(first,second,slot*BlessClientProfile.CharacterSize),is_hero=slot*BlessClientProfile.CharacterSize==renderOffset})
+                        .Where(item=>item.id>=0&&item.name is not null&&first.AsSpan(item.slot*BlessClientProfile.CharacterSize+BlessClientProfile.Key,2).SequenceEqual(second.AsSpan(item.slot*BlessClientProfile.CharacterSize+BlessClientProfile.Key,2))).ToArray();
+                    diagnosticPublish(new{type="worldContext",at=observedAt,session=combatSession,map=globals.Map,map_name=mapName,server=selectedServer?.Wire(),players,monsters});
+                }
+            }
             if(renderOffset>=0){try{rendered=RenderModelParser.Read(first.AsSpan(renderOffset,BlessClientProfile.CharacterSize),second.AsSpan(renderOffset,BlessClientProfile.CharacterSize),Read);}catch(Exception e)when(e is Win32Exception or InvalidDataException){}if(heroDeaths.Observe(combatSession,first.AsSpan(renderOffset,BlessClientProfile.CharacterSize),second.AsSpan(renderOffset,BlessClientProfile.CharacterSize)))publish(new{type="playerDeathUnclassified",id="death:"+noticeSession+":"+observedAt,at=observedAt,map=mapName,x=BlessMemoryParser.Int32(second,renderOffset+BlessClientProfile.TileX),y=BlessMemoryParser.Int32(second,renderOffset+BlessClientProfile.TileY),victim_is_self=true,pvp_confirmed=false,source="Observed self death; cause not exposed by client",hp=stats?.Hp,max_hp=stats?.MaxHp,sd=stats?.Sd,max_sd=stats?.MaxSd,damage_samples=deathCombat.Recent(observedAt).Select(sample=>new{at=sample.At,direction=sample.Direction,kind=sample.Kind,amount=sample.Amount,evidence=sample.Evidence})});}else heroDeaths.Observe(null,ReadOnlySpan<byte>.Empty,ReadOnlySpan<byte>.Empty);
             if(rendered is not null)publish(new{type="characterPose",session=session.ToString("X16"),at=observedAt,action=rendered.action,frame=rendered.frame});
             // Establish context before hits. Capture all nearby mobs regardless of the chosen view.
@@ -223,7 +272,7 @@ public sealed class BlessProcessClient : IDisposable
             if(hits.Count>0)publish(new {type="targetDamage",session=combatSession,target_id=-2,target_type=-2,at=observedAt,samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
             if (tick - lastPlayerPublish >= 1000)
             {
-                publish(new { type = "playerObservation", player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, render_model=rendered?.Wire(), level = player.Level, xp = player.Experience,
+                publish(new { type = "playerObservation", character_name=renderOffset<0?null:BlessMemoryParser.HeroNickname(first,second,renderOffset), player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, render_model=rendered?.Wire(), level = player.Level, xp = player.Experience,
                     next_xp = player.NextExperience, session = session.ToString("X16"), equipment=equipment?.Wire(),equipment_error=equipmentError,active_buffs=activeBuffs?.Order().ToArray(),bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values,active=activeBuffs is not null&&ActiveBuffParser.SourceIds.TryGetValue(source.Id,out int buffId)&&activeBuffs.Contains(buffId),active_verified=activeBuffs is not null}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=activeBuffs is not null }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,hp=stats.Hp,max_hp=stats.MaxHp,sd=stats.Sd,max_sd=stats.MaxSd,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, player_error=playerError, world_active = session != 0, server=selectedServer?.Wire(),map = globals.Map, map_name = mapName, at = observedAt });
                 lastPlayerPublish = tick;
             }

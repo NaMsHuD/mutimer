@@ -7,10 +7,12 @@
     <Compile Include="../../src/MuTimer.Desktop/EquipmentObservation.cs" Link="EquipmentObservation.cs" />
     <Compile Include="../../src/MuTimer.Desktop/WorldObservation.cs" Link="WorldObservation.cs" />
     <Compile Include="../../src/MuTimer.Desktop/CombatObservation.cs" Link="CombatObservation.cs" />
+    <Compile Include="../../src/MuTimer.Desktop/DeathCombatTracker.cs" Link="DeathCombatTracker.cs" />
     <Compile Include="../../src/MuTimer.Desktop/BonusObservation.cs" Link="BonusObservation.cs" />
     <Compile Include="../../src/MuTimer.Desktop/BlessMemoryModel.cs" Link="BlessMemoryModel.cs" />
     <Compile Include="../../src/MuTimer.Desktop/ClientCompatibility.cs" Link="ClientCompatibility.cs" />
     <Compile Include="../../src/MuTimer.Desktop/BlessProcessClient.cs" Link="BlessProcessClient.cs" />
+    <Compile Include="../../src/MuTimer.Desktop/PacketCombat.cs" Link="PacketCombat.cs" />
     <Compile Include="../../src/MuTimer.Desktop/ClientExtras.cs" Link="ClientExtras.cs" />
     <Compile Include="../../src/MuTimer.Desktop/RenderModelObservation.cs" Link="RenderModelObservation.cs" />
   </ItemGroup>

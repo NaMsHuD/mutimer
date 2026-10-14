@@ -1,0 +1,16 @@
+{
+  "captureSha256": "7348c051f76ed1c5ccc50580d8fdfe7345e8d4114ec56843b72b8c5d3a94ce0e",
+  "description": "Real inbound combat wire regression cases from bless-test.pcapng. Expected decode is corroborated by checksum, packet structure and named object IDs; no simultaneous dispatcher trace exists for this capture.",
+  "cases": [
+    {
+      "tcpFrame": 76500,
+      "wireHex": "C30D5BD504444F9D302C10FACF",
+      "decodedHex": "C1091900014E15CBE2"
+    },
+    {
+      "tcpFrame": 76643,
+      "wireHex": "C31877757E134FDF5156D8497CC8510C774D5970D1D45E62",
+      "decodedHex": "C10A1E000E4E15DF4E0D"
+    }
+  ]
+}

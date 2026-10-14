@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/MuTimer.Desktop/PacketCombat.cs" Link="PacketCombat.cs" />
+    <Compile Include="../../src/MuTimer.Desktop/DeathLogFormatter.cs" Link="DeathLogFormatter.cs" />
+    <Compile Include="../../src/MuTimer.Desktop/PacketCapture.cs" Link="PacketCapture.cs" />
+  </ItemGroup>
+</Project>

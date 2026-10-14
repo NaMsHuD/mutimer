@@ -1,6 +1,6 @@
 # MuTimer downloads
 
-**Latest: 0.13.5 — saved death observations and smoother character refreshes.** [Windows ZIP](MuTimer-0.13.5-windows-x64.zip) · [source ZIP](MuTimer-0.13.5-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. See [changes and test limits](../docs/client-0.13.5.md). Live Windows gameplay still needs verification.
+**Latest: 0.13.8 — built-in packet capture, named kill/death logs, server HP/SD damage and Lucky Top 3 tracking.** [Windows ZIP](MuTimer-0.13.8-windows-x64.zip) · [source ZIP](MuTimer-0.13.8-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. Packet reading uses the installed Npcap driver; no Wireshark window or separate recorder is required. See [setup](../docs/packet-kill-tracking.md) and [damage evidence and limits](../docs/server-damage-death-log.md). Saved-capture and offline checks pass; integrated live gameplay validation remains pending.
 
 **0.13.1 packages:** [Windows ZIP](MuTimer-0.13.1-windows-x64.zip) · [source ZIP](MuTimer-0.13.1-source.zip). This version can stop observing when the game exposes duplicate object keys; use 0.13.2 instead.
 
