@@ -101,7 +101,7 @@ public sealed class CharacterCompanion : Window
         current=state.Clone();var c=CompanionConfig.Group(state,"character");
         Topmost=CompanionConfig.Flag(c,"topmost");
         if(!CompanionConfig.Flag(c,"enabled")){Hide();return;}
-        placing=true;try{Width=CompanionConfig.Number(c,"width",370,300,900);Height=CompanionConfig.Number(c,"height",690,420,1200);if(!IsVisible)Show();Reposition();}finally{placing=false;}
+        placing=true;try{Width=CompanionConfig.Number(c,"width",370,300,900);Height=CompanionConfig.Number(c,"height",690,420,1200);bool opening=!IsVisible;if(opening){Opacity=0;Show();}Reposition();if(opening){double target=Left;bool right=CompanionConfig.Text(c,"side","right")!="left";if(!CompanionConfig.Flag(c,"dock",true)||!SystemParameters.ClientAreaAnimation)Opacity=1;else{BeginAnimation(LeftProperty,new DoubleAnimation{From=target+(right?-Math.Min(Width*.7,230):Math.Min(Width*.7,230)),To=target,Duration=TimeSpan.FromMilliseconds(240),EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});BeginAnimation(OpacityProperty,new DoubleAnimation{From=0,To=1,Duration=TimeSpan.FromMilliseconds(150)});}}}finally{placing=false;}
         if(!loaded)return;
         var settings=state.TryGetProperty("settings",out var s)?s:JsonSerializer.SerializeToElement(new{});
         Send(new{type="characterConfigure",gameFilesAvailable=gameFolder is not null,character=c,settings=new{reducedMotion=CompanionConfig.Flag(settings,"reducedMotion"),language=CompanionConfig.Text(settings,"language","en")},accent=CompanionConfig.Text(settings,"accent","#ae78f0")});
@@ -118,7 +118,7 @@ public sealed class CharacterCompanion : Window
         var c=CompanionConfig.Group(current,"character");bool dock=CompanionConfig.Flag(c,"dock",true);var monitor=!dock&&CompanionConfig.Position(c,"x") is double x&&CompanionConfig.Position(c,"y") is double y?DesktopWindows.At(x,y):DesktopWindows.Monitor("",main);var work=DesktopWindows.Work(monitor);double dpi=DesktopWindows.ScreenDpi(monitor);
         if(dock&&(!main.IsVisible||main.WindowState==WindowState.Minimized))return;
         PixelRect rect;
-        if(dock){var layout=CompanionLayout.Beside(DesktopWindows.Bounds(main),Width*dpi,Height*dpi,work,CompanionConfig.Text(c,"side","right"),main.MinWidth*dpi,MinWidth*dpi);if(main.WindowState==WindowState.Normal)DesktopWindows.Place(main,layout.Main);rect=layout.Companion;}
+        if(dock){var mainRect=DesktopWindows.Bounds(main);var layout=CompanionLayout.Beside(mainRect,Width*dpi,Math.Min(mainRect.Height,work.Height),work,CompanionConfig.Text(c,"side","right"),main.MinWidth*dpi,MinWidth*dpi);if(main.WindowState==WindowState.Normal)DesktopWindows.Place(main,layout.Main);rect=layout.Companion;}
         else rect=CompanionLayout.Clamp(new(CompanionConfig.Position(c,"x")??work.X+20,CompanionConfig.Position(c,"y")??work.Y+20,Width*dpi,Height*dpi),work);
         DesktopWindows.Place(this,rect);
         }finally{arranging=false;}

@@ -117,19 +117,19 @@ public sealed record PixelRect(double X,double Y,double Width,double Height);
 public static class CompanionLayout
 {
     public static PixelRect Clamp(PixelRect value,PixelRect work)=>new(Math.Clamp(value.X,work.X,work.X+Math.Max(0,work.Width-value.Width)),Math.Clamp(value.Y,work.Y,work.Y+Math.Max(0,work.Height-value.Height)),Math.Min(value.Width,work.Width),Math.Min(value.Height,work.Height));
-    public static PixelRect Dock(PixelRect main,double width,double height,PixelRect work,string side)
+    public static PixelRect Dock(PixelRect main,double width,double height,PixelRect work,string side,double gap=8)
     {
-        double x=side=="left"?main.X-width-8:main.X+main.Width+8;
-        if(x<work.X||x+width>work.X+work.Width){double other=side=="left"?main.X+main.Width+8:main.X-width-8;if(other>=work.X&&other+width<=work.X+work.Width)x=other;}
+        double x=side=="left"?main.X-width-gap:main.X+main.Width+gap;
+        if(x<work.X||x+width>work.X+work.Width){double other=side=="left"?main.X+main.Width+gap:main.X-width-gap;if(other>=work.X&&other+width<=work.X+work.Width)x=other;}
         return Clamp(new(x,main.Y,width,height),work);
     }
     public static (PixelRect Main,PixelRect Companion) Beside(PixelRect main,double width,double height,PixelRect work,string side,double minimumMain,double minimumCompanion)
     {
-        if(work.Width<minimumMain+minimumCompanion+8)return(main,Dock(main,width,height,work,side));
-        width=Math.Min(width,work.Width-minimumMain-8);double mainWidth=Math.Min(main.Width,work.Width-width-8),total=mainWidth+width+8;
-        double left=Math.Clamp(side=="left"?main.X-width-8:main.X,work.X,work.X+work.Width-total);
-        var parent=Clamp(new(side=="left"?left+width+8:left,main.Y,mainWidth,main.Height),work);
-        return(parent,Dock(parent,width,height,work,side));
+        if(work.Width<minimumMain+minimumCompanion)return(main,Dock(main,width,height,work,side,0));
+        width=Math.Min(width,work.Width-minimumMain);double mainWidth=Math.Min(main.Width,work.Width-width),total=mainWidth+width;
+        double left=Math.Clamp(side=="left"?main.X-width:main.X,work.X,work.X+work.Width-total);
+        var parent=Clamp(new(side=="left"?left+width:left,main.Y,mainWidth,main.Height),work);
+        return(parent,Dock(parent,width,height,work,side,0));
     }
     public static PixelRect Popup(PixelRect work,double width,double height,string preset,int index,double? x=null,double? y=null)
     {

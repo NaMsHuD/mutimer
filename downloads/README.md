@@ -1,6 +1,6 @@
 # MuTimer downloads
 
-**Latest: 0.13.2 — fixes watching stopping on duplicate game object keys.** [Windows ZIP](MuTimer-0.13.2-windows-x64.zip) · [source ZIP](MuTimer-0.13.2-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. See [the fix and test limits](../docs/client-0.13.2.md). Live Windows gameplay still needs verification.
+**Latest: 0.13.3 — improved character assembly and a cleaner side panel and desktop notification settings.** [Windows ZIP](MuTimer-0.13.3-windows-x64.zip) · [source ZIP](MuTimer-0.13.3-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. See [changes and test limits](../docs/client-0.13.3.md). Live Windows gameplay still needs verification.
 
 **0.13.1 packages:** [Windows ZIP](MuTimer-0.13.1-windows-x64.zip) · [source ZIP](MuTimer-0.13.1-source.zip). This version can stop observing when the game exposes duplicate object keys; use 0.13.2 instead.
 

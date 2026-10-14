@@ -98,9 +98,18 @@ public static class GameCharacterAssets
             foreach(var part in actualParts.EnumerateArray()){
                 int slot=part.GetProperty("slot").GetInt32();string id=Identity(part.GetProperty("model_name").GetString()!,part.GetProperty("meshes").GetInt32(),part.GetProperty("bones").GetInt32(),part.GetProperty("actions").GetInt32());
                 if(!catalog.TryGetValue(id,out var files)){missing.Add("Rendered slot "+slot+" · local asset identity missing");continue;}
-                string? file=files.Length==1?files[0]:null;int modelId=part.GetProperty("model_id").GetInt32();
+                // Custom sets often reuse an exporter header across several different
+                // pieces. The native slot and the observed item narrow that header down.
+                string[] slotFiles=files.Where(f=>slot switch{
+                    2=>Path.GetFileName(f).Contains("helm",StringComparison.OrdinalIgnoreCase),
+                    3=>Path.GetFileName(f).Contains("armor",StringComparison.OrdinalIgnoreCase),
+                    4=>Path.GetFileName(f).Contains("pant",StringComparison.OrdinalIgnoreCase),
+                    5=>Path.GetFileName(f).Contains("glove",StringComparison.OrdinalIgnoreCase),
+                    6=>Path.GetFileName(f).Contains("boot",StringComparison.OrdinalIgnoreCase),
+                    _=>true}).ToArray();
+                string? file=slotFiles.Length==1?slotFiles[0]:null;int modelId=part.GetProperty("model_id").GetInt32();
                 if(file is null&&slot is >=2 and <=6){int skin=modelId-(0x2649+(slot-2)*20);if(skin is >=0 and <=17){string prefix=new[]{"Helm","Armor","Pant","Glove","Boot"}[slot-2],variant=skin<6?"Class":skin<12?"Class2":"Class3",candidate="Data/Player/"+prefix+variant+(skin%6+1).ToString("00")+".bmd";file=files.SingleOrDefault(f=>f.Equals(candidate,StringComparison.OrdinalIgnoreCase));}}
-                if(file is null){var item=player.GetProperty("equipment").GetProperty("items").EnumerateArray().FirstOrDefault(i=>i.GetProperty("slot").GetInt32()==slot);if(item.ValueKind==JsonValueKind.Object&&modelId==item.GetProperty("type").GetInt32()+0x63f){var maps=mappings.Where(m=>m.GetProperty("type").GetInt32()==item.GetProperty("type").GetInt32()&&string.Equals(m.GetProperty("name").GetString(),item.GetProperty("name").GetString(),StringComparison.OrdinalIgnoreCase)).ToArray();if(maps.Length==1)file=files.SingleOrDefault(f=>f.Equals(maps[0].GetProperty("file").GetString(),StringComparison.OrdinalIgnoreCase));}}
+                if(file is null){var item=player.GetProperty("equipment").GetProperty("items").EnumerateArray().FirstOrDefault(i=>i.GetProperty("slot").GetInt32()==slot);if(item.ValueKind==JsonValueKind.Object){var maps=mappings.Where(m=>m.GetProperty("type").GetInt32()==item.GetProperty("type").GetInt32()&&string.Equals(m.GetProperty("name").GetString(),item.GetProperty("name").GetString(),StringComparison.OrdinalIgnoreCase)).ToArray();if(maps.Length==1)file=slotFiles.SingleOrDefault(f=>f.Equals(maps[0].GetProperty("file").GetString(),StringComparison.OrdinalIgnoreCase));}}
                 if(file is null){missing.Add("Rendered slot "+slot+" · local asset identity ambiguous");continue;}
                 string relativeDir=Path.GetDirectoryName(file)!.Replace('\\','/')[5..];Add(file,slot,slot==0?33:slot==1?42:slot==7?47:null,new[]{relativeDir,"Player","Item","Custom/Player","Custom/Item"});
                 if(part.GetProperty("level").GetInt32()>0||part.GetProperty("excellent_flags").GetInt32()!=0)missing.Add("Rendered slot "+slot+" · native enhancement shaders unavailable");

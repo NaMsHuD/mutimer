@@ -2,9 +2,9 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**0.13.2 working build:** Fixes the observation stop caused by duplicate game object keys. Monsters are tracked by their table slots while their object keys still guard against slot reuse. The updated client has separate verified address profiles for character, player/equipment, combat, model, bonus and server reads. A local compatibility check accepts hash-only changes when executable code and PE layout still match a verified profile; changed code shows an update-required screen. Boss timers, combat, player/equipment reads, Events and XP remain; Loot, Minimap, automatic Space pickup and Enemy Info are removed. See [client compatibility](docs/client-0.13.1.md) and [the 0.13.2 fix](docs/client-0.13.2.md).
+**0.13.3 working build:** The character companion now opens flush with MuTimer as a full-height side panel, without a scrollbar. It identifies installed armor models with duplicate BMD headers by their slot and observed item, and reapplies current pose after the model loads. The nickname sits above the model; asset details are folded into Options. Desktop notification settings have a smaller main row and optional controls under More options. See [0.13.3 changes and test limits](docs/client-0.13.3.md).
 
-[Download MuTimer 0.13.2 for Windows](downloads/MuTimer-0.13.2-windows-x64.zip) · [Source ZIP](downloads/MuTimer-0.13.2-source.zip) · [SHA-256 checksums](downloads/SHA256SUMS.txt)
+[Download MuTimer 0.13.3 for Windows](downloads/MuTimer-0.13.3-windows-x64.zip) · [Source ZIP](downloads/MuTimer-0.13.3-source.zip) · [SHA-256 checksums](downloads/SHA256SUMS.txt)
 
 **0.13.0 supplied-client review (historical):** read received class and visible gear, matched original client models and observed animation frames, added shared nearby-player limits and collapsible Enemy Info/notifications, and implemented persistent confirmed-event death history with a floating detail window. Actual inventory collection, exact appearance and native Windows behavior remain unverified. Automatic PvP death classification and unavailable enemy build statistics are unsupported. Read the [client guide](docs/client-0.13.0.md) and [delivery evidence](docs/delivery-0.13.0.md) for the review build.
 
