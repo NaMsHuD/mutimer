@@ -60,32 +60,9 @@ public sealed class BlessProcessClient : IDisposable
     private readonly PublicNoticeTracker noticeTracker = new();
     private readonly CombatPointTracker combatTracker = new();
     private readonly Func<int> combatSelection;
-    private readonly Func<PickupOptions> pickupOptions;
-    private readonly StationaryPickup pickup = new();
-    private readonly PickupEngine pickupSession=new();
     private readonly HeroDeathObserver heroDeaths=new();
-    private Task<PickupPulse>? inputPulse;
-    private PickupOptions? pulsePolicy;
-    private object? pulseItem;
-    private string? pulseItemName;
-    private GroundDrop? pulseDrop;
-    private PickupPlan? pickupPlan;
-    private bool? builtinPickerEnabled;
     private readonly Dictionary<int,string> itemNames=new();
-    private long lastWorld,lastLoot,stationarySince,lastTerrain,terrainSince;
-    private List<GroundDrop> cachedDrops=new();
-    private bool cachedLootReadable;
-    private PickupDecision cachedDecision=new("off");
-    private byte[]? publishedTerrain;
-    private string? publishedContext;
-    private WorldPoint? lastPosition;
-    private string? terrainContext;
-    private byte[]? terrainFlags;
-    private bool pickupFaulted;
-    private object? pickupAttempt;
-    private string? pickupReadError;
-    private PickupViewport? pickupViewport;
-    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null,Func<PickupOptions>? pickupOptions=null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2);this.pickupOptions=pickupOptions??(()=>new(false,new HashSet<string>())); }
+    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2); }
 
     public static object[] Discover()
     {
@@ -133,7 +110,6 @@ public sealed class BlessProcessClient : IDisposable
         long lastStatus = 0, lastPlayerPublish = 0; int deathCount = 0;
         var noticeParser = PublicNoticeParser.FromCatalogue(Path.Combine(AppContext.BaseDirectory, "Web", "boss-catalogue.json"));
         var noticeSession = Guid.NewGuid().ToString("N"); long noticeSequence = 0;
-        try{
         while (!cancellation.IsCancellationRequested)
         {
             var clock = Stopwatch.GetTimestamp();
@@ -245,11 +221,6 @@ public sealed class BlessProcessClient : IDisposable
             deathCount += batch.DeathCount;
             if (batch.Events.Count != 0) publish(new { type = "clientEvents",server=selectedServer?.Wire(), payload = new { events = batch.Events } });
             publish(new { type = "clientSnapshot",server=selectedServer?.Wire(), payload = batch.Snapshot });
-            if(tick-lastWorld>=100)
-            {
-                await ObserveWorld(pid,globals,session,mapName,monsters,activeView,tick,selectedServer,cancellation);
-                lastWorld=tick;
-            }
             if (tick - lastStatus >= 2000)
             {
                 publish(new { type = "clientStatus", status = "connected", message = mapName is null ? "Waiting for a readable world session · no kills inferred" :
@@ -259,96 +230,6 @@ public sealed class BlessProcessClient : IDisposable
             var elapsed = Stopwatch.GetElapsedTime(clock);
             await Task.Delay(elapsed < TimeSpan.FromMilliseconds(100) ? TimeSpan.FromMilliseconds(100) - elapsed : TimeSpan.FromMilliseconds(1), cancellation);
         }
-        }finally{
-            // Await key release before the process handle can be disposed.
-            if(inputPulse is not null){try{await inputPulse;}catch(OperationCanceledException)when(cancellation.IsCancellationRequested){}catch(Exception e){publish(new{type="pickupFailure",message="Pickup stopped: "+e.Message});}inputPulse=null;}
-        }
-    }
-    private Task ObserveWorld(int pid,(uint Table,uint Hero,int Map,int Scene) globals,ulong session,string? mapName,IReadOnlyList<MonsterObservation> monsters,bool active,long tick,ServerObservation? server,CancellationToken token)
-    {
-        if(inputPulse?.IsCompleted==true){
-            try{var pulse=inputPulse.GetAwaiter().GetResult();if(pulse.Sent){pickupSession.Attempt(pulse,tick,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),pulsePolicy!,pulseItemName,pulseDrop);pickupAttempt=new{time=DateTimeOffset.UtcNow.ToString("O"),item=pulseItem,windows_accepted=true,key_observed=pulse.KeyObserved,request_observed=pulse.RequestObserved};cachedDecision=new(pulse.RequestObserved?"request-observed":pulse.KeyObserved?"requested":"key-not-seen");}}
-            catch(OperationCanceledException)when(token.IsCancellationRequested){}
-            catch(Exception e){pickupSession.InputFailure(e.Message,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());pickupFaulted=true;publish(new{type="pickupFailure",message="Pickup stopped: "+e.Message});}
-            inputPulse=null;
-        }
-        string? context=session==0?null:$"{session}:{globals.Map}";
-        if(context!=terrainContext){terrainContext=context;terrainFlags=null;terrainSince=tick;lastTerrain=0;lastPosition=null;stationarySince=tick;itemNames.Clear();cachedDrops.Clear();cachedLootReadable=false;cachedDecision=new("off");lastLoot=0;pickupAttempt=null;pickupReadError=null;pickupViewport=null;pickupPlan=null;pickupSession.Reset(false);}
-        WorldPoint? hero=session==0?null:WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table)),false);
-        bool stableHorizontal=session!=0&&WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table))) is not null;
-        if(!stableHorizontal||hero is null||lastPosition is null||hero.HorizontalDistance(lastPosition)>1)stationarySince=tick;
-        lastPosition=hero;
-        if(session!=0&&tick-terrainSince>=800&&tick-lastTerrain>=1000)
-        {
-            try {lastTerrain=tick;var a=Read(WorldParser.Terrain,WorldParser.TerrainSize);var b=Read(WorldParser.Terrain,WorldParser.TerrainSize);var flags=WorldParser.TerrainFlags(a,b);if(globals==ReadGlobals()&&flags is not null&&(terrainFlags is null||!flags.AsSpan().SequenceEqual(terrainFlags)))terrainFlags=flags;}
-            catch(Exception e)when(e is Win32Exception or InvalidDataException){}
-        }
-        var drops=cachedDrops;bool readable=cachedLootReadable;
-        PickupOptions options=pickupOptions();if(!options.Armed)pickupFaulted=false;
-        var decision=options.Armed?cachedDecision:new PickupDecision("off");
-        if(tick-lastLoot>=Math.Min(400,options.IntervalMs))
-        {
-            lastLoot=tick;pickupPlan=null;pickupReadError=null;drops=new List<GroundDrop>();readable=false;decision=new(options.Armed?"unreadable":"off");
-            if(hero is not null)
-            {
-                try {
-                    string? Name(int type){if(itemNames.TryGetValue(type,out var value))return value;var name=WorldParser.Name(type,Read);if(name is not null)itemNames[type]=name;return name;}
-                    drops=WorldParser.Ground(Read(WorldParser.Drops,WorldParser.DropTableSize),Read(WorldParser.Drops,WorldParser.DropTableSize),Name);
-                    readable=globals==ReadGlobals();
-                    if(readable)
-                    {
-                        try{builtinPickerEnabled=!StationaryPickup.BuiltinOff(Read);}catch(Exception e)when(e is Win32Exception or InvalidDataException){builtinPickerEnabled=null;}
-                        pickupSession.Observe(drops,tick);
-                        bool focused=options.Armed&&StationaryPickup.ChatFocused(Read,pid);
-                        bool busy=options.Armed&&BlessMemoryParser.Int32(Read(WorldParser.PendingPickup,4),0)!=-1;
-                        pickupPlan=PickupEngine.Plan(options,hero,drops,active&&(!options.Armed||StationaryPickup.Foreground(Read,pid)),stableHorizontal&&tick-stationarySince>=800,focused,busy,options.Armed&&!pickup.Pressing&&StationaryPickup.UserKeyHeld());
-                        decision=pickupSession.Qualify(pickupPlan,BlessMemoryParser.Int32(Read(0x00a70f6c,4),0)!=0);
-                        if(options.Armed&&active)pickupViewport=PickupViewport.Read(Read);
-                        if(decision.Status=="ready"&&pickupViewport?.AllowsSpace!=true)decision=new("mouse-outside",decision.Drop);
-                        if(decision.Status=="ready"&&tick<pickupSession.NextAttempt)decision=new("retry-backoff",decision.Drop);
-                        if(decision.Status=="ready"&&inputPulse is not null)decision=new("input-in-flight",decision.Drop);
-                        if(decision.Status=="ready"&&!pickupFaulted&&inputPulse is null&&tick>=pickupSession.NextAttempt)
-                        {
-                            var spaceProof=Convert.FromHexString("6a01c6406b0153ff3564287c07893d94005b08c605cfda590801e818002300a164287c07c6406b00c605cfda590800");
-                            var bypassProof=Convert.FromHexString("803dcfda590800752451c704240000c03f5756e81e1d030083c40c84c00f8465");
-                            if(!Read(0x00534389,spaceProof.Length).AsSpan().SequenceEqual(spaceProof)||!Read(0x00764fea,bypassProof.Length).AsSpan().SequenceEqual(bypassProof))
-                            {pickupFaulted=true;publish(new {type="pickupFailure",message="Loaded pickup handler differs from the analyzed client. Pickup stopped."});decision=new("input-failed",decision.Drop);}
-                            else
-                            {
-                            // Confirm context and settings again immediately before normal input.
-                            if(globals==ReadGlobals()&&ReferenceEquals(options,pickupOptions())&&ActiveView(pid)&&!StationaryPickup.ChatFocused(Read,pid))
-                            {
-                                var freshHero=WorldParser.Hero(Read(globals.Hero,BlessClientProfile.CharacterSize),Read(globals.Hero,BlessClientProfile.CharacterSize),0);
-                                var freshDrops=WorldParser.Ground(Read(WorldParser.Drops,WorldParser.DropTableSize),Read(WorldParser.Drops,WorldParser.DropTableSize),Name);
-                                var freshDecision=PickupEngine.Plan(options,freshHero,freshDrops,ActiveView(pid),freshHero is not null&&hero.HorizontalDistance(freshHero)<=1,false,false,StationaryPickup.UserKeyHeld()).Decision;
-                                if(freshDecision.Status=="ready"&&freshDecision.Drop==decision.Drop&&ReferenceEquals(options,pickupOptions())&&globals==ReadGlobals()&&!StationaryPickup.ChatFocused(Read,pid)&&BlessMemoryParser.Int32(Read(WorldParser.PendingPickup,4),0)==-1)
-                                {
-                                    try {
-                                        pulsePolicy=options;pulseDrop=decision.Drop;pulseItem=decision.Drop?.Wire(hero);pulseItemName=decision.Drop?.Name;
-                                        inputPulse=pickup.Pulse(pid,token,()=>globals==ReadGlobals()&&ReferenceEquals(options,pickupOptions())&&StationaryPickup.Foreground(Read,pid)&&!StationaryPickup.ChatFocused(Read,pid)&&StationaryPickup.MouseInWorld(Read),()=>((int)Read(0x00a70b20,1)[0],BlessMemoryParser.Int32(Read(WorldParser.PendingPickup,4),0)),decision.Drop!.Slot,()=>BlessMemoryParser.Int32(Read(WorldParser.PendingPickup,4),0)==-1&&BlessMemoryParser.Int32(Read(0x00a70f6c,4),0)==0);decision=new("input-in-flight",decision.Drop);
-                                    }
-                                    catch(Win32Exception e){pickupFaulted=true;publish(new {type="pickupFailure",message=e.Message});decision=new("input-failed",decision.Drop);}
-                                }
-                            }
-                            }
-                        }
-                    }
-                } catch(Exception e)when(e is Win32Exception or InvalidDataException) {pickupReadError=e.Message;decision=new(options.Armed?"unreadable":"off");}
-            }
-            if(!readable)pickupSession.InvalidateTarget();cachedDrops=drops;cachedLootReadable=readable;cachedDecision=decision;
-        }
-        bool coherent=globals==ReadGlobals();
-        if(!coherent){hero=null;drops.Clear();readable=false;terrainFlags=null;decision=new(options.Armed?"world-change":"off");}
-        bool terrainChanged=context!=publishedContext||!ReferenceEquals(terrainFlags,publishedTerrain);
-        publishedContext=context;publishedTerrain=terrainFlags;
-        var mapHero=session==0?null:WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table)),false);
-        if(globals!=ReadGlobals())mapHero=null;
-        pickupSession.Transition(decision.Status,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-        publish(new {type="worldObservation",active=session!=0&&coherent,server=server?.Wire(),session=session.ToString("X16"),map_id=globals.Map,map_name=mapName,hero=mapHero?.TileWire(),terrain_changed=terrainChanged,terrain=terrainChanged&&terrainFlags is not null?Convert.ToBase64String(terrainFlags):null,
-            monsters=monsters.Where(m=>coherent&&m.Alive&&m.HasPosition).Select(m=>new {name=m.Name,x=m.X+0.5,y=m.Y+0.5,visible=m.Visible}).ToArray(),
-            drops=readable?drops.Where(d=>d.Visible).Select(d=>d.Wire(hero,options.Filters)).ToArray():Array.Empty<object>(),loot_readable=readable,
-            pickup=new {status=decision.Status,item=decision.Drop?.Wire(hero),last_attempt=pickupAttempt,read_error=pickupReadError,statistics=pickupSession.Wire(tick),diagnostics=pickupPlan?.Wire(),builtin_picker_enabled=builtinPickerEnabled,confirmed_pickups=(long?)null,configured_radius=options.Radius,filters_enabled=options.UseFilters,stationary_ms=tick-stationarySince,hero_readable=hero is not null,position=hero is null?null:new {x=hero.X,y=hero.Y,z=hero.Z},viewport=pickupViewport is null?null:new {width=pickupViewport.Width,x=pickupViewport.X,y=pickupViewport.Y,verified=pickupViewport.Verified,error=pickupViewport.Error}},in_foreground=active});
-        return Task.CompletedTask;
     }
     private (uint Table, uint Hero, int Map, int Scene) ReadGlobals()
     {

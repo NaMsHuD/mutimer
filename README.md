@@ -2,7 +2,9 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**0.13.0 supplied-client review:** rebuilds pickup target/request state, reads received class and visible gear, matches original client models and observed animation frames, adds shared nearby-player limits and collapsible Enemy Info/notifications, and implements persistent confirmed-event death history with a floating detail window. Actual inventory collection, exact appearance and native Windows behavior remain unverified. Automatic PvP death classification and unavailable enemy build statistics are unsupported. Read the [client guide](docs/client-0.13.0.md) and [delivery evidence](docs/delivery-0.13.0.md).
+**Current working build:** Loot, Minimap, passive ground-item/terrain reads and automatic Space pickup have been removed. The active-view monster observer, automatic boss timers, combat, player/equipment reads, Events and XP remain.
+
+**0.13.0 supplied-client review (historical):** read received class and visible gear, matched original client models and observed animation frames, added shared nearby-player limits and collapsible Enemy Info/notifications, and implemented persistent confirmed-event death history with a floating detail window. Actual inventory collection, exact appearance and native Windows behavior remain unverified. Automatic PvP death classification and unavailable enemy build statistics are unsupported. Read the [client guide](docs/client-0.13.0.md) and [delivery evidence](docs/delivery-0.13.0.md) for the review build.
 
 **0.12.0 review build:** persistent Appearance/effect presets and scaling, a separate dockable character companion, configurable desktop popups with multiple warning times/repeats/quiet hours, permitted received-name controls, global shortcuts and stronger pickup policy/timing/diagnostics. Existing data and features remain. Exact MU equipped visuals, the game's hidden identities and live Windows pickup are not claimed. See [modernization guide](docs/modernization-guide.md) and [audit](docs/modernization-audit.md).
 
@@ -77,7 +79,7 @@ For gear, DPS and overlay features, run `node scripts/combat-ui-checks.cjs`, `no
 
 The canonical configuration is `data/user-boss-list.txt`; `data/boss-catalogue.json` and the embedded UI catalogue are generated from it. The earlier research catalogue is retained for migration metadata. No live spawn rules were independently verified during this UI change.
 
-Helper checks: run `dotnet run --project scripts/native-checks/NativeChecks.csproj -c Release`, then `node scripts/helpers-model-checks.cjs` (uses the generated native filter fixture) and `node scripts/helpers-ui-checks.cjs`. The last check exercises UI and desktop bridge contracts; it does not issue game input.
+Core client checks: run `dotnet run --project scripts/native-checks/NativeChecks.csproj -c Release`. These cover the retained monster observer, explicit death state machine, active-view gating, player/opponent observations, equipment, buffs, server parsing and notifications.
 
 For 0.10.0 gear and server/audio flows, also run `node scripts/equipment-ui-checks.cjs` and `node scripts/server-audio-ui-checks.cjs`.
 

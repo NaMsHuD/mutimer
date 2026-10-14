@@ -86,46 +86,12 @@ Check(BlessMapNames.Resolve(106, (_, _) => throw new Exception()) == "Ruined Lor
 Check(BlessMapNames.Resolve(2, Read) is null && BlessMapNames.Resolve(200, Read) is null, "unknown map label never guessed");
 BinaryPrimitives.WriteUInt32LittleEndian(memory[root].AsSpan(8), root);
 Check(BlessMapNames.Resolve(7, Read) is null, "cyclic text tree fails closed");
-var allowed=new HashSet<string>(ValuableItems.Ids);var policy=new PickupOptions(true,allowed);var point=new WorldPoint(1000,1000,0);
-GroundDrop Drop(int slot,string? name="Jewel of Bless",int level=0,float dx=50,bool visible=true)=>new(slot,1,level,name,visible,new WorldPoint(1000+dx,1000,0));
-PickupDecision Decide(GroundDrop[] items,bool foreground=true,bool stationary=true,bool builtin=true,bool chat=false,bool busy=false,bool key=false)=>LegacyPolicyComparison(policy,point,items,foreground,stationary,builtin,chat,busy,key);
-Check(Decide(new[]{Drop(0)}).Status=="ready","selected jewel in reach can request Space");
-Check(Decide(new[]{Drop(0,"Zen"),Drop(1)}).Status=="blocked-item","Space order blocker prevents collecting an unselected item");
-Check(Decide(new[]{Drop(0,dx:251),Drop(1)}).Status=="ready","selected native first target inside the 3-tile no-walk Space range is not blocked by an artificial 1.5-tile cap");
-Check(Decide(new[]{Drop(0,dx:300)}).Status=="no-drop"&&Decide(new[]{Drop(0,visible:false)}).Status=="no-drop","exact Space radius and visibility gates respected");
-Check(Decide(new[]{Drop(0,"Devil's Eye",5)}).Status=="ready"&&Decide(new[]{Drop(0,"Devil's Eye",7)}).Status=="blocked-item","ingredient levels are filtered exactly");
-Check(ValuableItems.Match("Jewel of Ancient Harmony",0)=="jewel-ancient-harmony"&&ValuableItems.Match("Bless of Guardian",0)=="blessing-guardian"&&ValuableItems.Match("Splinter of Armor",0)=="splinter-armor","Bless-specific names matched without guessed IDs");
-Check(Decide(new[]{Drop(0)},foreground:false).Status=="background"&&Decide(new[]{Drop(0)},stationary:false).Status=="moving"&&Decide(new[]{Drop(0)},builtin:false).Status=="ready","foreground and stationary gates remain; built-in toggle does not disable MuTimer");
-Check(Decide(new[]{Drop(0)},chat:true).Status=="user-input"&&Decide(new[]{Drop(0)},key:true).Status=="user-input"&&Decide(new[]{Drop(0)},busy:true).Status=="waiting-server","typing, physical keys and pending server request suppress pickup");
-Check(LegacyPolicyComparison(new(false,allowed),point,new[]{Drop(0)},true,true,true,false,false,false).Status=="off"&&LegacyPolicyComparison(new(true,new HashSet<string>()),point,new[]{Drop(0)},true,true,true,false,false,false).Status=="blocked-item","disabled master and individual filters do not request pickup");
-var dropTable=new byte[WorldParser.DropTableSize];dropTable[0x70]=dropTable[0x78]=1;BinaryPrimitives.WriteUInt16LittleEndian(dropTable.AsSpan(2),123);BinaryPrimitives.WriteInt32LittleEndian(dropTable.AsSpan(4),5<<3|3);
 void Float(byte[] bytes,int at,float value)=>BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(at),BitConverter.SingleToInt32Bits(value));
-Float(dropTable,0x174,1050);Float(dropTable,0x178,1000);
-var drops=WorldParser.Ground(dropTable,dropTable,_=>"Devil's Eye");Check(drops.Single().Level==5&&drops[0].Slot==0&&drops[0].Position.X==1050,"exact item stride, level bits and object coordinates parsed");
-var changedDrop=(byte[])dropTable.Clone();changedDrop[0x70]=0;bool rejected=false;try{WorldParser.Ground(dropTable,changedDrop,_=>"Devil's Eye");}catch(InvalidDataException){rejected=true;}Check(rejected,"torn table fails entirely rather than skipping the first Space target");
 var heroTable=Table();int ho=BlessClientProfile.CharacterSize;Float(heroTable,ho+0x40c,12550);Float(heroTable,ho+0x410,13050);
-Check(WorldParser.Hero(heroTable,heroTable,ho)?.X==12550,"hero world coordinates agree with tile fields");
+Check(WorldParser.Hero(heroTable,heroTable,ho)?.X==12550,"stable player coordinates agree with tile fields");
 var movingHero=(byte[])heroTable.Clone();Float(movingHero,ho+0x40c,12551);Check(WorldParser.Hero(heroTable,movingHero,ho) is null,"changing hero position suppresses pickup");
-Check(WorldParser.Hero(heroTable,movingHero,ho,false)?.X==12551,"moving character remains visible on minimap without allowing pickup");
-var animationHero=(byte[])heroTable.Clone();Float(animationHero,ho+0x414,80);Check(WorldParser.Hero(heroTable,animationHero,ho)?.Z==80,"stationary attack height animation does not incorrectly block pickup");
-Check(new WorldPoint(100,200,0).HorizontalDistance(new WorldPoint(100,200,80))==0&&new WorldPoint(100,200,0).Distance(new WorldPoint(100,200,80))==80,"horizontal stationarity does not weaken the native XYZ loot-distance gate");
-var mouse=new byte[8];BinaryPrimitives.WriteInt32LittleEndian(mouse,100);BinaryPrimitives.WriteInt32LittleEndian(mouse.AsSpan(4),200);Check(WorldParser.SpaceMouseArea(mouse),"pointer inside common playable rectangle allows pickup");
-BinaryPrimitives.WriteInt32LittleEndian(mouse,260);Check(!WorldParser.SpaceMouseArea(mouse),"open-panel boundary suppresses Space rather than sending ineffective input");
-BinaryPrimitives.WriteInt32LittleEndian(mouse,100);BinaryPrimitives.WriteInt32LittleEndian(mouse.AsSpan(4),429);Check(!WorldParser.SpaceMouseArea(mouse),"bottom HUD boundary suppresses Space");
-BinaryPrimitives.WriteInt32LittleEndian(mouse,-1);Check(!WorldParser.SpaceMouseArea(mouse)&&!WorldParser.SpaceMouseArea(new byte[1]),"negative or partial mouse coordinates fail closed");
-var switchedHero=(byte[])heroTable.Clone();switchedHero[ho+BlessClientProfile.Key]++;Check(WorldParser.Hero(heroTable,switchedHero,ho,false) is null,"character identity change cannot retain previous minimap position");
-var walls=new byte[WorldParser.TerrainSize];walls[0]=4;walls[2]=1;var flags=WorldParser.TerrainFlags(walls,walls);Check(flags is not null&&flags[0]==4&&flags[1]==1,"loaded terrain collision and safe-zone flags retained");
-var invalidWalls=(byte[])walls.Clone();invalidWalls[4]=128;Check(WorldParser.TerrainFlags(walls,invalidWalls) is null&&WorldParser.TerrainFlags(invalidWalls,invalidWalls) is null,"torn or invalid terrain never renders as verified geometry");
-
-Check(PickupViewport.WidthFor(new HashSet<int>())==640&&PickupViewport.WidthFor(new HashSet<int>{13})==450&&PickupViewport.WidthFor(new HashSet<int>{13,16})==260&&PickupViewport.WidthFor(new HashSet<int>{27})==260,"native viewport follows panels instead of always limiting input to 260 pixels");
-Check(PickupViewport.WidthFor(new HashSet<int>{16,69})==260&&PickupViewport.WidthFor(new HashSet<int>{16,11})==260&&PickupViewport.WidthFor(new HashSet<int>{14})==640,"viewport combinations reproduce the native paired-panel rules");
-var ui=new Dictionary<uint,byte[]>();uint manager=0x10000,uiHead=0x11000,uiNode=0x12000,widget=0x13000,vt=0x14000;
-void UiPtr(uint at,uint value){var bytes=new byte[4];BinaryPrimitives.WriteUInt32LittleEndian(bytes,value);ui[at]=bytes;}
-UiPtr(WorldParser.UiRoot,manager);UiPtr(manager+0xc,uiHead);ui[uiHead]=Header(uiNode);var node=new byte[24];BinaryPrimitives.WriteUInt32LittleEndian(node,uiHead);BinaryPrimitives.WriteUInt32LittleEndian(node.AsSpan(8),uiHead);BinaryPrimitives.WriteInt32LittleEndian(node.AsSpan(0x10),13);BinaryPrimitives.WriteUInt32LittleEndian(node.AsSpan(0x14),widget);ui[uiNode]=node;UiPtr(widget,vt);UiPtr(vt+0x18,0x004ba940);ui[widget+8]=new byte[]{0};ui[0x004ba940]=new byte[]{0x8a,0x41,8,0xc3,0,0,0,0};var uiMouse=new byte[8];BinaryPrimitives.WriteInt32LittleEndian(uiMouse,500);BinaryPrimitives.WriteInt32LittleEndian(uiMouse.AsSpan(4),200);ui[0x08b1eaf0]=uiMouse;
-byte[] UiRead(uint address,int size)=>ui[address].AsSpan(0,size).ToArray();
-Check(PickupViewport.Read(UiRead) is {Width:640,Verified:true,AllowsSpace:true},"exact UI tree and visible getter allow center-screen Space with panels closed");ui[widget+8][0]=1;
-Check(PickupViewport.Read(UiRead) is {Width:450,Verified:true,AllowsSpace:false},"open inventory clips the same center-screen pointer");ui[0x004ba940][0]=0x90;
-Check(PickupViewport.Read(UiRead) is {Width:260,Verified:false,AllowsSpace:false},"unsupported visibility getter falls back conservatively");
+Check(WorldParser.Hero(heroTable,movingHero,ho,false)?.X==12551,"current player coordinates remain available during movement");
+var switchedHero=(byte[])heroTable.Clone();switchedHero[ho+BlessClientProfile.Key]++;Check(WorldParser.Hero(heroTable,switchedHero,ho,false) is null,"player coordinate reads reject a changed character identity");
 var equipmentBytes=new byte[EquipmentParser.ItemSize*12];for(int i=0;i<12;i++)BinaryPrimitives.WriteInt16LittleEndian(equipmentBytes.AsSpan(i*EquipmentParser.ItemSize),-1);
 void Word(byte[] bytes,int at,int value)=>BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(at),(ushort)value);
 Word(equipmentBytes,0,19);BinaryPrimitives.WriteInt32LittleEndian(equipmentBytes.AsSpan(2),13<<3|4|128);equipmentBytes[0x16]=80;equipmentBytes[0x17]=3;equipmentBytes[0x18]=5;equipmentBytes[0x13]=30;Word(equipmentBytes,9,120);Word(equipmentBytes,11,180);Word(equipmentBytes,0x19,600);Word(equipmentBytes,0x1b,200);Word(equipmentBytes,0x23,150);equipmentBytes[0x25]=1;equipmentBytes[0x26]=90;Word(equipmentBytes,0x2e,10);Word(equipmentBytes,0x45,3);Word(equipmentBytes,0x47,9);equipmentBytes[0x49]=1;equipmentBytes[0x4f]=2;equipmentBytes[0x4a]=10;equipmentBytes[0x4b]=60;
@@ -160,7 +126,4 @@ var opponentTable=Table(slot:0,kind:1,name:"Unknown");opponentTable[BlessClientP
 var opponent=OpponentParser.Read(opponentTable,opponentTable,ho).Single();Check(opponent.ReceivedName=="Unknown"&&opponent.Resource8c==12345&&opponent.Resource90==700,"opponent report preserves received Unknown and raw HP/mana fields without inventing identity or SD");
 var tornOpponent=(byte[])opponentTable.Clone();tornOpponent[BlessClientProfile.Name]=(byte)'X';tornOpponent[0x8c]++;Check(OpponentParser.Read(opponentTable,tornOpponent,ho).Single() is {ReceivedName:null,Resource8c:null},"changing opponent name and resource fields are omitted from diagnostics");
 Check(OpponentParser.Read(opponentTable,opponentTable,0).Count==0,"opponent diagnostics excludes the observed hero");
-Directory.CreateDirectory("artifacts");File.WriteAllText("artifacts/valuable-filter-ids.json",JsonSerializer.Serialize(ValuableItems.Ids.Order()));
-Console.WriteLine($"{checks}/{checks} native model checks passed. Windows process reads and Space input remain untested here.");
-
-PickupDecision LegacyPolicyComparison(PickupOptions p,WorldPoint? h,IReadOnlyList<GroundDrop> d,bool f,bool s,bool ignoredBuiltin,bool c,bool b,bool k)=>PickupEngine.Plan(p,h,d,f,s,c,b,k).Decision;
+Console.WriteLine($"{checks}/{checks} native model checks passed. Windows process reads remain untested here.");
