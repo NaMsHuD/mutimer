@@ -431,7 +431,7 @@ $('review-list').onclick = event => {
 window.addEventListener('pagehide', save);
 renderList(); settings();
 if (bridge) {
-  bridge.addEventListener('message', event => { const message = event.data;window.MuDeaths?.message(message);
+  bridge.addEventListener('message', event => { const message = event.data;window.MuDeaths?.message(message);window.MuNearby?.message(message);
     window.MuPremium?.message(message);
     if(['clientSnapshot','clientEvents','playerObservation','publicNotice'].includes(message.type)&&Object.hasOwn(message,'server'))observeServer(message.server);
     if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked, message.fromBackup);

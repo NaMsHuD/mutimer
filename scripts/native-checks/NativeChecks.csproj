@@ -13,5 +13,7 @@
     <Compile Include="../../src/MuTimer.Desktop/BlessProcessClient.cs" Link="BlessProcessClient.cs" />
     <Compile Include="../../src/MuTimer.Desktop/ClientExtras.cs" Link="ClientExtras.cs" />
     <Compile Include="../../src/MuTimer.Desktop/RenderModelObservation.cs" Link="RenderModelObservation.cs" />
+    <Compile Include="../../src/MuTimer.Desktop/NearbyPlayerObservation.cs" Link="NearbyPlayerObservation.cs" />
+    <Compile Include="../../src/MuTimer.Desktop/DeathCombatTracker.cs" Link="DeathCombatTracker.cs" />
   </ItemGroup>
 </Project>

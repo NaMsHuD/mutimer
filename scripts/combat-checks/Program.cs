@@ -83,4 +83,45 @@ Check(CombatParser.CurrentTarget(focusedBytes,focusedBytes,0,new[]{focusMonster}
 var changingFocus=(byte[])focusedBytes.Clone();changingFocus[0x7c]++;
 Check(CombatParser.CurrentTarget(focusedBytes,changingFocus,0,new[]{focusMonster},new[]{focusTarget}) is null,"changing current target omitted");
 Check(CombatParser.CurrentTarget(focusedBytes,focusedBytes,0,new[]{focusMonster with {DeathFrames=1}},new[]{focusTarget}) is null,"dead victim not advertised as current alive target");
+// Remote players and attacker leads. The hero is slot 1; the hero's own kind byte defines "player".
+void PlayerRow(byte[] table,int slot,string name,int x,int y,int target,byte kind=1,float dead=0,int id=0)
+{
+    int at=slot*BlessClientProfile.CharacterSize;
+    table[at+BlessClientProfile.Live]=1;table[at+BlessClientProfile.Kind]=kind;table[at+BlessClientProfile.Visible]=1;
+    BinaryPrimitives.WriteInt16LittleEndian(table.AsSpan(at+BlessClientProfile.Key),(short)(id==0?slot+100:id));
+    System.Text.Encoding.ASCII.GetBytes(name).CopyTo(table,at+BlessClientProfile.Name);
+    BinaryPrimitives.WriteInt32LittleEndian(table.AsSpan(at+BlessClientProfile.TileX),x);BinaryPrimitives.WriteInt32LittleEndian(table.AsSpan(at+BlessClientProfile.TileY),y);
+    F(table,at+BlessClientProfile.Dead,dead);BinaryPrimitives.WriteInt16LittleEndian(table.AsSpan(at+NearbyPlayerParser.TargetSlotOffset),(short)target);
+}
+int heroAt=BlessClientProfile.CharacterSize,heroSlot=1;
+var arena=new byte[BlessClientProfile.TableSize];
+PlayerRow(arena,1,"Me",100,100,-1);PlayerRow(arena,3,"Rival",104,103,heroSlot);PlayerRow(arena,4,"Bystander",101,101,7);PlayerRow(arena,5,"FarAway",160,160,heroSlot);
+PlayerRow(arena,6,"Hidden",101,102,heroSlot,kind:128);PlayerRow(arena,7,"Gone",102,102,heroSlot,dead:1);PlayerRow(arena,8,"Orc",102,101,heroSlot,kind:2);
+var roster=NearbyPlayerParser.ParseStable(arena,arena,heroAt);
+Check(roster.Select(p=>p.Name).Order().SequenceEqual(new[]{"Bystander","FarAway","Gone","Rival"}),"only ordinary player records are listed; the hero, monsters and concealed records are excluded");
+Check(roster.Single(p=>p.Name=="Rival") is {TargetSlot:1,X:104,Y:103,Dead:false}&&roster.Single(p=>p.Name=="Bystander").TargetSlot==7,"remote player name, tile position and target slot decode from the shared record layout");
+var leads=NearbyPlayerParser.Candidates(roster,heroSlot,100,100);
+Check(leads.Count==1&&leads[0] is {Slot:3,Name:"Rival",Distance:5},"only a live, in-range player targeting the hero becomes an attacker lead");
+Check(NearbyPlayerParser.Candidates(roster,heroSlot,300,100).Count==0&&NearbyPlayerParser.Candidates(roster,-1,100,100).Count==0,"an invalid hero position or slot produces no lead");
+Check(NearbyPlayerParser.Describe(leads)!.Contains("unverified")&&NearbyPlayerParser.Describe(leads)!.Length<=100&&NearbyPlayerParser.Describe(Array.Empty<AttackerCandidate>()) is null,"lead text is labeled unverified, fits the log limit and is absent without a lead");
+var tornTarget=(byte[])arena.Clone();BinaryPrimitives.WriteInt16LittleEndian(tornTarget.AsSpan(3*BlessClientProfile.CharacterSize+NearbyPlayerParser.TargetSlotOffset),9);
+Check(NearbyPlayerParser.ParseStable(arena,tornTarget,heroAt).Single(p=>p.Name=="Rival").TargetSlot is null,"a target field that changes between reads is not trusted");
+var tornName=(byte[])arena.Clone();tornName[3*BlessClientProfile.CharacterSize+BlessClientProfile.Name]=(byte)'X';
+Check(NearbyPlayerParser.ParseStable(arena,tornName,heroAt).All(p=>p.Name!="Rival"&&p.Name!="Xival"),"a torn player name drops the record");
+var monsterHero=new byte[BlessClientProfile.TableSize];PlayerRow(monsterHero,1,"Me",100,100,-1,kind:2);
+Check(NearbyPlayerParser.ParseStable(monsterHero,monsterHero,heroAt).Count==0&&NearbyPlayerParser.ParseStable(arena,arena,5).Count==0,"an unexpected hero kind or misaligned hero offset yields no players");
+var attributed=new DeathCombatTracker();var attributedBefore=CombatParser.Stats(stats,stats)!;attributed.Observe("session",attributedBefore,Array.Empty<DamagePoint>(),1200,3400,100,1000,leads);
+attributed.Observe("session",attributedBefore with {Hp=4100},Array.Empty<DamagePoint>(),1200,3400,200,1100,leads);
+var leadSample=attributed.Recent(1100).Single();
+Check(leadSample.Attacker is not null&&leadSample.Attacker.Contains("Rival")&&leadSample.Evidence=="Observed health change","an observed HP loss carries the unverified attacker lead while evidence stays the health change");
+var unled=new DeathCombatTracker();unled.Observe("session",attributedBefore,Array.Empty<DamagePoint>(),1200,3400,100,1000);unled.Observe("session",attributedBefore with {Hp=4100},Array.Empty<DamagePoint>(),1200,3400,200,1100);
+Check(unled.Recent(1100).Single().Attacker is null,"without a lead the attacker stays unknown");
+// Item 2: class family and the read-only roster published to the interface.
+arena[3*BlessClientProfile.CharacterSize+NearbyPlayerParser.ClassByteOffset]=0x09;arena[5*BlessClientProfile.CharacterSize+NearbyPlayerParser.ClassByteOffset]=0x7f;
+var classed=NearbyPlayerParser.ParseStable(arena,arena,heroAt);
+Check(classed.Single(p=>p.Name=="Rival").ClassId==1&&classed.Single(p=>p.Name=="FarAway").ClassId is null,"class family is the low three bits of the class byte; an invalid byte is unknown");
+var wire=NearbyPlayerParser.Wire(classed,heroSlot,100,100).Select(item=>System.Text.Json.JsonSerializer.SerializeToElement(item)).ToArray();
+Check(wire.Select(item=>item.GetProperty("name").GetString()).SequenceEqual(new[]{"Bystander","Rival","FarAway"}),"roster lists visible living players nearest first and omits the dead");
+Check(wire[1].GetProperty("targeting_you").GetBoolean()&&!wire[0].GetProperty("targeting_you").GetBoolean()&&wire[1].GetProperty("class_id").GetInt32()==1&&wire[1].GetProperty("distance_tiles").GetDouble()==5,"roster carries class, tile distance and the targeting lead");
+Check(NearbyPlayerParser.Wire(classed,heroSlot,100,100,limit:2).Length==2&&NearbyPlayerParser.Wire(classed,heroSlot,-1,100).All(_=>true)&&System.Text.Json.JsonSerializer.SerializeToElement(NearbyPlayerParser.Wire(classed,heroSlot,-1,100)[0]).GetProperty("distance_tiles").ValueKind==System.Text.Json.JsonValueKind.Null,"roster honors its limit and omits distance when the hero position is unknown");
 Console.WriteLine($"{checks}/{checks} combat/audio model checks passed. Live Windows reads and decoding remain untested.");
