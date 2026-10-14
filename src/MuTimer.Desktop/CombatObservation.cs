@@ -34,7 +34,7 @@ public static class CombatParser
             int offset=monster.Slot*BlessClientProfile.CharacterSize+0x40c;
             float x=F(second,offset),y=F(second,offset+4);
             if (!float.IsFinite(x)||!float.IsFinite(y)||x is < 0 or > 30000||y is < 0 or > 30000||Math.Abs(x-F(first,offset))>100||Math.Abs(y-F(first,offset+4))>100) continue;
-            result.Add(new(monster.Id,monster.Type,monster.Name,x,y));
+            result.Add(new(monster.Slot,monster.Type,monster.Name,x,y));
         }
         return result;
     }
@@ -46,7 +46,7 @@ public static class CombatParser
         int slot=System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(second.Slice(at,2));
         if(slot<0||slot>=BlessClientProfile.CharacterCount)return null;
         var monster=monsters.FirstOrDefault(item=>item.Slot==slot&&item.Alive&&item.Visible);
-        return monster is null?null:targets.FirstOrDefault(item=>item.Id==monster.Id&&item.Type==monster.Type);
+        return monster is null?null:targets.FirstOrDefault(item=>item.Id==monster.Slot&&item.Type==monster.Type);
     }
     public static List<DamagePoint> Points(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second)
     {

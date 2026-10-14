@@ -66,7 +66,7 @@ Check(finalHit.ObserveAll("final",Array.Empty<CombatTarget>(),new[]{point},200).
 finalHit.ObserveAll("final",Array.Empty<CombatTarget>(),Array.Empty<DamagePoint>(),300);
 Check(finalHit.ObserveAll("final",Array.Empty<CombatTarget>(),new[]{point},400).Count==0,"removed victim is not retained indefinitely");
 var focusedBytes=new byte[BlessClientProfile.TableSize];BinaryPrimitives.WriteInt16LittleEndian(focusedBytes.AsSpan(0x7c),2);
-var focusMonster=new MonsterObservation(2,7,1,"Goblin",0,true,12,34);var focusTarget=new CombatTarget(7,1,"Goblin",1200,3400);
+var focusMonster=new MonsterObservation(2,7,1,"Goblin",0,true,12,34);var focusTarget=new CombatTarget(2,1,"Goblin",1200,3400);
 Check(CombatParser.CurrentTarget(focusedBytes,focusedBytes,0,new[]{focusMonster},new[]{focusTarget})==focusTarget,"current game target slot resolves to stable nearby monster");
 var changingFocus=(byte[])focusedBytes.Clone();changingFocus[0x7c]++;
 Check(CombatParser.CurrentTarget(focusedBytes,changingFocus,0,new[]{focusMonster},new[]{focusTarget}) is null,"changing current target omitted");

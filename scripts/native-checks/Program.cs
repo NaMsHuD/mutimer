@@ -34,14 +34,19 @@ Check(Parse(Table(float.NaN)).Count == 0 && Parse(Table(-1)).Count == 0, "invali
 bool incomplete = false; try { Parse(new byte[10]); } catch (InvalidDataException) { incomplete = true; }
 Check(incomplete, "partial tables rejected");
 var duplicate = (byte[])alive.Clone(); alive.AsSpan(BlessClientProfile.CharacterSize, BlessClientProfile.CharacterSize).CopyTo(duplicate.AsSpan(2 * BlessClientProfile.CharacterSize));
-bool duplicateRejected = false; try { Parse(duplicate); } catch (InvalidDataException) { duplicateRejected = true; }
-Check(duplicateRejected, "duplicate live IDs rejected");
+Check(Parse(duplicate).Count == 2 && Parse(duplicate).Select(item=>JsonSerializer.SerializeToElement(item.Wire(true)).GetProperty("id").GetInt32()).Order().SequenceEqual(new[]{1,2}), "duplicate object keys retain separate stable slot identities");
+var mixed = (byte[])duplicate.Clone();var otherAlive=Table(slot:3,id:30,name:"Ancient Lord (E)");otherAlive.AsSpan(3*BlessClientProfile.CharacterSize,BlessClientProfile.CharacterSize).CopyTo(mixed.AsSpan(3*BlessClientProfile.CharacterSize));
+Check(Parse(mixed).Count==3&&Parse(mixed).Single(item=>item.Slot==3).Id==30,"unrelated monster remains observable beside duplicate keys");
 
 DateTimeOffset utc = DateTimeOffset.Parse("2026-10-12T10:00:00Z");
 ObservationBatch Sample(BlessObservationTracker tracker, byte[] bytes, long tick, int map = 106, ulong hero = 123, int scene = 5, bool active = true) =>
     tracker.Observe(scene, map, map == 106 ? "Ruined Lorencia" : "Dungeon", hero, active, Parse(bytes), tick, utc.AddMilliseconds(tick));
 string[] Events(ObservationBatch batch) => JsonSerializer.SerializeToElement(batch.Events).EnumerateArray().Select(item => item.GetProperty("event").GetString()!).ToArray();
 var tracker = new BlessObservationTracker();
+var mixedDead=(byte[])mixed.Clone();BinaryPrimitives.WriteInt32LittleEndian(mixedDead.AsSpan(3*BlessClientProfile.CharacterSize+BlessClientProfile.Dead),BitConverter.SingleToInt32Bits(1));
+var duplicateTracker=new BlessObservationTracker();Sample(duplicateTracker,mixed,100);Check(Sample(duplicateTracker,mixedDead,200).DeathCount==1,"unrelated explicit death is still counted beside duplicate IDs");
+var duplicatedDead=(byte[])duplicate.Clone();BinaryPrimitives.WriteInt32LittleEndian(duplicatedDead.AsSpan(2*BlessClientProfile.CharacterSize+BlessClientProfile.Dead),BitConverter.SingleToInt32Bits(1));
+var sameKeyTracker=new BlessObservationTracker();Sample(sameKeyTracker,duplicate,100);var oneDuplicateDeath=Sample(sameKeyTracker,duplicatedDead,200);Check(oneDuplicateDeath.DeathCount==1&&JsonSerializer.SerializeToElement(oneDuplicateDeath.Events).EnumerateArray().Single(e=>e.GetProperty("event").GetString()=="killed").GetProperty("victim").GetProperty("id").GetInt32()==2,"one of two same-key monsters can die without attributing the other");
 var dungeonTracker = new BlessObservationTracker();
 Sample(dungeonTracker, Table(name: "Ancient Lord (E)"), 100, map: 1);
 Check(Sample(dungeonTracker, invalidPosition, 200, map: 1).DeathCount == 1, "Dungeon death transition survives an unavailable position");
