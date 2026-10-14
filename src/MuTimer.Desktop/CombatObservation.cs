@@ -129,3 +129,39 @@ public sealed class CombatPointTracker
     }
 
 }
+
+public static class CombatFastSampler
+{
+    // Refresh only the slots seen in the last full 100 ms scan. Identity and
+    // position must survive two reads; a recycled slot is not a target.
+    public static List<CombatTarget> Refresh(uint table,IReadOnlyList<MonsterObservation> monsters,
+        IReadOnlyList<CombatTarget> targets,Func<uint,int,byte[]> read)
+    {
+        var result=new List<CombatTarget>();
+        var identities=monsters.Where(m=>m.Alive&&m.Visible).ToDictionary(m=>m.Slot);
+        foreach(var target in targets)
+        {
+            if(!identities.TryGetValue(target.Id,out var monster))continue;
+            uint address=checked(table+(uint)(target.Id*BlessClientProfile.CharacterSize));
+            var a=read(address,BlessClientProfile.CharacterSize);var b=read(address,BlessClientProfile.CharacterSize);
+            if(a.Length!=BlessClientProfile.CharacterSize||b.Length!=a.Length||a[BlessClientProfile.Live]!=1||b[BlessClientProfile.Live]!=1||
+               a[BlessClientProfile.Kind]!=2||b[BlessClientProfile.Kind]!=2||a[BlessClientProfile.Visible]!=1||b[BlessClientProfile.Visible]!=1||
+               !a.AsSpan(BlessClientProfile.Key,2).SequenceEqual(b.AsSpan(BlessClientProfile.Key,2))||
+               System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(b.AsSpan(BlessClientProfile.Key,2))!=monster.Id||
+               !a.AsSpan(BlessClientProfile.MonsterType,2).SequenceEqual(b.AsSpan(BlessClientProfile.MonsterType,2))||
+               System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(BlessClientProfile.MonsterType,2))!=monster.Type||
+               !a.AsSpan(BlessClientProfile.Name,BlessClientProfile.NameSize).SequenceEqual(b.AsSpan(BlessClientProfile.Name,BlessClientProfile.NameSize))||
+               BlessMemoryParser.AsciiName(b.AsSpan(BlessClientProfile.Name,BlessClientProfile.NameSize))!=monster.Name)continue;
+            float deadA=BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(a,BlessClientProfile.Dead));
+            float deadB=BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(b,BlessClientProfile.Dead));
+            if(deadA!=0||deadB!=0)continue;
+            int at=0x40c;
+            if(!a.AsSpan(at,8).SequenceEqual(b.AsSpan(at,8)))continue;
+            float x=BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(b,at));
+            float y=BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(b,at+4));
+            if(!float.IsFinite(x)||!float.IsFinite(y)||x is <0 or >30000||y is <0 or >30000)continue;
+            result.Add(target with {X=x,Y=y});
+        }
+        return result;
+    }
+}

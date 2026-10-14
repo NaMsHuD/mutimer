@@ -2,6 +2,9 @@
 (()=>{
  const keys=['strength','agility','vitality','energy','command'], names={strength:'Strength',agility:'Agility',vitality:'Vitality',energy:'Energy',command:'Command'},proposals={},dirty={},format=value=>value===null||!Number.isFinite(value)?'—':new Intl.NumberFormat(state.settings.language==='ru'?'ru-RU':'en-GB',{maximumFractionDigits:2}).format(value);
  let targets=[],snapshotAt=0,captureMessage='',lastInputs='',lastClass,bonusSession=null,editingSource=null;const confirmedLive=new Set();
+ const hitDetails=document.createElement('details'),hitList=document.createElement('div');hitDetails.className='tool-details';hitDetails.id='observed-hit-log';
+ const hitSummary=document.createElement('summary');hitSummary.textContent='Recent observed monster damage';hitDetails.append(hitSummary,hitList);
+ $('damage-breakdown').closest('.table-wrap').after(hitDetails);
  const profile=()=>state.buildSettings.profiles[state.buildSettings.focus], classId=()=>state.buildSettings.classId==='auto'?playerState?.class_id:state.buildSettings.classId;
  const input=(id,label,value,max=65535,nullable=false)=>`<label>${escaped(label)}<input id="${id}" type="number" min="0" max="${max}" step="any" value="${value===null?'':Number(value)}" ${nullable?'placeholder="" data-nullable="true"':''}></label>`;
  const baseline=()=>profile().useObserved&&playerState?.stats?Object.fromEntries(keys.map(key=>[key,playerState.stats[key]])):{...profile().baseline};
@@ -70,6 +73,9 @@
  }
  function renderDps(){
    if(snapshotAt&&Date.now()-snapshotAt>5000){dpsTracker.pause();currentDpsTracker.pause();}const m=dpsTracker.metrics(Date.now()),focused=currentDpsTracker.metrics(Date.now());
+   if(hitDetails.open){hitList.replaceChildren();const note=document.createElement('p');note.className='setting-description';note.textContent='Observed floating numbers only. Times are local observation times; no player attacker or server hit time is available.';hitList.append(note);
+     const table=document.createElement('table');table.className='compact-table';const header=document.createElement('tr');for(const name of ['Observed','Monster','Type','Amount']){const th=document.createElement('th');th.textContent=name;header.append(th);}table.append(header);
+     for(const hit of dpsTracker.hits.slice(-20).reverse()){const row=document.createElement('tr');for(const value of [new Date(hit.at).toLocaleTimeString(),hit.target,hit.kind,String(hit.damage)]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}table.append(row);}hitList.append(table);}
    $('dps-projection').textContent=`Next-hour damage projection: ${format(m.projection)} · at the recent observed pace`;
    $('dps-monsters').innerHTML=`<table class="compact-table"><thead><tr><th>Monster</th><th>Samples</th><th>Observed damage</th><th>Share</th></tr></thead><tbody>${Object.values(m.monsters).sort((a,b)=>b.damage-a.damage).map(mob=>`<tr><td>${escaped(mob.name)}</td><td>${mob.count}</td><td>${format(mob.damage)}</td><td>${m.total?format(mob.damage/m.total*100):'—'}%</td></tr>`).join('')}</tbody></table>`;
    $('dps-recent').textContent=format(m.recent);$('dps-average').textContent=format(m.average);$('dps-total').textContent=format(m.total);$('dps-time').textContent=duration(m.seconds*1000);
@@ -82,6 +88,7 @@
 
  }
  function load(){updateInputs(true);editBonus();render();}
+ hitDetails.addEventListener('toggle',()=>{if(hitDetails.open)renderDps();});
  function render(){renderBonuses();if(!$('combat-page').hidden||state.settings.dpsOverlay)renderDps();if(!$('build-page').hidden)renderAdvisor();}
  window.MuCombat={load,render,disconnected:()=>{targets=[];snapshotAt=0;captureMessage='';dpsTracker.pause();currentDpsTracker.pause();render();},snapshot:message=>{
    snapshotAt=Date.now();captureMessage=message.world_active===false?'Enter a game world to collect damage.':message.readable===false?'Damage numbers are unreadable in this client session.':'';dpsTracker.snapshot(message);if(message.current_target&&!currentDpsTracker.active)currentDpsTracker.reset();currentDpsTracker.snapshot({...message,target:message.current_target||null});targets=message.targets;

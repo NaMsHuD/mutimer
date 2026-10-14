@@ -61,6 +61,9 @@ public sealed class BlessProcessClient : IDisposable
     private readonly CombatPointTracker combatTracker = new();
     private readonly Func<int> combatSelection;
     private readonly HeroDeathObserver heroDeaths=new();
+    private readonly NearbyPlayerDiagnostic nearbyDiagnostic=new(
+        Environment.GetEnvironmentVariable("MUTIMER_EXPERIMENTAL_NEARBY_DIAGNOSTIC")=="1",
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MuTimer","Diagnostics"));
     private readonly DeathCombatTracker deathCombat=new();
     private readonly Dictionary<int,string> itemNames=new();
     public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2); }
@@ -79,7 +82,7 @@ public sealed class BlessProcessClient : IDisposable
                     if (query.IsInvalid) { result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · access denied", supported = false }); continue; }
                     string path = ImagePath(query);
                     var match = ClientCompatibility.Check(path);
-                    result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · {(match.Supported ? match.Exact ? "supported build" : "compatible build · hash updated locally" : "update required")}", supported = match.Supported, hash = match.Sha256, compatible = match.Supported && !match.Exact });
+                    result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · {(match.Supported ? match.Exact ? "supported build" : "compatible build · hash updated locally" : match.Discovery is null ? "update required" : "update required · code pattern found for review")}", supported = match.Supported, hash = match.Sha256, compatible = match.Supported && !match.Exact });
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException or InvalidDataException)
                 { result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · unavailable", supported = false }); }
@@ -217,6 +220,8 @@ public sealed class BlessProcessClient : IDisposable
             // Item 1: remote players whose target field points at the hero. A lead for the death log, never a confirmed killer.
             int heroTileX=renderOffset<0?-1:BlessMemoryParser.Int32(second,renderOffset+BlessClientProfile.TileX),heroTileY=renderOffset<0?-1:BlessMemoryParser.Int32(second,renderOffset+BlessClientProfile.TileY);
             var attackers=NearbyPlayerParser.Candidates(players,renderOffset<0?-1:renderOffset/BlessClientProfile.CharacterSize,heroTileX,heroTileY);
+            nearbyDiagnostic.Observe(session==0?null:combatSession,globals.Map,renderOffset<0?-1:renderOffset/BlessClientProfile.CharacterSize,
+                heroTileX,heroTileY,stats,players,first,second,observedAt);
             deathCombat.Observe(session==0?null:combatSession,stats,points,heroX,heroY,tick,observedAt,attackers);
             if(renderOffset>=0){try{rendered=RenderModelParser.Read(first.AsSpan(renderOffset,BlessClientProfile.CharacterSize),second.AsSpan(renderOffset,BlessClientProfile.CharacterSize),Read);}catch(Exception e)when(e is Win32Exception or InvalidDataException){}if(heroDeaths.Observe(combatSession,first.AsSpan(renderOffset,BlessClientProfile.CharacterSize),second.AsSpan(renderOffset,BlessClientProfile.CharacterSize)))publish(new{type="playerDeathUnclassified",id="death:"+noticeSession+":"+observedAt,at=observedAt,map=mapName,x=BlessMemoryParser.Int32(second,renderOffset+BlessClientProfile.TileX),y=BlessMemoryParser.Int32(second,renderOffset+BlessClientProfile.TileY),victim_is_self=true,pvp_confirmed=false,source="Observed self death; cause not exposed by client",hp=stats?.Hp,max_hp=stats?.MaxHp,sd=stats?.Sd,max_sd=stats?.MaxSd,damage_samples=deathCombat.Recent(observedAt).Select(sample=>new{at=sample.At,direction=sample.Direction,kind=sample.Kind,amount=sample.Amount,evidence=sample.Evidence,attacker=sample.Attacker})});}else heroDeaths.Observe(null,ReadOnlySpan<byte>.Empty,ReadOnlySpan<byte>.Empty);
             if(rendered is not null)publish(new{type="characterPose",session=session.ToString("X16"),at=observedAt,action=rendered.action,frame=rendered.frame});
@@ -224,7 +229,7 @@ public sealed class BlessProcessClient : IDisposable
             if(tick-lastPlayerPublish>=1000||hits.Count>0)
                 publish(new {type="combatSnapshot",session=combatSession,map=globals.Map,at=observedAt,target=combatActive?new {id=-2,type=-2,name="Nearby mobs"}:null,
                     current_target=focused is null?null:new {id=focused.Id,type=focused.Type,name=focused.Name},targets=targets.Take(100).Select(item=>new {id=item.Id,type=item.Type,name=item.Name}),readable=pointsReady,world_active=session!=0});
-            if(hits.Count>0)publish(new {type="targetDamage",session=combatSession,target_id=-2,target_type=-2,at=observedAt,samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
+            if(hits.Count>0)publish(new {type="targetDamage",session=combatSession,target_id=-2,target_type=-2,at=observedAt,samples=hits.Select(hit=>new {observed_at=observedAt,damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
             if (tick - lastPlayerPublish >= 1000)
             {
                 publish(new { type = "playerObservation", player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, render_model=rendered?.Wire(), level = player.Level, xp = player.Experience,
@@ -249,6 +254,29 @@ public sealed class BlessProcessClient : IDisposable
                 publish(new { type = "clientStatus", status = "connected", message = mapName is null ? "Waiting for a readable world session · no kills inferred" :
                     $"{mapName} · {selectedServer?.Realm} {selectedServer?.Label} · {monsters.Count} nearby monsters · {deathCount} death transitions observed · local view coverage" });
                 lastStatus = tick;
+            }
+            // Between full table scans, read only up to 40 recently verified mob slots
+            // and the small floating-number table. This improves damage observation
+            // cadence without doubling the full 400-record memory scan.
+            if(combatActive&&targets.Count>0&&Stopwatch.GetElapsedTime(clock)<TimeSpan.FromMilliseconds(50))
+                await Task.Delay(TimeSpan.FromMilliseconds(50)-Stopwatch.GetElapsedTime(clock),cancellation);
+            if(combatActive&&targets.Count>0&&ReadGlobals()==globals)
+            {
+                try
+                {
+                    var nearest=targets.OrderBy(t=>Math.Pow(t.X-heroX,2)+Math.Pow(t.Y-heroY,2)).Take(40).ToArray();
+                    var refreshed=CombatFastSampler.Refresh(globals.Table,monsters,nearest,Read);
+                    var fastPoints=CombatParser.Points(Read(CombatParser.PointsAddress,CombatParser.PointsSize),Read(CombatParser.PointsAddress,CombatParser.PointsSize));
+                    if(ReadGlobals()==globals)
+                    {
+                        long fastAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                        long fastTick=(long)(Stopwatch.GetTimestamp()*(1000.0/Stopwatch.Frequency));
+                        var fastHits=combatTracker.ObserveAll(combatSession,refreshed,fastPoints,fastTick);
+                        if(fastHits.Count>0)publish(new {type="targetDamage",session=combatSession,target_id=-2,target_type=-2,at=fastAt,
+                            samples=fastHits.Select(hit=>new {observed_at=fastAt,damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
+                    }
+                }
+                catch(Exception error)when(error is Win32Exception or InvalidDataException){}
             }
             var elapsed = Stopwatch.GetElapsedTime(clock);
             await Task.Delay(elapsed < TimeSpan.FromMilliseconds(100) ? TimeSpan.FromMilliseconds(100) - elapsed : TimeSpan.FromMilliseconds(1), cancellation);

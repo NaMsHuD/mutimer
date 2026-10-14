@@ -106,6 +106,12 @@ Main contains `BLESS-RECORD-V2`, `BLESS-CLIENT-PROOF-V2`, and session direction 
 
 The implemented adapter instead reads decoded state using Windows VM_READ / QUERY_LIMITED_INFORMATION access. It does not patch the game, inject code, request debug rights, write to its process, alter launcher IPC, or require a packet-capture driver.
 
+The nearby-player follow-up uses ordinary visible `kind=1` records. The hero's target slot at `+0x7c` is established; the same word on remote-player records is a hypothesis awaiting a controlled live test. The public reference client declares `TargetCharacter` then `Level`, suggesting a candidate word at `+0x7e`. Its remote viewport-create packet contains name, class, position, attack speeds and equipment, **but no level**, and its character initializer sets `Level` to zero. This does not prove that the supplied Bless binary never populates the word later, but it is not a verified remote-player level. See [the bounded Windows test](experimental-observation.md).
+
+`ClientCodePatterns` matches the death-handler instruction shape in both supplied builds and extracts a character-table global candidate. The executable `.text`, `.rdata` and `.data` hashes, loaded PE layout, and exact loaded-code proof still gate observation. An unknown code build stays unsupported even if the pattern matches.
+
+The separate experimental raw-socket diagnostic filters inbound IPv4/TCP segments to Main.exe's established endpoint and stores metadata only. Without record framing and authenticated/plaintext boundaries, it does not report game opcodes or payload fields; it does not decrypt or extract keys. A server-side log/API is the appropriate route for fields that do not appear in validated client memory.
+
 ## Validation limits
 
 Static evidence supports the listed fields and their distinction. Automated fixture tests cover state transitions and parsing. The Linux cloud environment cannot validate Windows process permissions, the live game's name population, every boss's death handling, sighting behavior, or missed events under load. This is a candidate integration for the supplied build, pending live Windows testing. The client cannot reveal kills the server does not send to it; polling can also miss transitions between samples.

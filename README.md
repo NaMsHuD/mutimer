@@ -1,5 +1,7 @@
 # MuTimer — Asgard / English
 
+Experimental nearby-player observations and receive-only network metadata diagnostics are documented in [experimental observation](docs/experimental-observation.md). Both live diagnostics require explicit opt-in; remote target and level fields remain unverified.
+
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
 **0.13.5 working build:** Saves observed self-deaths with HP/SD and recent damage observations, with a manual PvP confirmation action. Unknown killer, damage given, exact final hit, and defense are explicitly left unknown. Character appearance refreshes now keep the previous model visible until the replacement is ready. See [0.13.5 changes and limits](docs/client-0.13.5.md).

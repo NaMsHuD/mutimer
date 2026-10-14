@@ -23,7 +23,7 @@ window.NearbyPlayers=NearbyPlayers;
  const details=document.createElement('details');details.id='nearby-players';details.className='premium-card';
  const summary=document.createElement('summary');summary.textContent='Nearby Players';
  const note=document.createElement('p');note.className='setting-description';note.setAttribute('data-no-i18n','');
- note.textContent='Read from your own game client. Level is not available. "Targeting you" is an unverified lead, not proof of an attacker.';
+ note.textContent='Read from your own game client. Level is not verified. Remote class family and "targeting you" need live validation; neither proves an attacker.';
  const status=document.createElement('p');status.id='nearby-players-status';status.setAttribute('role','status');status.setAttribute('data-no-i18n','');
  status.textContent='Connect the game to see nearby players.';
  const table=document.createElement('table');table.className='compact-table';table.setAttribute('data-no-i18n','');
@@ -33,7 +33,7 @@ window.NearbyPlayers=NearbyPlayers;
   const rows=NearbyPlayers.rows(m);table.replaceChildren();
   if(!rows.length){status.textContent=m.world_active===true?'No other players in view.':'Connect the game to see nearby players.';return;}
   status.textContent=rows.length+(rows.length===1?' player':' players')+' in view · updated '+new Date(m.at).toLocaleTimeString();
-  const head=document.createElement('tr');for(const label of ['Name','Class','Tiles','Targeting you']){const th=document.createElement('th');th.textContent=label;head.append(th);}table.append(head);
+  const head=document.createElement('tr');for(const label of ['Name','Class family (unverified)','Tiles','Targeting you (unverified)']){const th=document.createElement('th');th.textContent=label;head.append(th);}table.append(head);
   for(const r of rows){const tr=document.createElement('tr');for(const value of [r.name,r.cls,r.distance===null?'?':String(r.distance),r.targeting?'Yes (unverified)':'']){const td=document.createElement('td');td.textContent=value;tr.append(td);}table.append(tr);}
  }};
 })();

@@ -11,6 +11,7 @@ namespace MuTimer;
 public sealed record ClientBuildMatch(string Sha256, BlessBuildProfile? Profile, bool Exact)
 {
     public bool Supported => Profile is not null;
+    public ClientPatternDiscovery? Discovery { get; init; }
 }
 
 public static class ClientCompatibility
@@ -44,6 +45,7 @@ public static class ClientCompatibility
             return new(hash, null, false);
         uint imageSize = BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(header + 56, 4));
         string? textHash = null, rdataHash = null, dataHash = null;
+        ClientPatternDiscovery? discovery = null;
         for (int section = 0; section < count; section++)
         {
             int start = header + optional + section * 40;
@@ -51,14 +53,16 @@ public static class ClientCompatibility
             if (name is not (".text" or ".rdata" or ".data")) continue;
             uint length = BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(start + 16, 4));
             uint offset = BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(start + 20, 4));
+            uint virtualAddress = BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(start + 12, 4));
             if (length == 0 || (ulong)offset + length > (ulong)file.Length) return new(hash, null, false);
             string sectionHash = Convert.ToHexString(SHA256.HashData(file.AsSpan((int)offset, (int)length))).ToLowerInvariant();
-            if (name == ".text") textHash = sectionHash;
+            if (name == ".text") {textHash = sectionHash;if(virtualAddress <= uint.MaxValue-BlessClientProfile.ImageBase)
+                discovery=ClientCodePatterns.Discover(file.AsSpan((int)offset,(int)length),BlessClientProfile.ImageBase+virtualAddress);}
             else if (name == ".rdata") rdataHash = sectionHash;
             else dataHash = sectionHash;
         }
         var profile = BlessClientProfile.All.FirstOrDefault(item => item.ImageSize == imageSize && item.TextSha256 == textHash && item.RdataSha256 == rdataHash && item.DataSha256 == dataHash);
-        return new(hash, profile, false);
+        return new(hash, profile, false){Discovery=discovery};
     }
 
     // An audit record only. Check() always revalidates the executable and never

@@ -22,20 +22,23 @@ public sealed record AttackerCandidate(int Slot, string Name, double Distance);
 
 public static class NearbyPlayerParser
 {
-    // ClassByteOffset is the byte RenderModelParser.Class already reads for the hero; family is its low three bits.
+    // ClassByteOffset is the byte RenderModelParser.Class reads for the hero;
+    // applying the same family interpretation to remote players still needs a live check.
     // Level is deliberately absent: no verified level field exists in the character record (the old parser reported null too).
     // Concealed records (kind 128) are never listed: the game blanks those names and does not draw them, so
     // exposing their presence or position would reveal more than the client shows.
-    public const int TargetSlotOffset = 0x7c, ClassByteOffset = 0x17, NameBytes = 11, MaxCandidateTiles = 12, MonsterKind = 2;
+    public const int TargetSlotOffset = 0x7c, ClassByteOffset = 0x17, NameBytes = 11, MaxCandidateTiles = 12, PlayerKind = 1;
 
     public static List<NearbyPlayer> ParseStable(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second, int heroOffset)
     {
         if (first.Length != BlessClientProfile.TableSize || second.Length != first.Length) throw new InvalidDataException("Incomplete character table.");
         var result = new List<NearbyPlayer>();
         if (heroOffset < 0 || heroOffset >= first.Length || heroOffset % BlessClientProfile.CharacterSize != 0) return result;
-        // The hero's own kind byte defines "player" for this build; the constant is never guessed.
-        byte playerKind = second[heroOffset + BlessClientProfile.Kind];
-        if (playerKind == MonsterKind || first[heroOffset + BlessClientProfile.Kind] != playerKind) return result;
+        // The observed hero must have the established player kind. Never let a transformed
+        // or concealed hero redefine which remote records count as ordinary players.
+        if (first[heroOffset + BlessClientProfile.Kind] != PlayerKind || second[heroOffset + BlessClientProfile.Kind] != PlayerKind) return result;
+        if(first[heroOffset+BlessClientProfile.Live]!=1||second[heroOffset+BlessClientProfile.Live]!=1||
+           !first.Slice(heroOffset+BlessClientProfile.Key,2).SequenceEqual(second.Slice(heroOffset+BlessClientProfile.Key,2)))return result;
         int heroSlot = heroOffset / BlessClientProfile.CharacterSize;
         for (int slot = 0; slot < BlessClientProfile.CharacterCount; slot++)
         {
@@ -43,7 +46,7 @@ public static class NearbyPlayerParser
             var a = first.Slice(slot * BlessClientProfile.CharacterSize, BlessClientProfile.CharacterSize);
             var b = second.Slice(slot * BlessClientProfile.CharacterSize, BlessClientProfile.CharacterSize);
             if (a[BlessClientProfile.Live] != 1 || b[BlessClientProfile.Live] != 1 ||
-                a[BlessClientProfile.Kind] != playerKind || b[BlessClientProfile.Kind] != playerKind) continue;
+                a[BlessClientProfile.Kind] != PlayerKind || b[BlessClientProfile.Kind] != PlayerKind) continue;
             int id = BinaryPrimitives.ReadInt16LittleEndian(b.Slice(BlessClientProfile.Key, 2));
             if (id < 0 || !a.Slice(BlessClientProfile.Key, 2).SequenceEqual(b.Slice(BlessClientProfile.Key, 2))) continue;
             // Same bounded, terminator-checked name read the hero uses; a torn or unterminated name is skipped.
@@ -55,7 +58,7 @@ public static class NearbyPlayerParser
             float deadA = BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(a, BlessClientProfile.Dead));
             float deadB = BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(b, BlessClientProfile.Dead));
             if (!float.IsFinite(deadA) || !float.IsFinite(deadB) || deadA < 0 || deadB < 0 || (deadA == 0) != (deadB == 0)) continue;
-            if (a[BlessClientProfile.Visible] > 1 || b[BlessClientProfile.Visible] > 1) continue;
+            if (a[BlessClientProfile.Visible] != 1 || b[BlessClientProfile.Visible] != 1) continue;
             int x = BlessMemoryParser.Int32(b, BlessClientProfile.TileX), y = BlessMemoryParser.Int32(b, BlessClientProfile.TileY);
             bool positionVerified = x == BlessMemoryParser.Int32(a, BlessClientProfile.TileX) && y == BlessMemoryParser.Int32(a, BlessClientProfile.TileY);
             int? target = null;
@@ -79,7 +82,7 @@ public static class NearbyPlayerParser
         if (heroSlot < 0 || heroX is < 0 or > 255 || heroY is < 0 or > 255) return result;
         foreach (var player in players)
         {
-            if (player.Dead || player.TargetSlot != heroSlot || !player.HasPosition) continue;
+            if (!player.Visible || player.Dead || player.TargetSlot != heroSlot || !player.HasPosition) continue;
             double dx = player.X - heroX, dy = player.Y - heroY;
             double distance = Math.Sqrt(dx * dx + dy * dy);
             if (distance <= MaxCandidateTiles) result.Add(new AttackerCandidate(player.Slot, player.Name, Math.Round(distance, 1)));

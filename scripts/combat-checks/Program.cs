@@ -83,7 +83,12 @@ Check(CombatParser.CurrentTarget(focusedBytes,focusedBytes,0,new[]{focusMonster}
 var changingFocus=(byte[])focusedBytes.Clone();changingFocus[0x7c]++;
 Check(CombatParser.CurrentTarget(focusedBytes,changingFocus,0,new[]{focusMonster},new[]{focusTarget}) is null,"changing current target omitted");
 Check(CombatParser.CurrentTarget(focusedBytes,focusedBytes,0,new[]{focusMonster with {DeathFrames=1}},new[]{focusTarget}) is null,"dead victim not advertised as current alive target");
-// Remote players and attacker leads. The hero is slot 1; the hero's own kind byte defines "player".
+var fastSlot=new byte[BlessClientProfile.CharacterSize];fastSlot[BlessClientProfile.Live]=1;fastSlot[BlessClientProfile.Kind]=2;fastSlot[BlessClientProfile.Visible]=1;
+BinaryPrimitives.WriteInt16LittleEndian(fastSlot.AsSpan(BlessClientProfile.Key),7);BinaryPrimitives.WriteUInt16LittleEndian(fastSlot.AsSpan(BlessClientProfile.MonsterType),1);
+System.Text.Encoding.ASCII.GetBytes("Goblin\0").CopyTo(fastSlot,BlessClientProfile.Name);F(fastSlot,0x40c,1204);F(fastSlot,0x410,3403);
+Check(CombatFastSampler.Refresh(0x100000,new[]{focusMonster},new[]{focusTarget},(_,_)=>fastSlot.ToArray()).Single() is {X:1204,Y:3403},"fast sampler updates only a stable previously known target");
+int fastReads=0;Check(CombatFastSampler.Refresh(0x100000,new[]{focusMonster},new[]{focusTarget},(_,_)=>{var data=fastSlot.ToArray();if(++fastReads==2)data[BlessClientProfile.Key]++;return data;}).Count==0,"fast sampler rejects a recycled or torn slot");
+// Remote players and attacker leads. The hero is slot 1; ordinary player kind is 1.
 void PlayerRow(byte[] table,int slot,string name,int x,int y,int target,byte kind=1,float dead=0,int id=0)
 {
     int at=slot*BlessClientProfile.CharacterSize;
@@ -97,6 +102,7 @@ int heroAt=BlessClientProfile.CharacterSize,heroSlot=1;
 var arena=new byte[BlessClientProfile.TableSize];
 PlayerRow(arena,1,"Me",100,100,-1);PlayerRow(arena,3,"Rival",104,103,heroSlot);PlayerRow(arena,4,"Bystander",101,101,7);PlayerRow(arena,5,"FarAway",160,160,heroSlot);
 PlayerRow(arena,6,"Hidden",101,102,heroSlot,kind:128);PlayerRow(arena,7,"Gone",102,102,heroSlot,dead:1);PlayerRow(arena,8,"Orc",102,101,heroSlot,kind:2);
+PlayerRow(arena,9,"Invisible",101,100,heroSlot);arena[9*BlessClientProfile.CharacterSize+BlessClientProfile.Visible]=0;
 var roster=NearbyPlayerParser.ParseStable(arena,arena,heroAt);
 Check(roster.Select(p=>p.Name).Order().SequenceEqual(new[]{"Bystander","FarAway","Gone","Rival"}),"only ordinary player records are listed; the hero, monsters and concealed records are excluded");
 Check(roster.Single(p=>p.Name=="Rival") is {TargetSlot:1,X:104,Y:103,Dead:false}&&roster.Single(p=>p.Name=="Bystander").TargetSlot==7,"remote player name, tile position and target slot decode from the shared record layout");
@@ -110,6 +116,10 @@ var tornName=(byte[])arena.Clone();tornName[3*BlessClientProfile.CharacterSize+B
 Check(NearbyPlayerParser.ParseStable(arena,tornName,heroAt).All(p=>p.Name!="Rival"&&p.Name!="Xival"),"a torn player name drops the record");
 var monsterHero=new byte[BlessClientProfile.TableSize];PlayerRow(monsterHero,1,"Me",100,100,-1,kind:2);
 Check(NearbyPlayerParser.ParseStable(monsterHero,monsterHero,heroAt).Count==0&&NearbyPlayerParser.ParseStable(arena,arena,5).Count==0,"an unexpected hero kind or misaligned hero offset yields no players");
+var concealedHero=(byte[])arena.Clone();concealedHero[heroAt+BlessClientProfile.Kind]=128;
+Check(NearbyPlayerParser.ParseStable(concealedHero,concealedHero,heroAt).Count==0,"concealed hero kind never redefines the remote player filter");
+var replacedHero=(byte[])arena.Clone();replacedHero[heroAt+BlessClientProfile.Key]++;
+Check(NearbyPlayerParser.ParseStable(arena,replacedHero,heroAt).Count==0,"hero identity change invalidates the whole remote-player sample");
 var attributed=new DeathCombatTracker();var attributedBefore=CombatParser.Stats(stats,stats)!;attributed.Observe("session",attributedBefore,Array.Empty<DamagePoint>(),1200,3400,100,1000,leads);
 attributed.Observe("session",attributedBefore with {Hp=4100},Array.Empty<DamagePoint>(),1200,3400,200,1100,leads);
 var leadSample=attributed.Recent(1100).Single();
@@ -124,4 +134,17 @@ var wire=NearbyPlayerParser.Wire(classed,heroSlot,100,100).Select(item=>System.T
 Check(wire.Select(item=>item.GetProperty("name").GetString()).SequenceEqual(new[]{"Bystander","Rival","FarAway"}),"roster lists visible living players nearest first and omits the dead");
 Check(wire[1].GetProperty("targeting_you").GetBoolean()&&!wire[0].GetProperty("targeting_you").GetBoolean()&&wire[1].GetProperty("class_id").GetInt32()==1&&wire[1].GetProperty("distance_tiles").GetDouble()==5,"roster carries class, tile distance and the targeting lead");
 Check(NearbyPlayerParser.Wire(classed,heroSlot,100,100,limit:2).Length==2&&NearbyPlayerParser.Wire(classed,heroSlot,-1,100).All(_=>true)&&System.Text.Json.JsonSerializer.SerializeToElement(NearbyPlayerParser.Wire(classed,heroSlot,-1,100)[0]).GetProperty("distance_tiles").ValueKind==System.Text.Json.JsonValueKind.Null,"roster honors its limit and omits distance when the hero position is unknown");
+var diagnosticFolder=Path.Combine(Path.GetTempPath(),"mutimer-nearby-"+Guid.NewGuid().ToString("N"));
+try{
+ var disabled=new NearbyPlayerDiagnostic(false,diagnosticFolder);disabled.Observe("session",1,heroSlot,100,100,attributedBefore,classed,arena,arena,1000);
+ Check(disabled.Path is null&&!Directory.Exists(diagnosticFolder),"experimental nearby export is off by default");
+ var diagnostic=new NearbyPlayerDiagnostic(true,diagnosticFolder);diagnostic.Observe("session",1,heroSlot,100,100,attributedBefore,classed,arena,arena,1000);
+ var exported=File.ReadAllText(diagnostic.Path!);Check(exported.Contains("LevelWordUnverified",StringComparison.OrdinalIgnoreCase)&&exported.Contains("P3")&&!exported.Contains("Rival")&&!exported.Contains("Me"),"bounded nearby export omits names and marks the candidate level unverified");
+ diagnostic.Observe("session",1,heroSlot,100,100,attributedBefore,classed,arena,arena,1500);
+ Check(File.ReadAllLines(diagnostic.Path!).Length==1,"nearby export is rate limited to one sample per second");
+ var changedLevel=(byte[])arena.Clone();changedLevel[3*BlessClientProfile.CharacterSize+0x7e]=99;
+ diagnostic.Observe("session",1,heroSlot,100,100,attributedBefore,classed,arena,changedLevel,2000);
+ using(var line=System.Text.Json.JsonDocument.Parse(File.ReadAllLines(diagnostic.Path!)[1]))
+  Check(line.RootElement.GetProperty("players").EnumerateArray().Single(p=>p.GetProperty("Slot").GetInt32()==3).GetProperty("LevelWordUnverified").ValueKind==System.Text.Json.JsonValueKind.Null,"torn remote-level candidate is omitted from the export");
+}finally{if(Directory.Exists(diagnosticFolder))Directory.Delete(diagnosticFolder,true);}
 Console.WriteLine($"{checks}/{checks} combat/audio model checks passed. Live Windows reads and decoding remain untested.");
