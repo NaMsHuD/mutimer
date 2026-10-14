@@ -39,6 +39,8 @@ if(endpoints.Length==0)throw new InvalidOperationException("Main.exe has no esta
 var localAddresses=endpoints.Select(e=>e.Local.Address).Distinct().ToArray();
 if(localAddresses.Length!=1)throw new InvalidOperationException("Main.exe uses multiple local IPv4 addresses; this bounded diagnostic requires one.");
 var totals=new Dictionary<string,(int Count,long Bytes,Dictionary<int,int> Sizes)>();
+try
+{
 using var socket=new Socket(AddressFamily.InterNetwork,SocketType.Raw,ProtocolType.IP);
 socket.Bind(new IPEndPoint(localAddresses[0],0));
 socket.IOControl(IOControlCode.ReceiveAll,BitConverter.GetBytes(1),new byte[4]);
@@ -68,6 +70,12 @@ var summary=new {schema=1,experimental=true,receive_only=true,pid,seconds_reques
 using(var output=new FileStream(args[6],FileMode.CreateNew,FileAccess.Write,FileShare.None))
     JsonSerializer.Serialize(output,summary,new JsonSerializerOptions{WriteIndented=true});
 Console.WriteLine("Wrote receive-only metadata to "+args[6]);
+}
+catch(SocketException e) when(e.SocketErrorCode==SocketError.AccessDenied)
+{
+    Console.Error.WriteLine("Windows denied raw-socket capture (10013) before any packets were read. Check that PowerShell is running as Administrator. If it is already elevated, this machine or its security software restricts raw sockets; stop this capture test. MuTimer memory observation can still be tested without it.");
+    Environment.ExitCode=2;
+}
 
 internal sealed record OwnedEndpoint(IPEndPoint Local,IPEndPoint Remote);
 internal static class TcpOwners
