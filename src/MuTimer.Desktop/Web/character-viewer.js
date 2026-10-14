@@ -34,9 +34,10 @@
  }
  async function sync(force=false){
   if(panel.hidden)return;if(!init())return;const next=JSON.stringify([playerState?.session,playerState?.nickname,playerState?.class_id,playerState?.render_model?.parts,playerState?.equipment?.items?.map(i=>[i.slot,i.type,i.level,i.excellent_flags,i.ancient_version]),pack]);
-  if(!force&&signature===next){schedule();return;}signature=next;imported=false;const id=++generation;clear();root.scale.setScalar(1);root.position.set(0,0,0);$('character-error').hidden=true;
-  if(!pack&&gameAssets&&gameIdentity===identity(playerState)&&playerState?.equipment?.items){
-   try{const model=await MuBmdViewer.build(gameAssets);if(id!==generation){dispose(model.object);return;}root.add(model.object);body=model.object;triangles=model.count;if(model.mixer)mixers.push(model.mixer);fit();missing(model.missing);$('character-model-name').textContent=gameAssets.source;applyPendingPose();schedule();return;}catch(e){if(id===generation){clear();error(e);}return;}
+  if(!force&&signature===next){schedule();return;}signature=next;imported=false;const id=++generation;const gameMode=!pack&&gameAssets&&gameIdentity===identity(playerState)&&playerState?.equipment?.items;
+  if(!gameMode){clear();root.scale.setScalar(1);root.position.set(0,0,0);}$('character-error').hidden=true;
+  if(gameMode){
+   try{const model=await MuBmdViewer.build(gameAssets);if(id!==generation){dispose(model.object);return;}clear();root.scale.setScalar(1);root.position.set(0,0,0);root.add(model.object);body=model.object;triangles=model.count;if(model.mixer)mixers.push(model.mixer);fit();missing(model.missing);$('character-model-name').textContent=gameAssets.source;applyPendingPose();schedule();return;}catch(e){if(id===generation)error(e);return;}
   }
   const plan=CharacterAssetMapping.plan(pack,playerState);if(!pack&&gameFilesAvailable&&playerState?.equipment?.items)plan.missing=['Loading current installed character assets…'];missing(plan.missing);$('character-model-name').textContent=plan.exact?'Matched complete character asset':'Live equipment asset mapping';$('character-model-note').textContent='Supplied geometry, embedded textures and animations. Drag to rotate; wheel to zoom. Game orientation and particle telemetry are unavailable.';
   const absent=[...plan.missing];

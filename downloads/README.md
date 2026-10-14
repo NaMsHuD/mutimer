@@ -1,6 +1,6 @@
 # MuTimer downloads
 
-**Latest: 0.13.4 — fuller installed-client character preview and smoother live pose motion.** [Windows ZIP](MuTimer-0.13.4-windows-x64.zip) · [source ZIP](MuTimer-0.13.4-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. See [changes and test limits](../docs/client-0.13.4.md). Live Windows gameplay still needs verification.
+**Latest: 0.13.5 — saved death observations and smoother character refreshes.** [Windows ZIP](MuTimer-0.13.5-windows-x64.zip) · [source ZIP](MuTimer-0.13.5-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. See [changes and test limits](../docs/client-0.13.5.md). Live Windows gameplay still needs verification.
 
 **0.13.1 packages:** [Windows ZIP](MuTimer-0.13.1-windows-x64.zip) · [source ZIP](MuTimer-0.13.1-source.zip). This version can stop observing when the game exposes duplicate object keys; use 0.13.2 instead.
 

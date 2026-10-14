@@ -247,13 +247,16 @@ public sealed class DeathPopupManager : IDisposable
     public bool Show(string id,bool automatic)
     {
         var d=CompanionConfig.Group(state,"deaths");if(automatic&&(!CompanionConfig.Flag(d,"enabled")||!CompanionConfig.Flag(d,"autoPopup")))return false;
-        if(!d.TryGetProperty("records",out var records))return false;var r=records.EnumerateArray().FirstOrDefault(r=>r.GetProperty("id").GetString()==id);if(r.ValueKind!=JsonValueKind.Object||!r.GetProperty("confirmed_pvp").GetBoolean())return false;
+        if(!d.TryGetProperty("records",out var records))return false;var r=records.EnumerateArray().FirstOrDefault(r=>r.GetProperty("id").GetString()==id);if(r.ValueKind!=JsonValueKind.Object)return false;
         string Text(string key)=>r.TryGetProperty(key,out var v)&&v.ValueKind!=JsonValueKind.Null?v.ToString():"Unknown";
         string Class()=>r.TryGetProperty("class_id",out var v)&&v.TryGetInt32(out int c)&&c is >=0 and <=6?new[]{"Dark Wizard","Dark Knight","Fairy Elf","Magic Gladiator","Dark Lord","Summoner","Rage Fighter"}[c]:"Unknown";
         string speed=Text("attack_speed");if(speed=="Unknown"&&Text("estimated_attack_speed")!="Unknown")speed=Text("estimated_attack_speed")+" observed attacks/s (estimated)";else if(speed!="Unknown")speed+=" (verified)";
         string time=DateTimeOffset.FromUnixTimeMilliseconds(r.GetProperty("at").GetInt64()).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss.fff zzz");
-        string message=$"{time}\nClass: {Class()} · Level: {Text("level")}\nFinal damage: {Text("final_damage")} · {Text("damage_type")}\nIncoming damage: {Text("incoming_damage")}\nAttack speed: {speed}\nDistance: {Text("distance")} tiles\nSkill: {Text("skill")}\nLocation: {Text("map")} · {Text("x")}, {Text("y")}\nEvidence: {Text("source")}\nTime precision: {Text("timestamp_precision")}";
-        Close();shownId=id;popup=new DesktopPopup("PvP death · "+Text("killer"),message,true,PopupState(),(x,y,_)=>publish(new{type="deathPopupMoved",x,y}),detailed:true,persistent:!automatic);popup.Show();popup.Place(0);return true;
+        string damage="Unknown";if(r.TryGetProperty("damage_samples",out var samples)&&samples.ValueKind==JsonValueKind.Array&&samples.GetArrayLength()>0)
+            damage=string.Join("\n",samples.EnumerateArray().TakeLast(20).Select(s=>$"{(s.TryGetProperty("direction",out var dir)?dir.ToString():"?")} · {(s.TryGetProperty("kind",out var kind)?kind.ToString():"?")} · {(s.TryGetProperty("amount",out var amount)?amount.ToString():"?")} ({(s.TryGetProperty("evidence",out var evidence)?evidence.ToString():"observed")})"));
+        bool confirmed=r.TryGetProperty("confirmed_pvp",out var pvp)&&pvp.ValueKind==JsonValueKind.True;
+        string message=$"{time}\nPvP: {(confirmed?(Text("source").StartsWith("User confirmed",StringComparison.Ordinal)?"User confirmed":"Verified"):"Unverified")} · Attacker: {Text("killer")}\nClass: {Class()} · Level: {Text("level")}\nHealth: {Text("hp")} / {Text("max_hp")} · SD: {Text("sd")} / {Text("max_sd")}\nDefense: {Text("defense")}\nFinal damage: {Text("final_damage")} · {Text("damage_type")}\nDamage observations:\n{damage}\nAttack speed: {speed}\nDistance: {Text("distance")} tiles\nSkill: {Text("skill")}\nLocation: {Text("map")} · {Text("x")}, {Text("y")}\nEvidence: {Text("source")}\nTime precision: {Text("timestamp_precision")}";
+        Close();shownId=id;popup=new DesktopPopup((confirmed?"PvP death":"Observed death")+" · "+Text("killer"),message,true,PopupState(),(x,y,_)=>publish(new{type="deathPopupMoved",x,y}),detailed:true,persistent:!automatic);popup.Show();popup.Place(0);return true;
     }
     public void Close(){popup?.ForceClose();popup=null;shownId=null;}
     public void Dispose()=>Close();

@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace MuTimer;
 
-public sealed record ObservedStats(int Strength, int Agility, int Vitality, int Energy, int Command, uint MaxHp, uint MaxMana, uint MaxAg);
+public sealed record ObservedStats(int Strength, int Agility, int Vitality, int Energy, int Command, uint MaxHp, uint MaxMana, uint MaxAg, uint? Hp = null, uint? Sd = null, uint? MaxSd = null);
 public sealed record CombatTarget(int Id, int Type, string Name, float X, float Y);
 public sealed record DamagePoint(int Slot, uint Value, float X, float Y, float Z, float R, float G, float B, float Scale, float Gravity);
 public sealed record TargetHit(uint Damage, string Kind, bool DoubleVisual, bool Compact, int TargetId = -1, int TargetType = -1, string TargetName = "");
@@ -22,9 +22,13 @@ public static class CombatParser
         foreach (var field in new[] { (0,10), (16,4), (24,4), (60,4) }) if (!a.Slice(field.Item1,field.Item2).SequenceEqual(b.Slice(field.Item1,field.Item2))) return null;
         for(int at=0;at<8;at+=2)if(System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b.Slice(at,2))==0)return null;
         if(BlessMemoryParser.UInt32(b,16)==0||BlessMemoryParser.UInt32(b,24)==0)return null;
+        uint hp=BlessMemoryParser.UInt32(b,12),sd=BlessMemoryParser.UInt32(b,28),maxSd=BlessMemoryParser.UInt32(b,32);
         return new(System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b), System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b[2..]),
             System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b[4..]), System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b[6..]), System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b[8..]),
-            BlessMemoryParser.UInt32(b,16), BlessMemoryParser.UInt32(b,24), BlessMemoryParser.UInt32(b,60));
+            BlessMemoryParser.UInt32(b,16), BlessMemoryParser.UInt32(b,24), BlessMemoryParser.UInt32(b,60),
+            a.Slice(12,4).SequenceEqual(b.Slice(12,4))&&hp<=BlessMemoryParser.UInt32(b,16)?hp:null,
+            a.Slice(28,8).SequenceEqual(b.Slice(28,8))&&sd<=maxSd?sd:null,
+            a.Slice(28,8).SequenceEqual(b.Slice(28,8))&&maxSd<100000000?maxSd:null);
     }
     public static List<CombatTarget> Targets(IReadOnlyList<MonsterObservation> monsters, ReadOnlySpan<byte> first, ReadOnlySpan<byte> second)
     {

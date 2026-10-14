@@ -17,6 +17,7 @@ button{position:relative;overflow:hidden}.premium-control input[type=range]{appe
 .enemy-info-body{animation:premium-fade-in .18s ease}.enemy-info>summary,#desktop-notification-details>summary{cursor:pointer;font-weight:600;padding:12px 0}.enemy-info .premium-card{margin:12px 0}.reduce-motion .enemy-info-body{animation:none}
 
 .death-history-card{display:block;width:100%;text-align:left;white-space:normal;margin:5px 0;padding:10px;border-left:2px solid var(--accent)}
+.death-history-row{display:flex;align-items:center;gap:8px}.death-history-row .death-history-card{flex:1;min-width:0}.death-history-row .button.small{flex:none}
 
 @keyframes premium-fade-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.enemy-info-body{animation:none}}
 #popup-settings{max-width:880px;padding:22px 24px}
