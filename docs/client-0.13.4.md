@@ -1,0 +1,9 @@
+# MuTimer 0.13.4 — character assembly and live motion
+
+Some installed BMD armor uses different bone names from `player.bmd` while keeping the same bone indices and parent links. The old viewer discarded those meshes, leaving floating heads and legs. The viewer now validates the parent structure and binds the meshes by bone index. The supplied client's custom armor and base-class assets render together in the browser check.
+
+Native model headers can also be duplicated or absent from the local catalogue. For missing armor slots, MuTimer reads that class and advancement stage's own body meshes from the installed game files. This fills the character silhouette without claiming to know an unidentified equipped model. The status names the unavailable gear. The installed game assets remain on the user's PC.
+
+The viewer now interpolates a recent game action/frame between observation messages, redraws while that action is fresh, avoids resizing the WebGL surface every frame, reduces rendering resolution on high-DPI displays, and reuses pose math objects. A short incomplete model/equipment read preserves the last complete preview to avoid repeated teardown. Missing or changed equipment still updates when a coherent observation arrives.
+
+Validation: Release build, supplied-client BMD parsing, WebGL screenshots of a full eight-part character and custom armor on a full class body, browser checks for pose rendering between game samples and transient-read recovery, and existing notification/companion model checks. Browser rendering used software WebGL on Linux; the exact frame rate and fidelity with a running Windows game still require a PC check. Custom equipment whose exact file cannot be identified remains represented by a class-body piece rather than guessed gear. Native cloth/glow/particle shaders remain unavailable.

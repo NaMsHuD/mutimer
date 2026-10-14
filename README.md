@@ -2,9 +2,9 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**0.13.3 working build:** The character companion now opens flush with MuTimer as a full-height side panel, without a scrollbar. It identifies installed armor models with duplicate BMD headers by their slot and observed item, and reapplies current pose after the model loads. The nickname sits above the model; asset details are folded into Options. Desktop notification settings have a smaller main row and optional controls under More options. See [0.13.3 changes and test limits](docs/client-0.13.3.md).
+**0.13.4 working build:** Fixes incomplete character previews caused by BMD bones with compatible indices but different names. When an equipped model is unavailable, MuTimer now fills its body slot using the installed client's class mesh and marks that gear as unmatched. Live pose frames are interpolated between game reads, and transient incomplete reads keep the previous complete preview briefly. See [0.13.4 changes and limits](docs/client-0.13.4.md).
 
-[Download MuTimer 0.13.3 for Windows](downloads/MuTimer-0.13.3-windows-x64.zip) · [Source ZIP](downloads/MuTimer-0.13.3-source.zip) · [SHA-256 checksums](downloads/SHA256SUMS.txt)
+[Download MuTimer 0.13.4 for Windows](downloads/MuTimer-0.13.4-windows-x64.zip) · [Source ZIP](downloads/MuTimer-0.13.4-source.zip) · [SHA-256 checksums](downloads/SHA256SUMS.txt)
 
 **0.13.0 supplied-client review (historical):** read received class and visible gear, matched original client models and observed animation frames, added shared nearby-player limits and collapsible Enemy Info/notifications, and implemented persistent confirmed-event death history with a floating detail window. Actual inventory collection, exact appearance and native Windows behavior remain unverified. Automatic PvP death classification and unavailable enemy build statistics are unsupported. Read the [client guide](docs/client-0.13.0.md) and [delivery evidence](docs/delivery-0.13.0.md) for the review build.
 

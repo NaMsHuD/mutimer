@@ -108,13 +108,22 @@ public static class GameCharacterAssets
                     6=>Path.GetFileName(f).Contains("boot",StringComparison.OrdinalIgnoreCase),
                     _=>true}).ToArray();
                 string? file=slotFiles.Length==1?slotFiles[0]:null;int modelId=part.GetProperty("model_id").GetInt32();
+                var observedItem=player.GetProperty("equipment").GetProperty("items").EnumerateArray().FirstOrDefault(i=>i.GetProperty("slot").GetInt32()==slot);
+                if(file is null&&observedItem.ValueKind!=JsonValueKind.Object&&slot is >=2 and <=6){int baseStage=Math.Clamp(rendered.GetProperty("raw_class").GetInt32()>>3,0,2);string variant=baseStage==0?"Class":baseStage==1?"Class2":"Class3";string prefix=new[]{"Helm","Armor","Pant","Glove","Boot"}[slot-2],candidate="Data/Player/"+prefix+variant+(player.GetProperty("class_id").GetInt32()+1).ToString("00")+".bmd";file=slotFiles.SingleOrDefault(f=>f.Equals(candidate,StringComparison.OrdinalIgnoreCase));}
                 if(file is null&&slot is >=2 and <=6){int skin=modelId-(0x2649+(slot-2)*20);if(skin is >=0 and <=17){string prefix=new[]{"Helm","Armor","Pant","Glove","Boot"}[slot-2],variant=skin<6?"Class":skin<12?"Class2":"Class3",candidate="Data/Player/"+prefix+variant+(skin%6+1).ToString("00")+".bmd";file=files.SingleOrDefault(f=>f.Equals(candidate,StringComparison.OrdinalIgnoreCase));}}
-                if(file is null){var item=player.GetProperty("equipment").GetProperty("items").EnumerateArray().FirstOrDefault(i=>i.GetProperty("slot").GetInt32()==slot);if(item.ValueKind==JsonValueKind.Object){var maps=mappings.Where(m=>m.GetProperty("type").GetInt32()==item.GetProperty("type").GetInt32()&&string.Equals(m.GetProperty("name").GetString(),item.GetProperty("name").GetString(),StringComparison.OrdinalIgnoreCase)).ToArray();if(maps.Length==1)file=slotFiles.SingleOrDefault(f=>f.Equals(maps[0].GetProperty("file").GetString(),StringComparison.OrdinalIgnoreCase));}}
+                if(file is null&&observedItem.ValueKind==JsonValueKind.Object){var maps=mappings.Where(m=>m.GetProperty("type").GetInt32()==observedItem.GetProperty("type").GetInt32()&&string.Equals(m.GetProperty("name").GetString(),observedItem.GetProperty("name").GetString(),StringComparison.OrdinalIgnoreCase)).ToArray();if(maps.Length==1)file=slotFiles.SingleOrDefault(f=>f.Equals(maps[0].GetProperty("file").GetString(),StringComparison.OrdinalIgnoreCase));}
                 if(file is null){missing.Add("Rendered slot "+slot+" · local asset identity ambiguous");continue;}
                 string relativeDir=Path.GetDirectoryName(file)!.Replace('\\','/')[5..];Add(file,slot,slot==0?33:slot==1?42:slot==7?47:null,new[]{relativeDir,"Player","Item","Custom/Player","Custom/Item"});
                 if(part.GetProperty("level").GetInt32()>0||part.GetProperty("excellent_flags").GetInt32()!=0)missing.Add("Rendered slot "+slot+" · native enhancement shaders unavailable");
             }
-            missing.Add("Native glow, cloth and particle shaders remain unavailable.");return new(skeleton,parts.ToArray(),missing.Distinct().ToArray(),"Exact installed client assets · native rendered model identities");
+            // When a custom equipped mesh cannot be identified, keep the character
+            // assembled with that class's own installed body mesh for the slot.
+            // This is visibly a base-body fallback, never a guessed equipped item.
+            int fallbackClass=player.GetProperty("class_id").GetInt32();int stage=Math.Clamp(rendered.GetProperty("raw_class").GetInt32()>>3,0,2);
+            string fallbackVariant=stage==0?"Class":stage==1?"Class2":"Class3";
+            string[] fallbackBody={"Helm","Armor","Pant","Glove","Boot"};
+            for(int slot=2;slot<=6;slot++)if(!parts.Any(p=>p.slot==slot)){string prefix="Data/Player/"+fallbackBody[slot-2],suffix=(fallbackClass+1).ToString("00")+".bmd",file=prefix+fallbackVariant+suffix;if(!File.Exists(PathFor(file)))file=prefix+"Class"+suffix;Add(file,slot,null,new[]{"Player"});}
+            missing.Add("Native glow, cloth and particle shaders remain unavailable.");return new(skeleton,parts.ToArray(),missing.Distinct().ToArray(),"Installed client assets · observed gear with base-body fallback");
         }
         int classId=player.GetProperty("class_id").GetInt32();var items=player.GetProperty("equipment").GetProperty("items").EnumerateArray().ToArray();
         foreach(var item in items){int type=item.GetProperty("type").GetInt32(),slot=item.GetProperty("slot").GetInt32();string? name=item.GetProperty("name").GetString();
