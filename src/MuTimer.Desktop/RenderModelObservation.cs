@@ -11,7 +11,7 @@ public sealed record CharacterRender(int model_id,int action,double frame,int ra
 }
 public static class RenderModelParser
 {
-    public const uint ModelsPointer=0x05ae35b8;
+    public static uint ModelsPointer=>BlessClientProfile.Current.ModelsPointer;
     private static readonly int[] Offsets={0x1c4,0x1e4,0x124,0x144,0x164,0x184,0x1a4,0x204};
     public static int? Class(ReadOnlySpan<byte> a,ReadOnlySpan<byte> b)=>a.Length==BlessClientProfile.CharacterSize&&b.Length==a.Length&&a[0x17]==b[0x17]&&b[0x17]<=0x3f&&(b[0x17]&7)<=6?b[0x17]&7:null;
     public static CharacterRender? Read(ReadOnlySpan<byte> a,ReadOnlySpan<byte> b,Func<uint,int,byte[]> read)

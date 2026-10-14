@@ -51,13 +51,11 @@ public sealed class TimerWindow : Window
     private readonly DeathPopupManager deathPopups;
     private readonly GlobalShortcuts shortcuts;
     private string? lastDpsBackdropStatus;
-    private JsonElement? lastOverlayPlayers;
     private JsonElement? latestPlayerObservation;
     private long latestPlayerObservationAt;
     private string? gameFolder;
     private readonly SemaphoreSlim connectionGate=new(1,1);
     private int combatTarget = -2;
-    private JsonElement? latestOpponentObservation;
     private JsonElement? latest => session.Current;
     private bool alertsBlocked, quitting, ready, alertsAreMuted;
     private TaskCompletionSource<bool>? flushing;
@@ -66,7 +64,7 @@ public sealed class TimerWindow : Window
     private Task? clientTask;
     public TimerWindow()
     {
-        Title = "MuTimer 0.13.0 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
+        Title = "MuTimer 0.13.1 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         web.DefaultBackgroundColor=System.Drawing.Color.FromArgb(12,9,20);
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanResize;Background=new SolidColorBrush(Color.FromRgb(12,9,20));
@@ -93,7 +91,7 @@ public sealed class TimerWindow : Window
     {
         var root=new Grid();root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(32)});root.RowDefinitions.Add(new RowDefinition());
         var bar=new Grid{Background=new SolidColorBrush(Color.FromRgb(19,15,31))};bar.ColumnDefinitions.Add(new ColumnDefinition());bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.13.0",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
+        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.13.1",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
         Grid.SetColumn(captionServer,1);captionServer.Margin=new Thickness(0,0,12,0);bar.Children.Add(captionServer);
         var controls=new StackPanel{Orientation=Orientation.Horizontal};Grid.SetColumn(controls,2);bar.Children.Add(controls);
         Button Control(string label,string hint,Action action){var button=new Button{Content=label,ToolTip=hint,Width=42,Height=32,Foreground=new SolidColorBrush(Color.FromRgb(205,191,235)),Background=Brushes.Transparent,BorderThickness=new Thickness(0),FontSize=14,Focusable=false};button.Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse("<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border x:Name='frame' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='frame' Property='Background' Value='#352347'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='frame' Property='Background' Value='#4E306B'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");WindowChrome.SetIsHitTestVisibleInChrome(button,true);button.Click+=(_,_)=>action();controls.Children.Add(button);return button;}
@@ -177,13 +175,8 @@ public sealed class TimerWindow : Window
                 case "closeDeathPopup":deathPopups.Close();break;
                 case "testNotification":Notify("MuTimer notification preview","Ancient Lord E · Dungeon 1 (Main) · spawn estimate · test only",true);if(latest.HasValue&&latest.Value.GetProperty("settings").GetProperty("audio").GetBoolean())PlaySound("mob",true);break;
                 case "showCharacter":ConfigureCompanions();if(!message.GetProperty("enabled").GetBoolean())character?.Hide();break;
-                case "copyOpponentDiagnostics":
-                    if(!latestOpponentObservation.HasValue||!latestOpponentObservation.Value.GetProperty("world_active").GetBoolean()||DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-latestOpponentObservation.Value.GetProperty("at").GetInt64()>3000)throw new InvalidOperationException("Start watching a readable game world before copying opponent data.");
-                    System.Windows.Clipboard.SetText(JsonSerializer.Serialize(new {version="0.13.0",observation=latestOpponentObservation.Value,note="Received name fields and cached raw resource words only. 8c is HP; 90 is mana, not SD. Values may be stale or uninitialized; no true hidden identity or SD is inferred."},new JsonSerializerOptions{WriteIndented=true}));Send(new {type="opponentDiagnosticsCopied"});break;
                 case "chooseSound": ChooseSound(SoundKind(message)); break;
                 case "previewSound": PlaySound(SoundKind(message),true); break;
-                case "overlayPlayers":
-                    lastOverlayPlayers=message.Clone();if(dpsOverlay is not null&&dpsOverlay.IsVisible)dpsOverlay.UpdatePlayers(message.GetProperty("columns"),message.GetProperty("rows"));break;
                 case "overlayMetrics":
                     var overlay = message.TryGetProperty("kind", out var kind) && kind.GetString() == "dps" ? dpsOverlay : xpOverlay;
                     if (overlay is not null && overlay.IsVisible) overlay.Update(message.GetProperty("payload")); break;
@@ -223,7 +216,7 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "showDeathPopup" or "closeDeathPopup" or "testNotification" or "showCharacter" or "copyOpponentDiagnostics" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayPlayers" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
+            else if (operation is "showDeathPopup" or "closeDeathPopup" or "testNotification" or "showCharacter" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
@@ -232,7 +225,7 @@ public sealed class TimerWindow : Window
     private async Task ConnectClient(int pid){await connectionGate.WaitAsync();try{await ConnectClientCore(pid);}finally{connectionGate.Release();}}
     private async Task StopClientCore()
     {
-        gameFolder=null;character?.SetGameFolder(null);lastOverlayPlayers=null;dpsOverlay?.ClearPlayers();latestPlayerObservation=null;character?.UpdatePlayer(null);latestOpponentObservation=null;captionServer.Text="Not connected";
+        gameFolder=null;character?.SetGameFolder(null);latestPlayerObservation=null;character?.UpdatePlayer(null);captionServer.Text="Not connected";
         clientCancellation?.Cancel();
         if (clientTask is not null) await clientTask;
         clientCancellation?.Dispose(); clientCancellation = null; clientTask = null;
@@ -248,7 +241,6 @@ public sealed class TimerWindow : Window
                 if(quitting||cancellation.IsCancellationRequested)return;
                 var data=JsonSerializer.SerializeToElement(value);
                 if(data.GetProperty("type").GetString()=="clientFiles"){gameFolder=data.GetProperty("folder").GetString();character?.SetGameFolder(gameFolder);return;}
-                if(data.GetProperty("type").GetString()=="opponentObservation"){latestOpponentObservation=data;Send(data);return;}
                 if(data.TryGetProperty("server",out var server)){captionServer.Text=server.ValueKind==JsonValueKind.Object?server.GetProperty("realm").GetString()+" · "+server.GetProperty("label").GetString():"Server unreadable";}
                 if(data.GetProperty("type").GetString()=="characterPose"){character?.UpdatePose(data);return;}
                 if(data.GetProperty("type").GetString()=="playerObservation"){latestPlayerObservationAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();latestPlayerObservation=!data.GetProperty("world_active").GetBoolean()||data.GetProperty("player").ValueKind==JsonValueKind.Null?null:data.GetProperty("player").Clone();character?.UpdatePlayer(latestPlayerObservation);}
@@ -352,7 +344,7 @@ public sealed class TimerWindow : Window
                 overlay.Configure(settings.TryGetProperty(prefix + "Locked", out var locked) && locked.GetBoolean(), settings.TryGetProperty(prefix + "Opacity", out var opacity) ? opacity.GetDouble() : 0.9, settings.TryGetProperty("language", out var language) ? language.GetString() ?? "en" : "en");
                 if(dps)overlay.ConfigureDps(CompanionConfig.Group(latest.Value,"dps"),settings.TryGetProperty("dpsOverlayOpacity",out var dpsOpacity)?dpsOpacity.GetDouble():.9);
                 if (!overlay.IsVisible) overlay.Show();
-                if(dps){if(lastOverlayPlayers.HasValue)overlay.UpdatePlayers(lastOverlayPlayers.Value.GetProperty("columns"),lastOverlayPlayers.Value.GetProperty("rows"));if(lastDpsBackdropStatus!=overlay.BackdropStatus){lastDpsBackdropStatus=overlay.BackdropStatus;Send(new{type="dpsOverlayStatus",message=overlay.BackdropStatus});}}
+                if(dps&&lastDpsBackdropStatus!=overlay.BackdropStatus){lastDpsBackdropStatus=overlay.BackdropStatus;Send(new{type="dpsOverlayStatus",message=overlay.BackdropStatus});}
             }
             catch (Exception error) { overlay?.Hide(); Send(new { type = "operationError", message = (dps ? "DPS" : "XP") + " overlay unavailable: " + error.Message }); }
         }

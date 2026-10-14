@@ -9,7 +9,7 @@ public static class BonusParser
 {
     // Exact build: 00824ca0 returns *( *(uint*)08b22fe4 + 14 ). FD handler
     // 0066cfc0 fills these slots; 008291f0 labels each field in buff tooltips.
-    public const uint RootPointer = 0x08b22fe4;
+    public static uint RootPointer=>BlessClientProfile.Current.BonusRoot;
     public const int Size = 0xb0;
     public static BonusSnapshot? Parse(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b, ReadOnlySpan<byte> speedA, ReadOnlySpan<byte> speedB, int classId)
     {

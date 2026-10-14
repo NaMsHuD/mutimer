@@ -21,7 +21,7 @@ public sealed class XpOverlay : Window
     private bool disposing, locked;
     private IntPtr handle;
     private Border frame=null!;
-    private StackPanel contentPanel=null!,playerPanel=new();
+    private StackPanel contentPanel=null!;
     private bool backdrop;
     private double scale=1;
     private double desiredOpacity=.9;
@@ -64,7 +64,6 @@ public sealed class XpOverlay : Window
         Add(content, "next", dps ? "Excellent / critical shares —" : "Next level — · observed 00:00", 10);
         Add(content, "counter", dps ? "Double patterns —" : "Waiting for XP counters", 10);
         Add(content, "status", "Connect the game in Settings", 10);
-        if(dps){playerPanel.Margin=new Thickness(0,10,0,0);content.Children.Add(playerPanel);}
         SourceInitialized += (_, _) => { handle = new WindowInteropHelper(this).Handle; ApplyStyle();if(isDps&&HwndSource.FromHwnd(handle)?.CompositionTarget is HwndTarget target)target.BackgroundColor=Colors.Transparent;ApplyBackdrop(); };
         Closing += (_, e) => { if (disposing) return; e.Cancel = true; Hide(); hidden(); };
     }
@@ -100,22 +99,9 @@ public sealed class XpOverlay : Window
         foreach(var block in values.Values)block.Foreground=textBrush;titleBlock.Foreground=textBrush;
         backdrop=CompanionConfig.Flag(config,"blur");ApplyBackdrop();
         if(handle==IntPtr.Zero)ApplyTransparency(backdrop&&OperatingSystem.IsWindowsVersionAtLeast(10,0,22621));
-        Width=Math.Max(326,playerPanel.Tag is double width?width:326)*scale;
+        Width=326*scale;
         RestorePosition(Left,Top);
     }
-    public void UpdatePlayers(JsonElement columns,JsonElement rows)
-    {
-        if(!isDps||columns.ValueKind!=JsonValueKind.Array||rows.ValueKind!=JsonValueKind.Array||columns.GetArrayLength() is <1 or >6||rows.GetArrayLength()>400)throw new ArgumentException("Invalid player overlay table.");
-        var labels=columns.EnumerateArray().Select(c=>c.GetString()??"").ToArray();if(labels.Any(s=>s.Length>40))throw new ArgumentException("Invalid overlay column label.");
-        playerPanel.Children.Clear();var header=new TextBlock{Text="Received players · — means unavailable",Foreground=textBrush,FontSize=10,Margin=new Thickness(0,0,0,6)};playerPanel.Children.Add(header);
-        var grid=new Grid();double width=0;
-        foreach(string label in labels){double w=label=="Nickname"?110:label=="Class"?85:label=="Level"?45:80;width+=w;grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(w)});}
-        int row=0;
-        void AddRow(string[] text,bool heading){grid.RowDefinitions.Add(new RowDefinition());for(int i=0;i<text.Length;i++){if(text[i].Length>160)throw new ArgumentException("Player overlay field is too long.");var cell=new TextBlock{Text=text[i],Foreground=textBrush,FontSize=heading?10:11,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(0,2,6,2)};Grid.SetRow(cell,row);Grid.SetColumn(cell,i);grid.Children.Add(cell);}row++;}
-        AddRow(labels,true);foreach(var values in rows.EnumerateArray()){if(values.ValueKind!=JsonValueKind.Array||values.GetArrayLength()!=labels.Length)throw new ArgumentException("Player overlay columns do not match.");AddRow(values.EnumerateArray().Select(c=>c.GetString()??"—").ToArray(),false);}
-        playerPanel.Children.Add(new ScrollViewer{Content=grid,MaxHeight=360,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});playerPanel.Tag=width+26;Width=Math.Max(326,width+26)*scale;RestorePosition(Left,Top);
-    }
-    public void ClearPlayers(){playerPanel.Children.Clear();playerPanel.Children.Add(new TextBlock{Text="No current received players",Foreground=textBrush,FontSize=11});}
     private void ApplyBackdrop()
     {
         if(!isDps||handle==IntPtr.Zero)return;

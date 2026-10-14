@@ -28,10 +28,16 @@ const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key))
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } }); await serve(context);
     const page = await open(context);
-    const data = JSON.parse(fs.readFileSync(path.join(root, 'data/boss-catalogue.json')));
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'data/boss-catalogue.json'), 'utf8'));
     assert.equal(data.records.length, 81); assert.equal(new Set(data.records.map(r => r.name)).size, 29);
     assert.deepEqual(await page.evaluate(() => JSON.parse(document.getElementById('boss-catalogue').textContent).records), data.records);
     assert.equal(await page.locator('[data-boss]').count(), 81);
+    await page.evaluate(() => clientList([{pid:0,supported:false,hash:'a'.repeat(64),label:'Installed Main.exe · update required'}]));
+    assert.equal(await page.locator('#client-update-screen').isVisible(), true);
+    await page.locator('#client-update-manual').click();
+    assert.equal(await page.locator('#client-update-screen').isVisible(), false);
+    await page.evaluate(() => clientList([{pid:42,supported:true,hash:'b'.repeat(64),compatible:true,label:'Main.exe · compatible'}]));
+    assert.equal(await page.locator('#client-update-screen').isVisible(), false);
     assert.equal(await page.locator('.location-group').count(), 23);
     const locations = await page.locator('.location-heading h2').allTextContents();
     assert.deepEqual(locations, [...locations].sort(new Intl.Collator('en', { numeric: true }).compare));

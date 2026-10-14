@@ -12,7 +12,7 @@ public sealed record TargetHit(uint Damage, string Kind, bool DoubleVisual, bool
 
 public static class CombatParser
 {
-    public const uint PointsAddress = 0x084abce8;
+    public static uint PointsAddress=>BlessClientProfile.Current.DamagePoints;
     public const int PointCount = 100, PointStride = 0x84, PointsSize = PointCount * PointStride;
     private static float F(ReadOnlySpan<byte> data, int offset) => BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(data, offset));
     public static ObservedStats? Stats(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b)

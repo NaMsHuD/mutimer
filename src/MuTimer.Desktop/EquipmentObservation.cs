@@ -22,7 +22,8 @@ public static class EquipmentParser
 {
     // Exact 0042a530 / 0075edc0: CHARACTER_MACHINE equipment at +1118h,
     // 12 packed 65h-byte records. Ancients: 0042de90 / 0042d210 / 0042ab90.
-    public const uint MachinePointer=0x0851c96c,AncientPointer=0x00a07418;
+    public static uint MachinePointer=>BlessClientProfile.Current.MachinePointer;
+    public static uint AncientPointer=>BlessClientProfile.Current.AncientPointer;
     public const int ItemSize=0x65,Count=12,ItemsOffset=0x1118,AncientSize=0x9cd4;
     public static readonly string[] StatKeys={"strength","agility","vitality","energy","command"};
     public static IReadOnlyList<EquippedItem> Items(ReadOnlySpan<byte> a,ReadOnlySpan<byte> b,Func<int,string?> name)
@@ -48,7 +49,7 @@ public static class EquipmentParser
     public static (IReadOnlyList<AncientSet> Sets,IReadOnlyList<EquipmentOption> Options) Ancients(IReadOnlyList<EquippedItem> items,ReadOnlySpan<byte> a,ReadOnlySpan<byte> b)
     {
         if(a.Length!=AncientSize||a.Length!=b.Length||!a[..0x9b44].SequenceEqual(b[..0x9b44])||!a.Slice(0x9be0,0x34).SequenceEqual(b.Slice(0x9be0,0x34))||!a.Slice(0x9c24,0x80).SequenceEqual(b.Slice(0x9c24,0x80)))throw new InvalidDataException("Ancient tables changed or are incomplete.");
-        if(BlessMemoryParser.UInt32(b,0)!=0x008a4c5c)throw new InvalidDataException("Unsupported ancient table.");
+        if(BlessMemoryParser.UInt32(b,0)!=BlessClientProfile.Current.AncientVtable)throw new InvalidDataException("Unsupported ancient table.");
         int count=b[0x9be0]+b[0x9be1];if(count>16)throw new InvalidDataException("Ancient option count is invalid.");
         var options=new List<EquipmentOption>();for(int k=0;k<count;k++){int code=b[0x9be4+3*k],value=BlessMemoryParser.Int32(b,0x9c24+8*k);if(value is <0 or >1000000)throw new InvalidDataException("Ancient option value is invalid.");options.Add(new(code,value));}
         var groups=new Dictionary<int,List<EquippedItem>>();foreach(var item in items.Where(i=>i.Durability>0&&i.Slot is not (7 or 8)&&i.AncientVersion is 1 or 2)){

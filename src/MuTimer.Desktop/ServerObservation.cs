@@ -12,7 +12,9 @@ public sealed record ServerObservation(int Group,int Index,string Realm)
 public static class ServerParser
 {
     // Exact selection handler 005af8b0: realm record stride 0x21e; selected slot = connectCode % 20 + 1.
-    public const uint SelectedGroup=0x009ea170,SelectedIndex=0x009ea2d4,Names=0x08b1eb30;
+    public static uint SelectedGroup=>BlessClientProfile.Current.ServerGroup;
+    public static uint SelectedIndex=>BlessClientProfile.Current.ServerIndex;
+    public static uint Names=>BlessClientProfile.Current.ServerNames;
     public static ServerObservation? Read(Func<uint,int,byte[]> read)
     {
         int group=BlessMemoryParser.Int32(read(SelectedGroup,4),0),index=BlessMemoryParser.Int32(read(SelectedIndex,4),0);

@@ -7,14 +7,37 @@ using System.Text;
 
 namespace MuTimer;
 
-// Layout recovered from the uploaded PE, not from the newer MuMain source.
+public sealed record BlessBuildProfile(
+    string Id,string Sha256,string TextSha256,string RdataSha256,string DataSha256,uint ImageSize,int Key,int MonsterType,uint CharactersPointer,uint HeroPointer,uint AttributesPointer,uint MapAddress,uint SceneAddress,uint TextTree,
+    uint MachinePointer,uint ModelsPointer,uint DamagePoints,uint Drops,uint ItemNamesPointer,uint Terrain,uint NoticeCount,uint NoticeArray,uint NoticeDeadline,
+    uint ServerGroup,uint ServerIndex,uint ServerNames,uint AncientPointer,uint AncientVtable,uint BonusRoot,uint DeathProofAddress,byte[] DeathProof);
+
+// Exact layouts recovered from the two uploaded executables.
 public static class BlessClientProfile
 {
-    public const string Sha256 = "9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6";
-    public const uint ImageBase = 0x00400000, CharactersPointer = 0x077c8a40, HeroPointer = 0x077c8a44;
-    public const uint MapAddress = 0x009eff2c, SceneAddress = 0x009f0100, TextTree = 0x08522b68;
+    private static byte[] Hex(string value)=>Convert.FromHexString(value);
+    public static readonly BlessBuildProfile Original=new("bless-reforged-2026-10-08","cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7","e95dc3176b8ad69841e8219176458b41b55eb334982733133b7b4a36a803f0e7","94341b3c799ab48c945f79a098445b9e8b89a74933dcaf1520880db9cc59833b","124c872b20e6621c6cb326c99f658e31b4278ce2168356163e85bf86de94746d",0x08858000,0x7a,0x80,
+        0x077c2860,0x077c2864,0x0851c970,0x009ea03c,0x009ea174,0x0851c988,0x0851c96c,0x05ae35b8,0x084abce8,0x085e1fd8,0x084b9954,0x089b2490,
+        0x0859d428,0x0859d430,0x085b0110,0x009ea170,0x009ea2d4,0x08b1eb30,0x00a07418,0x008a4c5c,0x08b22fe4,0x00651b4f,
+        Hex("0fb64b030fb64304c1e10803c851e8ee86040069f870050000b800010000033d60287c07c747340000803f"));
+    public static readonly BlessBuildProfile OctoberUpdate=new("bless-reforged-2026-10-13","9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6","4aa7873b66715a73a887a08a43f1ffbe8f22fd8438f09a457a0fc8e6155ea133","e2ccc85c22c5d8ca8e1b18ab2abea779c76a1969816bc8c3c75f6f4cc857a3ce","3d59046d8fced7d086eb76fbf7e6742d7da5d905a2d86b519a097e50177fab31",0x0885e000,0x80,0x82,
+        0x077c8a40,0x077c8a44,0x08522b50,0x009eff2c,0x009f0100,0x08522b68,0x08522b4c,0x05ae9798,0x084b1ec8,0x085e81b8,0x084bfb34,0x089b8668,
+        0x085a3608,0x085a3610,0x085b62f0,0x009f00fc,0x009f00d8,0x08b24d48,0x00a0d308,0x008aac7c,0x08b291c4,0x00655eef,
+        Hex("0fb64b030fb64304c1e10803c851e85e87040069f870050000b800010000033d408a7c07c747340000803f"));
+    public static IReadOnlyList<BlessBuildProfile> All{get;}=new[]{OctoberUpdate,Original};
+    public static BlessBuildProfile Current{get;private set;}=OctoberUpdate;
+    public const uint ImageBase = 0x00400000;
+    public static uint CharactersPointer=>Current.CharactersPointer;
+    public static uint HeroPointer=>Current.HeroPointer;
+    public static uint MapAddress=>Current.MapAddress;
+    public static uint SceneAddress=>Current.SceneAddress;
+    public static uint TextTree=>Current.TextTree;
+    public static BlessBuildProfile? Find(string hash)=>All.FirstOrDefault(value=>value.Sha256.Equals(hash,StringComparison.OrdinalIgnoreCase));
+    public static void Select(BlessBuildProfile profile)=>Current=profile;
     public const int CharacterSize = 0x570, CharacterCount = 400, TableSize = CharacterSize * CharacterCount;
-    public const int Dead = 0x34, Name = 0x4a, NameSize = 32, Key = 0x80, MonsterType = 0x82;
+    public const int Dead = 0x34, Name = 0x4a, NameSize = 32;
+    public static int Key=>Current.Key;
+    public static int MonsterType=>Current.MonsterType;
     public const int TileX = 0xb4, TileY = 0xb8, Live = 0x308, Visible = 0x310, Kind = 0x31a;
     public const int WorldScene = 5;
     // Literal map labels / text indices from MapName at 007b2c40.

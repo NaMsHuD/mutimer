@@ -1,0 +1,9 @@
+# MuTimer 0.13.1 client compatibility
+
+This build supports the supplied updated `Main.exe` (`9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6`) and the earlier verified executable. It selects the matching address profile before reading process memory. The updated profile covers the character table, player attributes, equipment and ancient records, render models, damage points, bonus sources, server selection, map text and public notices. Automatic equipment sampling runs independently of class/XP sampling.
+
+MuTimer checks the running `Main.exe` on this PC when it opens and periodically afterward. Once you have connected, it remembers the installation path and also checks that file at startup when the game is closed. When a game update changes the file hash but leaves the executable `.text`, `.rdata`, `.data` sections and PE image layout identical to a verified profile, MuTimer accepts it automatically. After checking the loaded death-handler code, it records that compatible hash under `%LOCALAPPDATA%\MuTimer\compatible-client.json`. That file is only a record; each connection checks the actual executable again.
+
+If executable code or memory layout changes, MuTimer shows an update-required screen and does not try old offsets. No local program can infer arbitrary new memory layouts from a new hash alone. Such an update needs a newly analyzed profile and MuTimer build. Manual timers remain available. The checker never downloads a build or modifies the game.
+
+Loot, minimap, automatic pickup and Enemy Info are removed from the active app. Boss timers, DPS, XP, equipment/build views, overlays, Events and the death log remain. Static checks and fixture tests run on Linux; actual Windows process access, gameplay accuracy and UI crashes while connected to the updated game still require a Windows game session.

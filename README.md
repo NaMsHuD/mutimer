@@ -2,7 +2,7 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**Current working build:** Loot, Minimap, passive ground-item/terrain reads and automatic Space pickup have been removed. The active-view monster observer, automatic boss timers, combat, player/equipment reads, Events and XP remain.
+**0.13.1 working build:** Loot, Minimap, automatic Space pickup and Enemy Info have been removed. The updated client has separate verified address profiles for character, player/equipment, combat, model, bonus and server reads. On startup, a local compatibility check accepts hash-only changes when executable code and PE layout still match a verified profile; changed code shows an update-required screen. The active-view monster observer, automatic boss timers, combat, player/equipment reads, Events and XP remain. See [client compatibility](docs/client-0.13.1.md).
 
 **0.13.0 supplied-client review (historical):** read received class and visible gear, matched original client models and observed animation frames, added shared nearby-player limits and collapsible Enemy Info/notifications, and implemented persistent confirmed-event death history with a floating detail window. Actual inventory collection, exact appearance and native Windows behavior remain unverified. Automatic PvP death classification and unavailable enemy build statistics are unsupported. Read the [client guide](docs/client-0.13.0.md) and [delivery evidence](docs/delivery-0.13.0.md) for the review build.
 

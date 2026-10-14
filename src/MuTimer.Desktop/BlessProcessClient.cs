@@ -77,12 +77,21 @@ public sealed class BlessProcessClient : IDisposable
                     using var query = OpenProcess(0x1000, false, process.Id);
                     if (query.IsInvalid) { result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · access denied", supported = false }); continue; }
                     string path = ImagePath(query);
-                    bool supported = HashMatches(path);
-                    result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · {(supported ? "supported build" : "different build")}", supported });
+                    var match = ClientCompatibility.Check(path);
+                    result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · {(match.Supported ? match.Exact ? "supported build" : "compatible build · hash updated locally" : "update required")}", supported = match.Supported, hash = match.Sha256, compatible = match.Supported && !match.Exact });
                 }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException or InvalidDataException)
                 { result.Add(new { pid = process.Id, label = $"Main.exe · PID {process.Id} · unavailable", supported = false }); }
             }
+        }
+        if (result.Count == 0 && ClientCompatibility.RememberedInstallation() is string installed)
+        {
+            try
+            {
+                var match = ClientCompatibility.Check(installed);
+                result.Add(new { pid = 0, label = $"Installed Main.exe · {(match.Supported ? "start the game to connect" : "update required")}", supported = match.Supported, hash = match.Sha256, compatible = match.Supported && !match.Exact });
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { }
         }
         return result.ToArray();
     }
@@ -93,8 +102,11 @@ public sealed class BlessProcessClient : IDisposable
         handle = OpenProcess(0x1010, false, pid);
         if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows denied read access to the game. Check whether the game runs under a different Windows account or elevation level.");
         string path = ImagePath(handle);
-        if (!Path.GetFileName(path).Equals("Main.exe", StringComparison.OrdinalIgnoreCase) || !HashMatches(path))
+        var match = ClientCompatibility.Check(path);
+        var profile = match.Profile;
+        if (!Path.GetFileName(path).Equals("Main.exe", StringComparison.OrdinalIgnoreCase) || profile is null)
             throw new InvalidDataException("This Main.exe does not match the analyzed build. Update the client profile before connecting; no offsets were tried.");
+        BlessClientProfile.Select(profile);
         publish(new{type="clientFiles",folder=Path.GetDirectoryName(path)});
         // The supplied PE has relocations stripped and a fixed image base. Verify loaded code as well.
         var dos = Read(BlessClientProfile.ImageBase, 64);
@@ -103,9 +115,10 @@ public sealed class BlessProcessClient : IDisposable
         var pe = Read(BlessClientProfile.ImageBase + (uint)peOffset, 88);
         if (BlessMemoryParser.UInt32(pe, 0) != 0x4550 || BinaryPrimitives.ReadUInt16LittleEndian(pe.AsSpan(4, 2)) != 0x14c ||
             BinaryPrimitives.ReadUInt16LittleEndian(pe.AsSpan(24, 2)) != 0x10b || BlessMemoryParser.UInt32(pe, 52) != BlessClientProfile.ImageBase ||
-            BlessMemoryParser.UInt32(pe, 80) != 0x0885e000) throw new InvalidDataException("Loaded client layout does not match the profile.");
-        var proof = Convert.FromHexString("0fb64b030fb64304c1e10803c851e85e87040069f870050000b800010000033d408a7c07c747340000803f");
-        if (!Read(0x00655eef, proof.Length).AsSpan().SequenceEqual(proof)) throw new InvalidDataException("Loaded death-handler code differs from the analyzed executable. Observations stopped.");
+            BlessMemoryParser.UInt32(pe, 80) != profile.ImageSize) throw new InvalidDataException("Loaded client layout does not match the profile.");
+        if (!Read(profile.DeathProofAddress, profile.DeathProof.Length).AsSpan().SequenceEqual(profile.DeathProof)) throw new InvalidDataException("Loaded death-handler code differs from the analyzed executable. Observations stopped.");
+        try { ClientCompatibility.RecordCompatible(match); ClientCompatibility.RememberInstallation(path); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         publish(new { type = "clientStatus", status = "connected", message = $"Watching Main.exe · PID {pid} · waiting for a world session" });
         long lastStatus = 0, lastPlayerPublish = 0; int deathCount = 0;
         var noticeParser = PublicNoticeParser.FromCatalogue(Path.Combine(AppContext.BaseDirectory, "Web", "boss-catalogue.json"));
@@ -155,7 +168,7 @@ public sealed class BlessProcessClient : IDisposable
                         if (attributes != BlessMemoryParser.UInt32(Read(ClientExtraParser.AttributesPointer,4),0)) { player=null;stats=null;playerError="Attribute pointer changed during the sample."; }
                     }
                     if(tick-lastPlayerPublish>=1000){try{activeBuffs=ActiveBuffParser.Read(first,second,checked((int)(globals.Hero-globals.Table)),Read);}catch(Exception e)when(e is Win32Exception or InvalidDataException){}}
-                    if(player is not null&&tick-lastPlayerPublish>=1000){try{equipment=EquipmentParser.Read(Read,attributes);}catch(Exception e)when(e is Win32Exception or InvalidDataException){equipmentError=e.Message;}}
+                    if(BlessMapNames.ValidPointer(attributes)&&tick-lastPlayerPublish>=1000){try{equipment=EquipmentParser.Read(Read,attributes);}catch(Exception e)when(e is Win32Exception or InvalidDataException){equipmentError=e.Message;}}
                     if (player is not null && BlessMapNames.ValidPointer(attributes))
                     {
                         try
@@ -208,7 +221,6 @@ public sealed class BlessProcessClient : IDisposable
             {
                 publish(new { type = "playerObservation", player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, render_model=rendered?.Wire(), level = player.Level, xp = player.Experience,
                     next_xp = player.NextExperience, session = session.ToString("X16"), equipment=equipment?.Wire(),equipment_error=equipmentError,active_buffs=activeBuffs?.Order().ToArray(),bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values,active=activeBuffs is not null&&ActiveBuffParser.SourceIds.TryGetValue(source.Id,out int buffId)&&activeBuffs.Contains(buffId),active_verified=activeBuffs is not null}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=activeBuffs is not null }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,max_hp=stats.MaxHp,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, player_error=playerError, world_active = session != 0, server=selectedServer?.Wire(),map = globals.Map, map_name = mapName, at = observedAt });
-                publish(new {type="opponentObservation",session=noticeSession+":"+session.ToString("X16"),world_active=session!=0,server=selectedServer?.Wire(),map=globals.Map,map_name=mapName,at=observedAt,players=session==0?Array.Empty<object>():OpponentParser.Read(first,second,checked((int)(globals.Hero-globals.Table)),type=>{if(itemNames.TryGetValue(type,out var cached))return cached;try{var name=WorldParser.Name(type,Read);if(name is not null)itemNames[type]=name;return name;}catch(Exception e)when(e is Win32Exception or InvalidDataException){return null;}}).Select(item=>item.Wire(OpponentObservation.Distance(item,WorldParser.Hero(first,second,checked((int)(globals.Hero-globals.Table)),false)))).ToArray(),capabilities=new{names=true,position=true,opponent_class=true,opponent_level=false,equipment=false,equipment_visuals=true,attacker_damage=false},sd_verified=false,resource_freshness_verified=false});
                 lastPlayerPublish = tick;
             }
             foreach (string text in noticeTracker.Observe(session == 0 ? null : session.ToString("X16"), publicNotices, tick))
@@ -249,11 +261,6 @@ public sealed class BlessProcessClient : IDisposable
         var value = new StringBuilder(32768); int size = value.Capacity;
         if (!QueryFullProcessImageName(process, 0, value, ref size)) throw new Win32Exception(Marshal.GetLastWin32Error());
         return value.ToString();
-    }
-    private static bool HashMatches(string path)
-    {
-        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        return Convert.ToHexString(SHA256.HashData(file)).Equals(BlessClientProfile.Sha256, StringComparison.OrdinalIgnoreCase);
     }
     private static bool ActiveView(int pid)
     {

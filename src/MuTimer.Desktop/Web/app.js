@@ -400,19 +400,26 @@ $('refresh-clients').onclick = () => {
 };
 function clientList(clients) {
   const selected = $('game-process').value;
-  $('game-process').innerHTML = clients.length ? clients.map(item => `<option value="${Number(item.pid)}" ${item.supported ? '' : 'disabled'}>${escaped(item.label)}</option>`).join('') : '<option value="">No Main.exe found · start the game and refresh</option>';
-  const supported = clients.filter(item => item.supported);
+  $('game-process').innerHTML = clients.length ? clients.map(item => `<option value="${Number(item.pid)}" ${item.supported && item.pid > 0 ? '' : 'disabled'}>${escaped(item.label)}</option>`).join('') : '<option value="">No Main.exe found · start the game and refresh</option>';
+  const supported = clients.filter(item => item.supported && item.pid > 0);
   if (supported.some(item => String(item.pid) === selected)) $('game-process').value = selected;
   else $('game-process').value = supported.length ? String(supported[0].pid) : '';
   $('refresh-clients').disabled = false;
+  const unsupported = clients.find(item => !item.supported && /^[0-9a-f]{64}$/i.test(item.hash || ''));
+  const screen = $('client-update-screen');
+  if (unsupported) {
+    $('client-update-hash').textContent = `Detected Main.exe SHA-256: ${unsupported.hash}`;
+    if (screen.dataset.dismissedHash !== unsupported.hash) screen.hidden = false;
+  } else { screen.hidden = true; screen.dataset.dismissedHash = ''; }
 }
+$('client-update-retry').onclick = () => { $('client-update-retry').disabled = true; send({type:'refreshClients'}); setTimeout(() => { $('client-update-retry').disabled = false; }, 1500); };
+$('client-update-manual').onclick = () => { const screen = $('client-update-screen'); screen.dataset.dismissedHash = $('client-update-hash').textContent.split(': ').at(-1); screen.hidden = true; };
 $('connect-client').onclick = () => {
   if (!bridge) { toast('Game observation is available in the Windows desktop app.'); return; }
   const pid = Number($('game-process').value);
   if (!Number.isSafeInteger(pid) || pid <= 0) { toast('Start the game and refresh the client list first.'); return; }
   clientStatus({ status: 'connecting', message: 'Checking the installed client build…' }); send({ type: 'connectClient', pid });
 };
-$('copy-opponent-diagnostics').onclick=()=>bridge?send({type:'copyOpponentDiagnostics'}):toast('Opponent data checks require the Windows app.');
 $('disconnect-client').onclick = () => send({ type: 'disconnectClient' });
 $('review-list').onclick = event => {
   const button = event.target.closest('[data-resolve], [data-dismiss]'); if (!button || blocked) return;
@@ -425,13 +432,14 @@ window.addEventListener('pagehide', save);
 renderList(); settings();
 if (bridge) {
   bridge.addEventListener('message', event => { const message = event.data;window.MuDeaths?.message(message);
-    window.MuPremium?.message(message);window.MuPlayers?.message(message);
+    window.MuPremium?.message(message);
     if(['clientSnapshot','clientEvents','playerObservation','publicNotice'].includes(message.type)&&Object.hasOwn(message,'server'))observeServer(message.server);
     if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked, message.fromBackup);
     else if (message.type === 'storageReady') {
       blocked = false; storageReady = true; storageMessage = ''; recoveryArchive = message.archive || recoveryArchive;
       $('storage-indicator').textContent = 'Saved on this PC'; $('connect-client').disabled = false; storagePanel();
       clientStatus({status: 'disconnected', message: 'Storage ready · select your running game to start watching'});
+      send({type:'refreshClients'});
     }
     else if (message.type === 'storageRecovery') { recoveryArchive = message.archive; storagePanel(); }
     else if (message.type === 'stateSaved') $('storage-indicator').textContent = 'Saved on this PC';
@@ -440,13 +448,12 @@ if (bridge) {
     else if (message.type === 'soundSelected') {const kind=message.kind||'mob';if(!Object.hasOwn(alertSoundTypes,kind))return;state.settings.alertSounds[kind].id=message.id;state.settings.alertSounds[kind].name=message.name;if(kind==='mob'){state.settings.customSound=message.id;state.settings.customSoundName=message.name;}settings();save();}
     else if(message.type==='opponentDiagnosticsCopied')toast('Opponent data check copied');
     else if (message.type === 'soundError') toast(message.message);
-    else if(message.type==='dpsOverlayChanged'){state.settings.dpsOverlay=Boolean(message.enabled);settings();window.MuCombat?.render();window.MuPlayers?.load();window.MuDeaths?.load();}
+    else if(message.type==='dpsOverlayChanged'){state.settings.dpsOverlay=Boolean(message.enabled);settings();window.MuCombat?.render();window.MuDeaths?.load();}
     else if (message.type === 'overlayHidden') {state.settings[message.kind==='dps'?'dpsOverlay':'xpOverlay']=false;settings();save();}
     else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;save();}}
-    else if (message.type === 'opponentObservation') window.MuPremium?.opponents(message);
     else if (message.type === 'combatSnapshot') window.MuCombat?.snapshot(message);
     else if (message.type === 'targetDamage') {window.MuCombat?.damage(message);}
-    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();if(message.player_error)window.MuPlayers?.diagnostic?.(message.player_error);}
+    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
     else if (message.type === 'publicNotice') publicNotice(message);
     else if (message.type === 'alertError' && !blocked) warn(message.message);
     else if (message.type === 'alert') toast(message.message);
@@ -461,6 +468,7 @@ if (bridge) {
   catch (error) { loaded(null, error.message, true); }
 }
 setInterval(tick, 1000);
+if (bridge) setInterval(() => { if (storageReady && !$('refresh-clients').disabled) send({type:'refreshClients'}); }, 60000);
 
 function renderEvents() {
   $('event-list').innerHTML=eventCatalogue.events.map(event=>`<article class="event-card" data-event="${event.id}"><div class="event-card-header"><h2>${escaped(event.name)}</h2><input type="checkbox" class="switch" data-event-enabled="${event.id}" aria-label="Notify for ${escaped(event.name)}" ${state.eventSettings.enabled.includes(event.id)?'checked':''}></div><strong class="event-countdown" data-event-countdown></strong><p data-event-when></p><strong class="entry-label" data-event-entry></strong><p data-event-entry-note></p><p data-event-location></p><p data-event-observed></p><details><summary>Schedule and rules</summary><p>${escaped(event.note)}</p>${event.locations?`<p>${event.locations.map(location=>`${escaped(location.map)} ${location.x},${location.y}`).join(' · ')}</p>`:''}<label class="setting-description">Times in Europe/Riga<input type="text" data-event-times="${event.id}" value="${escaped((state.eventSettings.overrides[event.id]||event.times).join(', '))}" aria-label="${escaped(event.name)} schedule times"></label><div class="review-actions"><button class="button small" data-save-schedule="${event.id}">Save times</button><button class="button ghost small" data-reset-schedule="${event.id}">Published times</button></div></details></article>`).join('');
