@@ -1,0 +1,6828 @@
+{
+  "source": "https://bless.gs/en/index.php?page=quests",
+  "retrieved": "2026-10-15",
+  "scope": "Public unselected quest encyclopedia; server-specific differences must be checked in game",
+  "records": [
+    {
+      "id": 1,
+      "target": "Spider",
+      "required": 5,
+      "locations": [
+        "Lorencia 212 173"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Silver Medal"
+      },
+      "source": "official"
+    },
+    {
+      "id": 2,
+      "target": "Budge Dragon",
+      "required": 5,
+      "locations": [
+        "Lorencia 186 129"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Silver Medal"
+      },
+      "source": "official"
+    },
+    {
+      "id": 3,
+      "target": "Bull Fighter",
+      "required": 5,
+      "locations": [
+        "Lorencia 188 98"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Silver Medal"
+      },
+      "source": "official"
+    },
+    {
+      "id": 4,
+      "target": "Hound",
+      "required": 5,
+      "locations": [
+        "Lorencia 80 122"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "1 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 5,
+      "target": "Elite Bull Fighter",
+      "required": 5,
+      "locations": [
+        "Lorencia 29 111"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Firecracker"
+      },
+      "source": "official"
+    },
+    {
+      "id": 6,
+      "target": "Lich",
+      "required": 5,
+      "locations": [
+        "Lorencia 112 191"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Firecracker"
+      },
+      "source": "official"
+    },
+    {
+      "id": 7,
+      "target": "Giant",
+      "required": 5,
+      "locations": [
+        "Lorencia 24 46"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "1 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 8,
+      "target": "Skeleton",
+      "required": 10,
+      "locations": [
+        "Lorencia 139 217"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Heart of Love"
+      },
+      "source": "official"
+    },
+    {
+      "id": 9,
+      "target": "Goblin",
+      "required": 5,
+      "locations": [
+        "Noria 163 93"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "1 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 10,
+      "target": "Chain Scorpion",
+      "required": 5,
+      "locations": [
+        "Noria 150 119"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Heart of Love"
+      },
+      "source": "official"
+    },
+    {
+      "id": 11,
+      "target": "Elite Goblin",
+      "required": 5,
+      "locations": [
+        "Noria 113 87"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Firecracker"
+      },
+      "source": "official"
+    },
+    {
+      "id": 12,
+      "target": "Beetle Monster",
+      "required": 5,
+      "locations": [
+        "Noria 186 27"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Heart of Love"
+      },
+      "source": "official"
+    },
+    {
+      "id": 13,
+      "target": "Hunter",
+      "required": 5,
+      "locations": [
+        "Noria 127 30"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Firecracker"
+      },
+      "source": "official"
+    },
+    {
+      "id": 14,
+      "target": "Forest Monster",
+      "required": 5,
+      "locations": [
+        "Noria 54 96"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "1 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 15,
+      "target": "Agon",
+      "required": 5,
+      "locations": [
+        "Noria 172 214"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Heart of Love"
+      },
+      "source": "official"
+    },
+    {
+      "id": 16,
+      "target": "Stone Golem",
+      "required": 10,
+      "locations": [
+        "Noria 109 191"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Dark Wizard: Excellent Small Shield; Dark Knight: Excellent Small Shield; Elf: Excellent Small Shield; Magic Gladiator: Excellent Small Shield; Dark Lord: Excellent Small Shield"
+      },
+      "source": "official"
+    },
+    {
+      "id": 17,
+      "target": "Worm",
+      "required": 30,
+      "locations": [
+        "Devias 236 127"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "2 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 18,
+      "target": "Hommerd",
+      "required": 35,
+      "locations": [
+        "Devias 192 115"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Gold Medal"
+      },
+      "source": "official"
+    },
+    {
+      "id": 19,
+      "target": "Ice Monster",
+      "required": 5,
+      "locations": [
+        "Devias 126 103"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos"
+      },
+      "source": "official"
+    },
+    {
+      "id": 20,
+      "target": "Assassin",
+      "required": 35,
+      "locations": [
+        "Devias 147 24"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Dark Wizard: Excellent Skull Staff; Dark Knight: Excellent Kris; Elf: Excellent Kris; Magic Gladiator: Excellent Kris; Dark Lord: Excellent Kris"
+      },
+      "source": "official"
+    },
+    {
+      "id": 21,
+      "target": "Yeti",
+      "required": 10,
+      "locations": [
+        "Devias 87 123"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "7 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 22,
+      "target": "Elite Yeti",
+      "required": 45,
+      "locations": [
+        "Devias 199 156"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Dark Wizard: Scroll of Evil Spirit; Dark Knight: Orb of Twisting Slash; Elf: Excellent Apprentice Wand; Magic Gladiator: Gold Medal; Dark Lord: Scroll of Fire Burst"
+      },
+      "source": "official"
+    },
+    {
+      "id": 23,
+      "target": "Ice Queen",
+      "required": 20,
+      "locations": [
+        "Devias 32 220"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 24,
+      "target": "Red Scorpion",
+      "required": 40,
+      "locations": [
+        "Arkania 169 79"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "10 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 25,
+      "target": "Bone Scorpion",
+      "required": 45,
+      "locations": [
+        "Arkania 151 132"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Gold Medal"
+      },
+      "source": "official"
+    },
+    {
+      "id": 26,
+      "target": "Desert Bug",
+      "required": 50,
+      "locations": [
+        "Arkania 185 158"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos"
+      },
+      "source": "official"
+    },
+    {
+      "id": 27,
+      "target": "Silverblade",
+      "required": 55,
+      "locations": [
+        "Arkania 121 57"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless"
+      },
+      "source": "official"
+    },
+    {
+      "id": 28,
+      "target": "Sand Witch",
+      "required": 60,
+      "locations": [
+        "Arkania 202 162"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "10 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 29,
+      "target": "Desert Yeti",
+      "required": 65,
+      "locations": [
+        "Arkania 195 192"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Dark Wizard: Excellent Gorgon Staff; Dark Knight: Excellent Healical Sword; Elf: Excellent Serpent Crossbow; Magic Gladiator: Star of Sacred Birth; Dark Lord: Excellent Battle Scepter"
+      },
+      "source": "official"
+    },
+    {
+      "id": 30,
+      "target": "Sealithan",
+      "required": 70,
+      "locations": [
+        "Arkania 91 21"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Gold Medal"
+      },
+      "source": "official"
+    },
+    {
+      "id": 31,
+      "target": "King Mantis",
+      "required": 75,
+      "locations": [
+        "Arkania 230 226"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Gold Medal"
+      },
+      "source": "official"
+    },
+    {
+      "id": 32,
+      "target": "Desert Giant",
+      "required": 30,
+      "locations": [
+        "Arkania 203 240"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "5",
+        "zen": "10 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 33,
+      "target": "Ocean Dweller",
+      "required": 1,
+      "locations": [
+        "Arkania 19 21"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 34,
+      "target": "Larva",
+      "required": 40,
+      "locations": [
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "10",
+        "zen": "20 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 35,
+      "target": "Cyclops",
+      "required": 40,
+      "locations": [
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Gemstone"
+      },
+      "source": "official"
+    },
+    {
+      "id": 36,
+      "target": "Ghost",
+      "required": 45,
+      "locations": [
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos"
+      },
+      "source": "official"
+    },
+    {
+      "id": 37,
+      "target": "Skeleton Archer",
+      "required": 45,
+      "locations": [
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "10",
+        "zen": "20 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 38,
+      "target": "Hell Hound",
+      "required": 50,
+      "locations": [
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos"
+      },
+      "source": "official"
+    },
+    {
+      "id": 39,
+      "target": "Shadow",
+      "required": 70,
+      "locations": [
+        "Losttower"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Dark Wizard: Excellent Legendary Staff; Dark Knight: Excellent Bill of Balrog; Elf: Excellent Silver Bow; Magic Gladiator: Star of Sacred Birth; Dark Lord: Excellent Master Scepter"
+      },
+      "source": "official"
+    },
+    {
+      "id": 40,
+      "target": "Poison Shadow",
+      "required": 75,
+      "locations": [
+        "Losttower"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 41,
+      "target": "Cursed Wizard",
+      "required": 80,
+      "locations": [
+        "Losttower 3"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Ring of Wizard"
+      },
+      "source": "official"
+    },
+    {
+      "id": 42,
+      "target": "Hell Spider",
+      "required": 5,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos"
+      },
+      "source": "official"
+    },
+    {
+      "id": 43,
+      "target": "Death Cow",
+      "required": 85,
+      "locations": [
+        "Losttower 3"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "15",
+        "zen": "30 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 44,
+      "target": "Devil",
+      "required": 90,
+      "locations": [
+        "Losttower 4"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 45,
+      "target": "Death Knight",
+      "required": 95,
+      "locations": [
+        "Losttower 6"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 46,
+      "target": "Elite Skeleton",
+      "required": 10,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "15",
+        "zen": "30 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 47,
+      "target": "Death Gorgon",
+      "required": 100,
+      "locations": [
+        "Losttower 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 48,
+      "target": "Balrog",
+      "required": 25,
+      "locations": [
+        "Losttower 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Box of Kundun +3"
+      },
+      "source": "official"
+    },
+    {
+      "id": 49,
+      "target": "Bahamut",
+      "required": 110,
+      "locations": [
+        "Atlans"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "15",
+        "zen": "30 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 50,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos"
+      },
+      "source": "official"
+    },
+    {
+      "id": 51,
+      "target": "Vepar",
+      "required": 120,
+      "locations": [
+        "Atlans"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 52,
+      "target": "Thunder Lich",
+      "required": 15,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Navy Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 53,
+      "target": "Valkyrie",
+      "required": 130,
+      "locations": [
+        "Atlans"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Dark Wizard: Excellent Staff of Resurrection; Dark Knight: Excellent Double Blade; Elf: Excellent Bluewing Crossbow; Magic Gladiator: Excellent Rune Blade; Dark Lord: Excellent Great Scepter"
+      },
+      "source": "official"
+    },
+    {
+      "id": 54,
+      "target": "Great Bahamut",
+      "required": 140,
+      "locations": [
+        "Atlans 2"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "15",
+        "zen": "30 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 55,
+      "target": "Silver Valkyrie",
+      "required": 150,
+      "locations": [
+        "Atlans 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 56,
+      "target": "Dark Knight",
+      "required": 20,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Gemstone"
+      },
+      "source": "official"
+    },
+    {
+      "id": 57,
+      "target": "Lizard King",
+      "required": 160,
+      "locations": [
+        "Atlans 3"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Navy Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 58,
+      "target": "Gorgon",
+      "required": 15,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "15",
+        "zen": "30 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 59,
+      "target": "Hydra",
+      "required": 100,
+      "locations": [
+        "Atlans 3"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 60,
+      "target": "Mutant",
+      "required": 200,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 61,
+      "target": "Lich",
+      "required": 25,
+      "locations": [
+        "Ruined Lorencia - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 62,
+      "target": "Alquamos",
+      "required": 210,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "20",
+        "zen": "40 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 63,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "20",
+        "zen": "40 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 64,
+      "target": "Bloody Wolf",
+      "required": 220,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Red Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 65,
+      "target": "Mega Crust",
+      "required": 230,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "20",
+        "zen": "40 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 66,
+      "target": "Rusted Giant",
+      "required": 25,
+      "locations": [
+        "Ruined Lorencia - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Navy Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 67,
+      "target": "Iron Wheel",
+      "required": 240,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless"
+      },
+      "source": "official"
+    },
+    {
+      "id": 68,
+      "target": "Metal Balrog",
+      "required": 3,
+      "locations": [
+        "Ruined Lorencia - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 69,
+      "target": "Queen Rainer",
+      "required": 250,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "20",
+        "zen": "40 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 70,
+      "target": "Axe Hero",
+      "required": 3,
+      "locations": [
+        "Jungle Noria - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 71,
+      "target": "Tantalos",
+      "required": 260,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "20",
+        "zen": "40 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 72,
+      "target": "Forsworn Barbarian",
+      "required": 25,
+      "locations": [
+        "Ruined Lorencia - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Navy Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 73,
+      "target": "Beam Knight",
+      "required": 270,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Star of Sacred Birth"
+      },
+      "source": "official"
+    },
+    {
+      "id": 74,
+      "target": "Death Beam Knight",
+      "required": 5,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "100",
+        "zen": "125 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 75,
+      "target": "Death Tree",
+      "required": 300,
+      "locations": [
+        "Aida"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "25",
+        "zen": "50 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 76,
+      "target": "Forsworn Shaman",
+      "required": 25,
+      "locations": [
+        "Ruined Lorencia - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Box of Luck"
+      },
+      "source": "official"
+    },
+    {
+      "id": 77,
+      "target": "Forest Orc",
+      "required": 310,
+      "locations": [
+        "Aida"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "25",
+        "zen": "50 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 78,
+      "target": "Hero Mutant",
+      "required": 3,
+      "locations": [
+        "Ruined Lorencia - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "25",
+        "zen": "50 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 79,
+      "target": "Death Rider",
+      "required": 320,
+      "locations": [
+        "Aida"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Scroll of Defense"
+      },
+      "source": "official"
+    },
+    {
+      "id": 80,
+      "target": "Drakan",
+      "required": 250,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 81,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "25",
+        "zen": "50 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 82,
+      "target": "Alpha Crust",
+      "required": 260,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 83,
+      "target": "Orc Archer",
+      "required": 200,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "25",
+        "zen": "50 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 84,
+      "target": "Phantom Knight",
+      "required": 270,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Lost Map +1"
+      },
+      "source": "official"
+    },
+    {
+      "id": 85,
+      "target": "Aegis",
+      "required": 25,
+      "locations": [
+        "Kalima 1"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Scroll of Speed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 86,
+      "target": "Golden Budge Dragon",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "25",
+        "zen": "50 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 87,
+      "target": "Great Drakan",
+      "required": 280,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 88,
+      "target": "Witch Doctor",
+      "required": 25,
+      "locations": [
+        "Ruined Lorencia - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "25",
+        "zen": "50 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 89,
+      "target": "Phoenix of Darkness",
+      "required": 5,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "15",
+        "stats": "100",
+        "zen": "150 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 90,
+      "target": "Splinter Wolf",
+      "required": 500,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 91,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Strange Food"
+      },
+      "source": "official"
+    },
+    {
+      "id": 92,
+      "target": "Iron Rider",
+      "required": 600,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "30",
+        "zen": "60 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 93,
+      "target": "Satyros",
+      "required": 700,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Lost Map +2"
+      },
+      "source": "official"
+    },
+    {
+      "id": 94,
+      "target": "Lord Centurion",
+      "required": 50,
+      "locations": [
+        "Kalima 2"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "30",
+        "zen": "60 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 95,
+      "target": "Blue Golem",
+      "required": 800,
+      "locations": [
+        "Aida"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 96,
+      "target": "Orc Archer",
+      "required": 300,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Red Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 97,
+      "target": "Blade Hunter",
+      "required": 900,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "30",
+        "zen": "60 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 98,
+      "target": "Goblin",
+      "required": 30,
+      "locations": [
+        "Jungle Noria - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Navy Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 99,
+      "target": "Witch Queen",
+      "required": 600,
+      "locations": [
+        "Aida"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Lost Map +3"
+      },
+      "source": "official"
+    },
+    {
+      "id": 100,
+      "target": "Blood Soldier",
+      "required": 60,
+      "locations": [
+        "Kalima 3"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Navy Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 101,
+      "target": "Kentauros",
+      "required": 700,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Harmony"
+      },
+      "source": "official"
+    },
+    {
+      "id": 102,
+      "target": "Chaos Castle Guard",
+      "required": 1,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "30",
+        "zen": "60 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 103,
+      "target": "Chain Scorpion",
+      "required": 40,
+      "locations": [
+        "Jungle Noria - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 104,
+      "target": "Red Dragon",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 105,
+      "target": "Hell Maine",
+      "required": 10,
+      "locations": [
+        "Aida"
+      ],
+      "rewards": {
+        "cash": "15",
+        "stats": "100",
+        "zen": "200 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 106,
+      "target": "Elite Goblin",
+      "required": 50,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 107,
+      "target": "Spirit Soldier",
+      "required": 400,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 108,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Goblet of Mana"
+      },
+      "source": "official"
+    },
+    {
+      "id": 109,
+      "target": "Beetle Monster",
+      "required": 60,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 110,
+      "target": "Death Angel",
+      "required": 70,
+      "locations": [
+        "Kalima 1"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 111,
+      "target": "Golden Budge Dragon",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 112,
+      "target": "Gigantis",
+      "required": 800,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 113,
+      "target": "Golden Goblin",
+      "required": 1,
+      "locations": [
+        "Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 114,
+      "target": "Gigas Golem",
+      "required": 5,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 115,
+      "target": "Hunter",
+      "required": 70,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 116,
+      "target": "Chaos Castle Guard",
+      "required": 1,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 117,
+      "target": "Black Spider",
+      "required": 20,
+      "locations": [
+        "Lorencia"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 118,
+      "target": "Golden Titan",
+      "required": 1,
+      "locations": [
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 119,
+      "target": "Berserker",
+      "required": 900,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 120,
+      "target": "Genocider",
+      "required": 1000,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 121,
+      "target": "Death Beam Knight",
+      "required": 3,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 122,
+      "target": "Phoenix of Darkness",
+      "required": 3,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 123,
+      "target": "Hell Maine",
+      "required": 3,
+      "locations": [
+        "Aida"
+      ],
+      "rewards": {
+        "cash": "5",
+        "stats": "35",
+        "zen": "70 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 124,
+      "target": "Golden Dragon",
+      "required": 1,
+      "locations": [
+        "Golden Dragon"
+      ],
+      "rewards": {
+        "cash": "15",
+        "stats": "125",
+        "zen": "250 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 125,
+      "target": "Red Scorpion",
+      "required": 100,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 126,
+      "target": "Fat Bruruk",
+      "required": 1,
+      "locations": [
+        "Ruined Lorencia",
+        "Dungeon",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 127,
+      "target": "Splinter Wolf",
+      "required": 1100,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 128,
+      "target": "Spirit Beast",
+      "required": 500,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 129,
+      "target": "Tree Monster",
+      "required": 80,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Harmony"
+      },
+      "source": "official"
+    },
+    {
+      "id": 130,
+      "target": "Balram (Trainee)",
+      "required": 100,
+      "locations": [
+        "Balgass Barracks"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 131,
+      "target": "Golden Soldier",
+      "required": 1,
+      "locations": [
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 132,
+      "target": "Death Spirit (Trainee)",
+      "required": 150,
+      "locations": [
+        "Balgass Barracks"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 133,
+      "target": "Necron",
+      "required": 80,
+      "locations": [
+        "Kalima 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 134,
+      "target": "Iron Rider",
+      "required": 1200,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 135,
+      "target": "Stone Golem",
+      "required": 90,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 136,
+      "target": "Satyros",
+      "required": 1300,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 137,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 138,
+      "target": "Soram (Trainee)",
+      "required": 200,
+      "locations": [
+        "Balgass Barracks"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 139,
+      "target": "Forest Queen",
+      "required": 20,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 140,
+      "target": "Blade Hunter",
+      "required": 1400,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 141,
+      "target": "Death Centurion",
+      "required": 85,
+      "locations": [
+        "Kalima 3"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 142,
+      "target": "Chaos Castle Guard",
+      "required": 2,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "40",
+        "zen": "80 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 143,
+      "target": "Dark Elf (Hero)",
+      "required": 1,
+      "locations": [
+        "Balgass Refuge"
+      ],
+      "rewards": {
+        "cash": "30",
+        "stats": "150",
+        "zen": "300 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 144,
+      "target": "Bone Scorpion",
+      "required": 150,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 145,
+      "target": "Worm",
+      "required": 100,
+      "locations": [
+        "Snowstorm Devias - enter from Arkania 224 90"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 146,
+      "target": "Kentauros",
+      "required": 1500,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 147,
+      "target": "Spirit Knight",
+      "required": 600,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 148,
+      "target": "Ice Monster",
+      "required": 110,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 149,
+      "target": "Gigantis",
+      "required": 1600,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 150,
+      "target": "Golden Vepar",
+      "required": 2,
+      "locations": [
+        "Atlans"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Box of Kundun +4"
+      },
+      "source": "official"
+    },
+    {
+      "id": 151,
+      "target": "Hammer Scout",
+      "required": 100,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 152,
+      "target": "Schriker",
+      "required": 100,
+      "locations": [
+        "Kalima 1"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 153,
+      "target": "Berserker",
+      "required": 1700,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 154,
+      "target": "Hommerd",
+      "required": 120,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 155,
+      "target": "Genocider",
+      "required": 1800,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 156,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 157,
+      "target": "Lance Scout",
+      "required": 150,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 158,
+      "target": "Omega Wing",
+      "required": 6,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 159,
+      "target": "Bow Scout",
+      "required": 200,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 160,
+      "target": "Assassin",
+      "required": 105,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 161,
+      "target": "Fat Bruruk",
+      "required": 2,
+      "locations": [
+        "Ruined Lorencia",
+        "Dungeon",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 162,
+      "target": "Chaos Castle Guard",
+      "required": 2,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "45",
+        "zen": "90 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 163,
+      "target": "Golden Lizard King",
+      "required": 1,
+      "locations": [
+        "Atlans"
+      ],
+      "rewards": {
+        "cash": "30",
+        "stats": "200",
+        "zen": "400 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 164,
+      "target": "Desert Bug",
+      "required": 200,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 165,
+      "target": "Yeti",
+      "required": 110,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 166,
+      "target": "Spirit Sorcerer",
+      "required": 666,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 167,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 168,
+      "target": "Illusion of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima 1",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 169,
+      "target": "Twin Tale",
+      "required": 2000,
+      "locations": [
+        "Kanturu Core"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 170,
+      "target": "Elite Yeti",
+      "required": 300,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 171,
+      "target": "Persona",
+      "required": 2200,
+      "locations": [
+        "Kanturu Core"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 172,
+      "target": "Ice Queen",
+      "required": 50,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 173,
+      "target": "Armored Goldsmith",
+      "required": 1,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 174,
+      "target": "Werewolf",
+      "required": 250,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 175,
+      "target": "Ice Yeti",
+      "required": 10,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 176,
+      "target": "Soldier",
+      "required": 1,
+      "locations": [
+        "Arkania",
+        "Lorencia",
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 177,
+      "target": "Ice Elemental",
+      "required": 10,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 178,
+      "target": "Bali",
+      "required": 1,
+      "locations": [
+        "Arkania",
+        "Lorencia",
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 179,
+      "target": "Dreadfear",
+      "required": 2500,
+      "locations": [
+        "Kanturu Core"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 180,
+      "target": "Chaos Castle Guard",
+      "required": 3,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "50",
+        "zen": "100 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 181,
+      "target": "Golden Tantalos",
+      "required": 1,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "30",
+        "stats": "250",
+        "zen": "500 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 182,
+      "target": "Silverblade",
+      "required": 300,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 183,
+      "target": "Valam",
+      "required": 275,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 184,
+      "target": "Orc Archer",
+      "required": 700,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 185,
+      "target": "Twin Tale",
+      "required": 2700,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 186,
+      "target": "Fortune Pouch",
+      "required": 1,
+      "locations": [
+        "Lorenica",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 187,
+      "target": "Solam",
+      "required": 300,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 188,
+      "target": "Illusion of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima 2",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 189,
+      "target": "Persona",
+      "required": 2900,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 190,
+      "target": "Thunder Lich",
+      "required": 100,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 191,
+      "target": "Dreadfear",
+      "required": 3000,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 192,
+      "target": "Witch Doctor",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 193,
+      "target": "Red Dragon",
+      "required": 2,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 194,
+      "target": "Fat Bruruk",
+      "required": 3,
+      "locations": [
+        "Ruined Lorencia",
+        "Dungeon",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 195,
+      "target": "Cursed King",
+      "required": 1,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 196,
+      "target": "Golden Wheel",
+      "required": 4,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 197,
+      "target": "Soldier",
+      "required": 2,
+      "locations": [
+        "Ruined Lorencia",
+        "Dungeon",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "10",
+        "stats": "55",
+        "zen": "110 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 198,
+      "target": "Chaos Castle Guard",
+      "required": 4,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 199,
+      "target": "Zaikan",
+      "required": 1,
+      "locations": [
+        "Tarkan",
+        "Ruined Lorencia",
+        "Castle Deep Event"
+      ],
+      "rewards": {
+        "cash": "30",
+        "stats": "300",
+        "zen": "600 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 200,
+      "target": "Sand Witch",
+      "required": 300,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 201,
+      "target": "Hell Spider",
+      "required": 120,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 202,
+      "target": "Orc Warrior",
+      "required": 700,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 203,
+      "target": "Death Spirit",
+      "required": 40,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 204,
+      "target": "Fortune Pouch",
+      "required": 2,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 205,
+      "target": "Twin Tale",
+      "required": 3100,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 206,
+      "target": "Elite Skeleton",
+      "required": 140,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 207,
+      "target": "Cursed King",
+      "required": 2,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 208,
+      "target": "Insectoid",
+      "required": 200,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 209,
+      "target": "Scout (Hero)",
+      "required": 350,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Soul  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 210,
+      "target": "Red Dragon",
+      "required": 3,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 211,
+      "target": "Werewolf (Hero)",
+      "required": 400,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 212,
+      "target": "Arachnoid",
+      "required": 3200,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 213,
+      "target": "Fat Bruruk",
+      "required": 4,
+      "locations": [
+        "Ruined Lorencia",
+        "Dungeon",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 214,
+      "target": "Great Drakan",
+      "required": 500,
+      "locations": [
+        "Icarus"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 215,
+      "target": "Armored Goldsmith",
+      "required": 2,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Goldsmith  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 216,
+      "target": "Orc Archer",
+      "required": 700,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 217,
+      "target": "Golden Budge Dragon",
+      "required": 2,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Box of Kundun +5"
+      },
+      "source": "official"
+    },
+    {
+      "id": 218,
+      "target": "Lich",
+      "required": 65,
+      "locations": [
+        "Ruined Lorencia"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 219,
+      "target": "Death Bone",
+      "required": 1,
+      "locations": [
+        "Dungeon2"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 220,
+      "target": "Ghost Warrior",
+      "required": 3300,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 221,
+      "target": "Illusion of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima 3",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 222,
+      "target": "Persona",
+      "required": 3400,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 223,
+      "target": "Metal Balrog",
+      "required": 10,
+      "locations": [
+        "Ruined Lorencia"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 224,
+      "target": "Illusion of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima 4",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 225,
+      "target": "Dreadfear",
+      "required": 3500,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 226,
+      "target": "Axe Hero",
+      "required": 10,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 227,
+      "target": "Mage",
+      "required": 1,
+      "locations": [
+        "Die as a phonoman from Soul Reaper in Dungeon"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 228,
+      "target": "Chaos Castle Guard",
+      "required": 5,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "60",
+        "zen": "120 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 229,
+      "target": "Illusion of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima 5",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "50",
+        "stats": "350",
+        "zen": "700 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 230,
+      "target": "Desert Yeti",
+      "required": 400,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Orange Candy Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 231,
+      "target": "Dark Knight",
+      "required": 130,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 232,
+      "target": "Spirit Soldier",
+      "required": 750,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Soul  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 233,
+      "target": "Fortune Pouch",
+      "required": 3,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 234,
+      "target": "Golden Goblin",
+      "required": 2,
+      "locations": [
+        "Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Box of Kundun +5"
+      },
+      "source": "official"
+    },
+    {
+      "id": 235,
+      "target": "Gorgon",
+      "required": 70,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 236,
+      "target": "Hammer Scout",
+      "required": 420,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 237,
+      "target": "Bali",
+      "required": 2,
+      "locations": [
+        "Arkania",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 238,
+      "target": "Lance Scout",
+      "required": 440,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 239,
+      "target": "Rusted Giant",
+      "required": 60,
+      "locations": [
+        "Ruined Lorencia"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Life  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 240,
+      "target": "Red Dragon",
+      "required": 4,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 241,
+      "target": "Bow Scout",
+      "required": 460,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 242,
+      "target": "Lord Centurion",
+      "required": 2000,
+      "locations": [
+        "Kalima 4"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 243,
+      "target": "Werewolf",
+      "required": 480,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 244,
+      "target": "Fortress Spirit",
+      "required": 1,
+      "locations": [
+        "Lorencia Fortress Event"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 245,
+      "target": "Forsworn Ravager",
+      "required": 50,
+      "locations": [
+        "Ruined Lorencia"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Ancient Harmony"
+      },
+      "source": "official"
+    },
+    {
+      "id": 246,
+      "target": "Spirit Beast",
+      "required": 800,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 247,
+      "target": "Aegis",
+      "required": 200,
+      "locations": [
+        "Kalima 7"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 248,
+      "target": "Death Spirit",
+      "required": 60,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 249,
+      "target": "Forsworn Shaman",
+      "required": 45,
+      "locations": [
+        "Ruined Lorencia"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Elixir of Mana"
+      },
+      "source": "official"
+    },
+    {
+      "id": 250,
+      "target": "Dreadfear",
+      "required": 3600,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 251,
+      "target": "Fat Bruruk",
+      "required": 5,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 252,
+      "target": "Ghost Warrior",
+      "required": 3700,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 253,
+      "target": "Golden Titan",
+      "required": 2,
+      "locations": [
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Box of Kundun +5"
+      },
+      "source": "official"
+    },
+    {
+      "id": 254,
+      "target": "Adept Mage",
+      "required": 1,
+      "locations": [
+        "Hell Dungeon - die as a phono from Soul Reaper"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 255,
+      "target": "Maya's Nemesis",
+      "required": 1,
+      "locations": [
+        "Kanturu Domination Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 256,
+      "target": "Witch Doctor",
+      "required": 40,
+      "locations": [
+        "Ruined Lorencia"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 257,
+      "target": "Hammerhead",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "65",
+        "zen": "130 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 258,
+      "target": "Chaos Castle Guard",
+      "required": 6,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 259,
+      "target": "Death King",
+      "required": 1,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "50",
+        "stats": "400",
+        "zen": "800 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 260,
+      "target": "King Mantis",
+      "required": 450,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 261,
+      "target": "Goblin",
+      "required": 125,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 262,
+      "target": "Spirit Sorcerer",
+      "required": 813,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Tablet of Power"
+      },
+      "source": "official"
+    },
+    {
+      "id": 263,
+      "target": "Fortune Pouch",
+      "required": 4,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Soul  x20"
+      },
+      "source": "official"
+    },
+    {
+      "id": 264,
+      "target": "Chain Scorpion",
+      "required": 105,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 265,
+      "target": "Armored Goldsmith",
+      "required": 3,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 266,
+      "target": "Twin Tale",
+      "required": 3800,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 267,
+      "target": "Golden Wheel",
+      "required": 2,
+      "locations": [
+        "Takran"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 268,
+      "target": "Illusion of Kundun",
+      "required": 2,
+      "locations": [
+        "Kalima 1",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 269,
+      "target": "Fat Bruruk",
+      "required": 6,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 270,
+      "target": "Doomed Knight",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 271,
+      "target": "Elite Goblin",
+      "required": 110,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 272,
+      "target": "Golden Dragon",
+      "required": 2,
+      "locations": [
+        "Lorencia"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Box of Kundun +5"
+      },
+      "source": "official"
+    },
+    {
+      "id": 273,
+      "target": "Persona",
+      "required": 3900,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 274,
+      "target": "Illusion of Kundun",
+      "required": 2,
+      "locations": [
+        "Kalima 2",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 275,
+      "target": "White Rabbit",
+      "required": 3,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Luck"
+      },
+      "source": "official"
+    },
+    {
+      "id": 276,
+      "target": "Beetle Monster",
+      "required": 115,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Arcanum of Life"
+      },
+      "source": "official"
+    },
+    {
+      "id": 277,
+      "target": "Golden Vepar",
+      "required": 3,
+      "locations": [
+        "Atlans"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 278,
+      "target": "Cursed Necromancer",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 279,
+      "target": "Dreadfear",
+      "required": 4000,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 280,
+      "target": "Illusion of Kundun",
+      "required": 2,
+      "locations": [
+        "Kalima 3",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 281,
+      "target": "Mouse",
+      "required": 3,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 282,
+      "target": "Red Dragon",
+      "required": 5,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 283,
+      "target": "Hunter",
+      "required": 120,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 284,
+      "target": "Death Bone",
+      "required": 2,
+      "locations": [
+        "Dungeon 2"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 285,
+      "target": "Illusion of Kundun",
+      "required": 2,
+      "locations": [
+        "Kalima 4",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 286,
+      "target": "White Wizard",
+      "required": 1,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 287,
+      "target": "Cursed King",
+      "required": 3,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 288,
+      "target": "Tree Monster",
+      "required": 125,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 289,
+      "target": "Illusion of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima 5",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 290,
+      "target": "Insectoid",
+      "required": 250,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 291,
+      "target": "Elite Mage",
+      "required": 1,
+      "locations": [
+        "Hell Dungeon - die as a phono from Soul Reaper"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 292,
+      "target": "Stone Golem",
+      "required": 130,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 293,
+      "target": "Maya's Nemesis",
+      "required": 1,
+      "locations": [
+        "Kanturu Domination Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 294,
+      "target": "Arachnoid",
+      "required": 4500,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 295,
+      "target": "Illusion of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima 6",
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 296,
+      "target": "Forest Queen",
+      "required": 20,
+      "locations": [
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 297,
+      "target": "Ghost Warrior",
+      "required": 5000,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "70",
+        "zen": "140 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 298,
+      "target": "Chaos Castle Guard",
+      "required": 7,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 299,
+      "target": "Great Dragon",
+      "required": 1,
+      "locations": [
+        "Great Dragon Invasion"
+      ],
+      "rewards": {
+        "cash": "50",
+        "stats": "450",
+        "zen": "900 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 300,
+      "target": "Elite Yeti",
+      "required": 500,
+      "locations": [
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 301,
+      "target": "Worm",
+      "required": 170,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 302,
+      "target": "Orc Warrior",
+      "required": 850,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 303,
+      "target": "Leaf Snake",
+      "required": 200,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 304,
+      "target": "Ice Monster",
+      "required": 200,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 305,
+      "target": "Black Widow",
+      "required": 3,
+      "locations": [
+        "Lorencia"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 306,
+      "target": "Hommerd",
+      "required": 210,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 307,
+      "target": "Dreadfear",
+      "required": 4100,
+      "locations": [
+        "Kanturu Core"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Soul  x20"
+      },
+      "source": "official"
+    },
+    {
+      "id": 308,
+      "target": "Sand Snake",
+      "required": 220,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 309,
+      "target": "Assassin",
+      "required": 180,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 310,
+      "target": "Arachnoid",
+      "required": 4600,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 311,
+      "target": "Wild Mustang",
+      "required": 3,
+      "locations": [
+        "Noria"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 312,
+      "target": "Yeti",
+      "required": 190,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 313,
+      "target": "Death Bone",
+      "required": 3,
+      "locations": [
+        "Dungeon"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 314,
+      "target": "Elite Yeti",
+      "required": 500,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Creation"
+      },
+      "source": "official"
+    },
+    {
+      "id": 315,
+      "target": "Fire Snake",
+      "required": 240,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 316,
+      "target": "Ice Queen",
+      "required": 75,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 317,
+      "target": "Twin Tale",
+      "required": 4700,
+      "locations": [
+        "Kanturu Core"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 318,
+      "target": "Blood Soldier",
+      "required": 250,
+      "locations": [
+        "Kalima 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 319,
+      "target": "Ice Yeti",
+      "required": 15,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 320,
+      "target": "Bioweapon ST-X10",
+      "required": 10,
+      "locations": [
+        "Kanturu Domination Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 321,
+      "target": "Desert Bug",
+      "required": 15,
+      "locations": [
+        "Arkania"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 322,
+      "target": "Omega Wing",
+      "required": 10,
+      "locations": [
+        "Snowstorm Devias"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 323,
+      "target": "Elite Mage",
+      "required": 1,
+      "locations": [
+        "Hell Dungeon - die as a phono from Soul Reaper"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 324,
+      "target": "Insectoid",
+      "required": 300,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 325,
+      "target": "Fortune Pouch",
+      "required": 4,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless  x20"
+      },
+      "source": "official"
+    },
+    {
+      "id": 326,
+      "target": "Fat Bruruk",
+      "required": 7,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 327,
+      "target": "Lilac Snake",
+      "required": 300,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 328,
+      "target": "Mutant",
+      "required": 3000,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 329,
+      "target": "Sword Master",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 330,
+      "target": "Bali",
+      "required": 3,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 331,
+      "target": "Sapi-Unus",
+      "required": 320,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 332,
+      "target": "Knight Commander",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 333,
+      "target": "Soldier",
+      "required": 3,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 334,
+      "target": "Sapi-Duo",
+      "required": 330,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 335,
+      "target": "White Rabbit",
+      "required": 5,
+      "locations": [
+        "White Rabbit Invasion Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Ancient Harmony"
+      },
+      "source": "official"
+    },
+    {
+      "id": 336,
+      "target": "Ghost Warrior",
+      "required": 5500,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 337,
+      "target": "Sapi-Tres",
+      "required": 400,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "75",
+        "zen": "150 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 338,
+      "target": "Chaos Castle Guard",
+      "required": 8,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 339,
+      "target": "Relics of Kundun",
+      "required": 1,
+      "locations": [
+        "Kalima",
+        "Dungeon",
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "50",
+        "stats": "500",
+        "zen": "950 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 340,
+      "target": "Bahamut",
+      "required": 550,
+      "locations": [
+        "Atlans"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 341,
+      "target": "Fortune Pouch",
+      "required": 5,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 342,
+      "target": "Gigantis",
+      "required": 5600,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 343,
+      "target": "Orc Archer",
+      "required": 900,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 344,
+      "target": "Berserker",
+      "required": 5700,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 345,
+      "target": "Poison Napin",
+      "required": 400,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 346,
+      "target": "Fat Bruruk",
+      "required": 8,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Creation  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 347,
+      "target": "Thunder Napin",
+      "required": 300,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 348,
+      "target": "Genocider",
+      "required": 5800,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 349,
+      "target": "Blaze Napin",
+      "required": 350,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 350,
+      "target": "Schriker",
+      "required": 50,
+      "locations": [
+        "Kalima 7"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 351,
+      "target": "Death Spirit",
+      "required": 100,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 352,
+      "target": "Golden Lizard King",
+      "required": 2,
+      "locations": [
+        "Atlans - Golden Invasion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 353,
+      "target": "Scout (Hero)",
+      "required": 400,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 354,
+      "target": "Axe Warrior",
+      "required": 10,
+      "locations": [
+        "Castle Deep Event - Loren"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 355,
+      "target": "Werewolf (Hero)",
+      "required": 500,
+      "locations": [
+        "Crywolf"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless  x20"
+      },
+      "source": "official"
+    },
+    {
+      "id": 356,
+      "target": "Red Dragon",
+      "required": 6,
+      "locations": [
+        "Red Dragon Invasion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Soul  x20"
+      },
+      "source": "official"
+    },
+    {
+      "id": 357,
+      "target": "Blaze Knight",
+      "required": 360,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 358,
+      "target": "Dark Elf (Hero)",
+      "required": 3,
+      "locations": [
+        "Balgass Refuge"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 359,
+      "target": "Bioweapon ST-X15",
+      "required": 10,
+      "locations": [
+        "Kanturu Domination Event"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 360,
+      "target": "Death Angel",
+      "required": 300,
+      "locations": [
+        "Kalima 7"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 361,
+      "target": "Chicken",
+      "required": 3,
+      "locations": [
+        "Lorencia"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 362,
+      "target": "Twin Tale",
+      "required": 6000,
+      "locations": [
+        "Kanturu Core"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 363,
+      "target": "Maya's Left Hand",
+      "required": 1,
+      "locations": [
+        "Kanturu Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 364,
+      "target": "Persona",
+      "required": 6100,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 365,
+      "target": "Lizard Warrior",
+      "required": 15,
+      "locations": [
+        "Castle Deep Event - Loren"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 366,
+      "target": "Dreadfear",
+      "required": 6200,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 367,
+      "target": "Maya's Right Hand",
+      "required": 1,
+      "locations": [
+        "Kanturu Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 368,
+      "target": "Insectoid",
+      "required": 350,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 369,
+      "target": "Demonic Priest",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 370,
+      "target": "Arachnoid",
+      "required": 6300,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 371,
+      "target": "Fortress Spirit",
+      "required": 5,
+      "locations": [
+        "Lorencia Fortress Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Harmony  x20"
+      },
+      "source": "official"
+    },
+    {
+      "id": 372,
+      "target": "Ice Knight",
+      "required": 450,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Ancient Harmony"
+      },
+      "source": "official"
+    },
+    {
+      "id": 373,
+      "target": "White Rabbit",
+      "required": 10,
+      "locations": [
+        "White Rabbit Invasion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Harmony  x20"
+      },
+      "source": "official"
+    },
+    {
+      "id": 374,
+      "target": "Master Mage",
+      "required": 1,
+      "locations": [
+        "Hell Dungeon - die as a phono from Soul Reaper"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 375,
+      "target": "Ghost Warrior",
+      "required": 6500,
+      "locations": [
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 376,
+      "target": "Queen of the Damned",
+      "required": 1,
+      "locations": [
+        "Bless Arena",
+        "VIP Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 377,
+      "target": "Poison Knight",
+      "required": 370,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "20",
+        "stats": "80",
+        "zen": "160 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 378,
+      "target": "Chaos Castle Guard",
+      "required": 9,
+      "locations": [
+        "Any Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 379,
+      "target": "Nightmare",
+      "required": 1,
+      "locations": [
+        "Kanturu Event Boss"
+      ],
+      "rewards": {
+        "cash": "100",
+        "stats": "550",
+        "zen": "1000 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 380,
+      "target": "Mutant",
+      "required": 600,
+      "locations": [
+        "Tarkan"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 381,
+      "target": "Poison Spider",
+      "required": 25,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 382,
+      "target": "Shellchocker",
+      "required": 20,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 383,
+      "target": "Fortune Pouch",
+      "required": 6,
+      "locations": [
+        "Lorencia",
+        "Noria",
+        "Devias"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Life  x30"
+      },
+      "source": "official"
+    },
+    {
+      "id": 384,
+      "target": "Sapi-Shadow",
+      "required": 380,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 385,
+      "target": "Frog",
+      "required": 3,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Creation  x30"
+      },
+      "source": "official"
+    },
+    {
+      "id": 386,
+      "target": "Spirit Soldier",
+      "required": 950,
+      "locations": [
+        "Blood Castle 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Arcanum of Life"
+      },
+      "source": "official"
+    },
+    {
+      "id": 387,
+      "target": "Shadow Napin",
+      "required": 390,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Luck"
+      },
+      "source": "official"
+    },
+    {
+      "id": 388,
+      "target": "Shadow Master",
+      "required": 400,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 389,
+      "target": "Ice Devil",
+      "required": 7,
+      "locations": [
+        "Devias Fortress Event"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 390,
+      "target": "Vulture",
+      "required": 5,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Ancient Harmony"
+      },
+      "source": "official"
+    },
+    {
+      "id": 391,
+      "target": "Moth Queen",
+      "required": 6,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Bless  x30"
+      },
+      "source": "official"
+    },
+    {
+      "id": 392,
+      "target": "Twin Tale",
+      "required": 6600,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 393,
+      "target": "Behemoth",
+      "required": 7,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Chaos  x30"
+      },
+      "source": "official"
+    },
+    {
+      "id": 394,
+      "target": "Shrine Gargoyle",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Soul  x30"
+      },
+      "source": "official"
+    },
+    {
+      "id": 395,
+      "target": "Schriker",
+      "required": 60,
+      "locations": [
+        "Kalima 7"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 396,
+      "target": "Shrine Gremlin",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 397,
+      "target": "Gloomseeker",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 398,
+      "target": "Master Assassin",
+      "required": 1,
+      "locations": [
+        "Bless Arena"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Life  x10"
+      },
+      "source": "official"
+    },
+    {
+      "id": 399,
+      "target": "Chaosbrute",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 400,
+      "target": "Coolutin",
+      "required": 55,
+      "locations": [
+        "Raklion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Elite Healing Potion"
+      },
+      "source": "official"
+    },
+    {
+      "id": 401,
+      "target": "Poison Golem",
+      "required": 35,
+      "locations": [
+        "Castle Deep Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 402,
+      "target": "Spinarak",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 403,
+      "target": "Ice Walker",
+      "required": 50,
+      "locations": [
+        "Raklion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Tablet of Power"
+      },
+      "source": "official"
+    },
+    {
+      "id": 404,
+      "target": "Golemgeist",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 405,
+      "target": "Giant Mammoth",
+      "required": 45,
+      "locations": [
+        "Raklion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 406,
+      "target": "Condor Beast",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 407,
+      "target": "Ice Giant",
+      "required": 40,
+      "locations": [
+        "Raklion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Blue Ribbon Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 408,
+      "target": "Queen Bee",
+      "required": 40,
+      "locations": [
+        "Castle Deep Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Shard of Condor"
+      },
+      "source": "official"
+    },
+    {
+      "id": 409,
+      "target": "Iron Knight",
+      "required": 40,
+      "locations": [
+        "Raklion"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Green Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 410,
+      "target": "Persona",
+      "required": 6700,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 411,
+      "target": "Dark Coolutin",
+      "required": 35,
+      "locations": [
+        "Raklion"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 412,
+      "target": "Dark Mammoth",
+      "required": 30,
+      "locations": [
+        "Raklion"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 413,
+      "target": "Soldier",
+      "required": 5,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 414,
+      "target": "Dreadfear",
+      "required": 6800,
+      "locations": [
+        "Kanturu"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 415,
+      "target": "Bali",
+      "required": 5,
+      "locations": [
+        "Ruined Lorencia",
+        "Snowstorm Devias",
+        "Jungle Noria"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Violet Mistery Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 416,
+      "target": "Fire Golem",
+      "required": 40,
+      "locations": [
+        "Castle Deep Event"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Jewel of Luck"
+      },
+      "source": "official"
+    },
+    {
+      "id": 417,
+      "target": "Ghost Warrior",
+      "required": 7000,
+      "locations": [
+        "Bless Arena",
+        "Silent Grounds"
+      ],
+      "rewards": {
+        "cash": "25",
+        "stats": "85",
+        "zen": "170 kk Zen",
+        "exp": "Not listed",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    },
+    {
+      "id": 418,
+      "target": "Chaos Castle Guard",
+      "required": 10,
+      "locations": [
+        "Chaos Castle"
+      ],
+      "rewards": {
+        "cash": "0",
+        "stats": "0",
+        "zen": "Not listed",
+        "exp": "Not listed",
+        "drops": "Pink Chocolate Box"
+      },
+      "source": "official"
+    },
+    {
+      "id": 419,
+      "target": "Medusa",
+      "required": 1,
+      "locations": [
+        "Swamp of Peace"
+      ],
+      "rewards": {
+        "cash": "150",
+        "stats": "600",
+        "zen": "1050 kk Zen",
+        "exp": "Level-up reward (amount not published)",
+        "drops": "Not listed"
+      },
+      "source": "official"
+    }
+  ]
+}

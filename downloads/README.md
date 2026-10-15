@@ -1,6 +1,8 @@
 # MuTimer downloads
 
-**Latest: 0.13.8 — built-in packet capture, named kill/death logs, server HP/SD damage and Lucky Top 3 tracking.** [Windows ZIP](MuTimer-0.13.8-windows-x64.zip) · [source ZIP](MuTimer-0.13.8-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. Packet reading uses the installed Npcap driver; no Wireshark window or separate recorder is required. See [setup](../docs/packet-kill-tracking.md) and [damage evidence and limits](../docs/server-damage-death-log.md). Saved-capture and offline checks pass; integrated live gameplay validation remains pending.
+**Latest: 0.13.9 — live quest tracker and overlay, with the official 419-quest catalogue.** [Windows ZIP](MuTimer-0.13.9-windows-x64.zip) · [source ZIP](MuTimer-0.13.9-source.zip) · [checksums](SHA256SUMS.txt). Quit the older app from its tray, extract the entire Windows ZIP into a new folder, and open MuTimer.exe. Connect your client in Settings, open Quests and enable Show quest overlay. Quest progress reads explicit game system messages and requires no packet capture. Rewards, locations, next quest, kills/minute and ETA are included; progress is saved per character and realm. The reader was tested locally on a running client, including a quest transition. See [setup and validation](../docs/quest-tracker.md).
+
+Existing combat logging, packet capture and Lucky Top 3 features are retained. Packet capture remains separately opt-in and uses the installed Npcap driver. See [packet setup](../docs/packet-kill-tracking.md), [damage evidence and limits](../docs/server-damage-death-log.md), and [offline lottery/crafting research](../docs/lottery-mix-rng-investigation.md).
 
 **0.13.1 packages:** [Windows ZIP](MuTimer-0.13.1-windows-x64.zip) · [source ZIP](MuTimer-0.13.1-source.zip). This version can stop observing when the game exposes duplicate object keys; use 0.13.2 instead.
 
@@ -16,7 +18,7 @@ Sign in to GitHub with access to this private repository. Open one of the ZIP li
 
 Existing valid timers load automatically. If storage is blocked, Settings shows the actual reason. Try **Use saved backup** first. **Archive files and start fresh** creates an empty active state after copying both original state files into a Recovery folder; it resets active timers and favorites while keeping their original files. See [storage recovery](../docs/storage-recovery.md).
 
-Once storage is ready, start Bless normally, refresh the client list, select Main.exe and click Start watching. The watcher uses the exact supplied executable build. Native Windows/Bless behavior remains untested; polling and client coverage limit detection. See [connection instructions](../docs/automatic-detection.md).
+Once storage is ready, start Bless normally, refresh the client list, select Main.exe and click Start watching. The watcher uses verified client profiles; polling and client coverage limit detection. See [connection instructions](../docs/automatic-detection.md) and the feature-specific validation notes above.
 
 Events has six configurable schedules. The connected client supplies class/level, XP counters and matching public gold announcements. Magic Treasure has a published map rotation; King of the Ring's next map is undocumented; Chaos Castle floors are assigned by the server. See [Events and XP](../docs/events-and-xp.md) for exact source limits, entry estimates and sound configuration. The storage fixes from 0.4.1 are retained.
 

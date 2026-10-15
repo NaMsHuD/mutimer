@@ -46,6 +46,9 @@ public sealed class TimerWindow : Window
     private MediaPlayer? compressedSound;
     private long soundGeneration;
     private XpOverlay? xpOverlay, dpsOverlay;
+    private QuestOverlay? questOverlay;
+    private QuestSourceWindow? questSource;
+    private int questReading;
     private CharacterCompanion? character;
     private readonly DesktopPopupManager popups;
     private readonly DeathPopupManager deathPopups;
@@ -70,7 +73,7 @@ public sealed class TimerWindow : Window
     private bool luckyPolling;
     public TimerWindow()
     {
-        Title = "MuTimer 0.13.8 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
+        Title = "MuTimer 0.13.9 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         web.DefaultBackgroundColor=System.Drawing.Color.FromArgb(12,9,20);
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanResize;Background=new SolidColorBrush(Color.FromRgb(12,9,20));
@@ -92,13 +95,13 @@ public sealed class TimerWindow : Window
         poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); _=PollLucky(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { packetFeed.Dispose();clientCancellation?.Cancel(); poll.Stop();luckyLeaderboard.Dispose();luckySource?.DisposeWindow();Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplaysChanged; character?.DisposeWindow();popups.Dispose();deathPopups.Dispose();shortcuts.Dispose(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { packetFeed.Dispose();clientCancellation?.Cancel(); poll.Stop();luckyLeaderboard.Dispose();luckySource?.DisposeWindow();questSource?.DisposeWindow();questOverlay?.DisposeOverlay();Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplaysChanged; character?.DisposeWindow();popups.Dispose();deathPopups.Dispose();shortcuts.Dispose(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private void CreateWindowFrame()
     {
         var root=new Grid();root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(32)});root.RowDefinitions.Add(new RowDefinition());
         var bar=new Grid{Background=new SolidColorBrush(Color.FromRgb(19,15,31))};bar.ColumnDefinitions.Add(new ColumnDefinition());bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});bar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.13.8",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
+        var brand=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(12,0,16,0),VerticalAlignment=VerticalAlignment.Center};brand.Children.Add(new System.Windows.Controls.Image{Source=Icon,Width=16,Height=16,Margin=new Thickness(0,0,8,0)});brand.Children.Add(new TextBlock{Text="MuTimer 0.13.9",Foreground=new SolidColorBrush(Color.FromRgb(227,216,255)),FontSize=12});bar.Children.Add(brand);
         Grid.SetColumn(captionServer,1);captionServer.Margin=new Thickness(0,0,12,0);bar.Children.Add(captionServer);
         var controls=new StackPanel{Orientation=Orientation.Horizontal};Grid.SetColumn(controls,2);bar.Children.Add(controls);
         Button Control(string label,string hint,Action action){var button=new Button{Content=label,ToolTip=hint,Width=42,Height=32,Foreground=new SolidColorBrush(Color.FromRgb(205,191,235)),Background=Brushes.Transparent,BorderThickness=new Thickness(0),FontSize=14,Focusable=false};button.Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse("<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border x:Name='frame' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='frame' Property='Background' Value='#352347'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='frame' Property='Background' Value='#4E306B'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");WindowChrome.SetIsHitTestVisibleInChrome(button,true);button.Click+=(_,_)=>action();controls.Children.Add(button);return button;}
@@ -174,6 +177,9 @@ public sealed class TimerWindow : Window
                 case "setTopmost": Topmost = message.GetProperty("enabled").GetBoolean(); break;
                 case "setCompact": Width = message.GetProperty("enabled").GetBoolean() ? 820 : 1080; Height = message.GetProperty("enabled").GetBoolean() ? 620 : 760; break;
                 case "refreshClients": Send(new { type = "clientList", clients = await Task.Run(BlessProcessClient.Discover) }); break;
+                case "showQuestSource":questSource??=new QuestSourceWindow(this,Path.Combine(folder,"QuestBrowser"),Send);questSource.Show();questSource.Activate();questSource.Refresh();break;
+                case "questOverlayMetrics":if(questOverlay?.IsVisible==true)questOverlay.Update(message.GetProperty("payload"));break;
+                case "resetQuestOverlay":questOverlay?.RestorePosition(SystemParameters.WorkArea.Right-370,SystemParameters.WorkArea.Top+160);break;
                 case "refreshLucky":await PollLucky(true);break;
                 case "showLuckySource":luckySource??=new LuckyLeaderboardWindow(this,Path.Combine(folder,"LuckyBrowser"),Send);luckySource.Show();luckySource.Activate();break;
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
@@ -265,7 +271,7 @@ public sealed class TimerWindow : Window
                 if(data.GetProperty("type").GetString()=="playerObservation"){latestPlayerObservationAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();latestPlayerObservation=!data.GetProperty("world_active").GetBoolean()||data.GetProperty("player").ValueKind==JsonValueKind.Null?null:data.GetProperty("player").Clone();character?.UpdatePlayer(latestPlayerObservation);}
                 Send(data);
             }));
-            using var client = new BlessProcessClient(Publish,()=>Volatile.Read(ref combatTarget),packetContext:packetFeed.Context);
+            using var client = new BlessProcessClient(Publish,()=>Volatile.Read(ref combatTarget),packetContext:packetFeed.Context,questEnabled:()=>Volatile.Read(ref questReading)!=0);
             try { await client.RunAsync(pid, cancellation); }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
             catch (Exception error) { Publish(new { type = "clientStatus", status = "disconnected", message = "Observation stopped: " + error.Message }); }
@@ -282,7 +288,7 @@ public sealed class TimerWindow : Window
         File.WriteAllBytes(dialog.FileName, payload.ValueKind == JsonValueKind.Null ? File.ReadAllBytes(original) : JsonSerializer.SerializeToUtf8Bytes(payload));
     }
     private static string ServerSuffix(JsonElement timer)=>timer.TryGetProperty("server",out var server)?server.GetString() switch {"main"=>" (Main)","sub1"=>" (Sub1)","sub2"=>" (Sub2)",_=>" (Unassigned)"}:" (Unassigned)";
-    private void DisplaysChanged(object? sender,EventArgs args)=>Dispatcher.BeginInvoke(new Action(()=>{if(quitting)return;Send(new{type="displayInfo",monitors=DesktopWindows.Displays()});popups.RefreshPlacement();character?.RefreshPlacement();dpsOverlay?.RestorePosition(dpsOverlay.Left,dpsOverlay.Top);xpOverlay?.RestorePosition(xpOverlay.Left,xpOverlay.Top);}));
+    private void DisplaysChanged(object? sender,EventArgs args)=>Dispatcher.BeginInvoke(new Action(()=>{if(quitting)return;Send(new{type="displayInfo",monitors=DesktopWindows.Displays()});popups.RefreshPlacement();questOverlay?.RestorePosition(questOverlay.Left,questOverlay.Top);character?.RefreshPlacement();dpsOverlay?.RestorePosition(dpsOverlay.Left,dpsOverlay.Top);xpOverlay?.RestorePosition(xpOverlay.Left,xpOverlay.Top);}));
     private void ToggleDpsOverlay()
     {
         if(latest is null||!session.Ready||session.Blocked)return;
@@ -352,6 +358,7 @@ public sealed class TimerWindow : Window
     {
         if (latest is null || !session.Ready || session.Blocked) return;
         var settings = latest.Value.GetProperty("settings");
+        ConfigureQuestOverlay();
         foreach (bool dps in new[] { false, true })
         {
             string prefix = dps ? "dpsOverlay" : "xpOverlay", xKey = dps ? "dpsOverlayX" : "overlayX", yKey = dps ? "dpsOverlayY" : "overlayY";
@@ -375,6 +382,16 @@ public sealed class TimerWindow : Window
             catch (Exception error) { overlay?.Hide(); Send(new { type = "operationError", message = (dps ? "DPS" : "XP") + " overlay unavailable: " + error.Message }); }
         }
         return;
+    }
+    private void ConfigureQuestOverlay()
+    {
+        if(latest is null)return;
+        if(!latest.Value.TryGetProperty("quests",out var quests)){Volatile.Write(ref questReading,0);questOverlay?.Hide();return;}
+        Volatile.Write(ref questReading,quests.TryGetProperty("automatic",out var automatic)&&automatic.ValueKind==JsonValueKind.True?1:0);
+        if(!quests.TryGetProperty("overlay",out var config)||!config.TryGetProperty("enabled",out var enabled)||enabled.ValueKind!=JsonValueKind.True){questOverlay?.Hide();return;}
+        if(questOverlay is null){questOverlay=new QuestOverlay(()=>Send(new{type="questOverlayHidden"}),(x,y)=>Send(new{type="questOverlayMoved",x,y}));if(config.TryGetProperty("x",out var x)&&x.ValueKind==JsonValueKind.Number&&config.TryGetProperty("y",out var y)&&y.ValueKind==JsonValueKind.Number&&x.TryGetDouble(out double px)&&y.TryGetDouble(out double py)&&double.IsFinite(px)&&double.IsFinite(py))questOverlay.RestorePosition(px,py);}
+        questOverlay.Configure(config.TryGetProperty("locked",out var locked)&&locked.ValueKind==JsonValueKind.True,config.TryGetProperty("opacity",out var opacity)&&opacity.TryGetDouble(out double alpha)&&double.IsFinite(alpha)?alpha:.9);
+        if(!questOverlay.IsVisible)questOverlay.Show();
     }
     private void ConfigureMute()
     {

@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MU Timer · Asgard</title>
-  <link rel="stylesheet" href="app.css?v=0.13.8"><link rel="stylesheet" href="premium.css?v=0.13.8">
+  <link rel="stylesheet" href="app.css?v=0.13.9"><link rel="stylesheet" href="premium.css?v=0.13.9">
 </head>
 <body>
   <div class="app" id="app">
     <aside class="sidebar" aria-label="Application navigation">
-      <div class="brand"><span class="brand-mark"><img src="app-icon.png" alt="MuTimer clock monogram" width="36" height="36"></span><div class="brand-text"><div class="brand-name">MU TIMER</div><div class="brand-sub">ASGARD · <span id="app-version">0.13.8</span></div></div></div>
+      <div class="brand"><span class="brand-mark"><img src="app-icon.png" alt="MuTimer clock monogram" width="36" height="36"></span><div class="brand-text"><div class="brand-name">MU TIMER</div><div class="brand-sub">ASGARD · <span id="app-version">0.13.9</span></div></div></div>
       <div id="app-server" class="server-chip" role="status">Not connected</div>
       <nav class="nav" aria-label="Main">
         <button class="nav-button active" data-page="timers" aria-current="page" title="Mobs"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><span>Mobs</span><span class="nav-counter" id="nav-count">81</span></button>
         <button class="nav-button" data-page="events" title="Events"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16m-11 5 2 2 4-4"/></svg><span>Events</span><span class="nav-counter">6</span></button>
+        <button class="nav-button" data-page="quests" title="Quests"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h12v16H4V4h4m0-2h8v4H8zM8 11l2 2 4-4M8 17h8"/></svg><span>Quests</span></button>
         <button class="nav-button" data-page="xp" title="XP / hour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h16M5 16l5-5 4 2 6-9M16 4h4v4"/></svg><span>XP / hour</span></button>
         <button class="nav-button" data-page="combat" title="Target DPS"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 4 15 15m-5-1 4-4M7 3l3 5-2 2-5-3m2 10 3-3m8-9 3-3"/></svg><span>Target DPS</span></button>
         <button class="nav-button" data-page="build" title="Stat comparison"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7M1 10h6m2-6h6m2 9h6"/></svg><span>Stats / builds</span></button>
@@ -45,6 +46,19 @@
         <div class="rules-footnote"><p>Intervals follow your supplied list. “~” stays approximate; Condor Beast uses the supplied 3–7 h window. Asteroth’s daily time is not specified. Timer expiry does not confirm a spawn.</p></div>
 </section>
 
+      <section id="quests-page" aria-labelledby="quests-heading" hidden>
+        <div class="page-heading"><div><div class="eyebrow">YOUR NEXT OBJECTIVE</div><h1 id="quests-heading">Quest tracker</h1><p class="subtitle">Live quest credit, rewards, and the next place to hunt.</p></div><button class="button" id="quest-open-source">Refresh from Bless</button></div>
+        <div class="quest-toolbar"><strong id="quest-profile" data-no-i18n>Manual tracker</strong><label>Current quest<select id="quest-current" aria-label="Current quest"></select></label><label class="inline-check"><input type="checkbox" id="quest-auto">Read game progress messages</label></div>
+        <p id="quest-status" role="status" class="setting-description"></p>
+        <div class="quest-cards">
+          <article class="quest-card"><div class="eyebrow" id="quest-heading-number">Current quest</div><h2 id="quest-target-name" data-no-i18n></h2><strong id="quest-progress-count" class="quest-count" data-no-i18n></strong><progress id="quest-progress-bar" max="100" value="0" aria-label="Quest completion"></progress><p id="quest-progress-source" class="setting-description"></p><p id="quest-location" data-no-i18n></p><div class="quest-metrics"><div><span>Kills / minute · last 5 min</span><strong id="quest-rate" data-no-i18n>—</strong></div><div><span>Estimated time remaining</span><strong id="quest-eta">Waiting for a measured kill rate</strong></div></div><div class="quest-rewards" id="quest-rewards"></div><form id="quest-correction" class="quest-correction"><label>Confirmed kills<input id="quest-correct-count" type="number" min="0" max="1000000" step="1" placeholder="Counter shown in game"></label><button id="quest-correct" class="button small" type="submit">Correct counter</button></form></article>
+          <article class="quest-card"><div class="eyebrow">UP NEXT</div><h2 id="quest-next-title" data-no-i18n></h2><p id="quest-next-details" data-no-i18n></p><div id="quest-next-rewards" class="quest-rewards"></div><button class="button small" id="quest-next-select">Track next quest</button><p class="setting-description">A full counter means ready to turn in. MuTimer does not accept quests or claim rewards for you.</p></article>
+        </div>
+        <div class="quest-toolbar quest-overlay-controls"><label class="inline-check"><input id="quest-overlay" type="checkbox">Show quest overlay</label><label class="inline-check"><input id="quest-lock" type="checkbox">Lock / click through</label><label>Opacity<input id="quest-opacity" type="range" min="0.5" max="1" step="0.05" value="0.9"></label><button id="quest-reset-position" class="button ghost small">Reset overlay position</button></div>
+        <p id="quest-observed" class="setting-description"></p><p class="setting-description">Rate and ETA use increases in explicit quest counters, after at least 10 seconds and 2 credited kills. They reset after a disconnect, tracking gap, correction, or quest change. Items / drops below are quest rewards; level-up quantities are not published.</p>
+        <div class="section-heading"><h2>Quest encyclopedia</h2><label class="search"><input id="quest-search" type="search" placeholder="Quest number, monster, location or reward" aria-label="Search quests"></label><span id="quest-table-count"></span></div><p id="quest-source-status" class="setting-description"></p>
+        <div class="quest-table-wrap"><table class="quest-table"><thead><tr><th>Quest</th><th>Monster / location</th><th>Killed / needed</th><th>Cash Points</th><th>Zen</th><th>EXP / levels</th><th>Stats</th><th>Items / drops</th></tr></thead><tbody id="quest-table-body"></tbody></table></div>
+      </section>
       <section id="events-page" class="events-panel" aria-labelledby="events-heading" hidden>
         <div class="page-heading"><div><div class="eyebrow">THE NEXT THING TO PLAY</div><h1 id="events-heading">Events</h1><p class="subtitle">Published schedule in Europe/Riga. Client announcements confirm what is happening.</p></div><span class="demo-chip" id="event-clock"></span></div>
         <div class="event-profile"><div><strong id="event-character">Connect the game to read your class and level</strong><p id="event-profile-note">Blood Castle and Devil Square use observed character data. Chaos Castle floors are assigned by the server.</p></div><label class="location-select-label">Heads-up<select id="event-lead"><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label></div>
@@ -151,19 +165,22 @@
   <script id="boss-catalogue" type="application/json">{{CATALOGUE}}</script>
   <script id="event-catalogue" type="application/json">{{EVENTS}}</script>
   <script id="class-formulas" type="application/json">{{CLASSES}}</script>
-<script src="i18n.js?v=0.13.8" defer></script>
-<script src="client-observer.js?v=0.13.8" defer></script>
-<script src="event-logic.js?v=0.13.8" defer></script>
-<script src="xp-tracker.js?v=0.13.8" defer></script>
-<script src="build-advisor.js?v=0.13.8" defer></script>
-<script src="dps-tracker.js?v=0.13.8" defer></script>
-<script src="premium-model.js?v=0.13.8" defer></script>
-<script src="lucky-model.js?v=0.13.8" defer></script>
-<script src="app.js?v=0.13.8" defer></script>
-<script src="lucky-ui.js?v=0.13.8" defer></script>
-<script src="combat-ui.js?v=0.13.8" defer></script>
-<script src="ui-effects.js?v=0.13.8" defer></script>
-<script src="premium-ui.js?v=0.13.8" defer></script>
-<script src="death-log.js?v=0.13.8" defer></script>
+<script src="i18n.js?v=0.13.9" defer></script>
+<script src="client-observer.js?v=0.13.9" defer></script>
+<script src="event-logic.js?v=0.13.9" defer></script>
+<script src="xp-tracker.js?v=0.13.9" defer></script>
+<script src="build-advisor.js?v=0.13.9" defer></script>
+<script src="dps-tracker.js?v=0.13.9" defer></script>
+<script src="premium-model.js?v=0.13.9" defer></script>
+<script src="lucky-model.js?v=0.13.9" defer></script>
+<script id="quest-catalogue" type="application/json">{{QUESTS}}</script>
+<script src="quest-model.js?v=0.13.9" defer></script>
+<script src="app.js?v=0.13.9" defer></script>
+<script src="quest-ui.js?v=0.13.9" defer></script>
+<script src="lucky-ui.js?v=0.13.9" defer></script>
+<script src="combat-ui.js?v=0.13.9" defer></script>
+<script src="ui-effects.js?v=0.13.9" defer></script>
+<script src="premium-ui.js?v=0.13.9" defer></script>
+<script src="death-log.js?v=0.13.9" defer></script>
 </body>
 </html>

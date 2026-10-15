@@ -1,6 +1,12 @@
 'use strict';
 (()=>{
  const dictionary={
+  "Quests":"Квесты", "Quest tracker":"Трекер квестов", "YOUR NEXT OBJECTIVE":"ВАША СЛЕДУЮЩАЯ ЦЕЛЬ", "Live quest credit, rewards, and the next place to hunt.":"Прогресс квеста, награды и следующее место охоты.",
+  "Refresh from Bless":"Обновить с Bless", "Current quest":"Текущий квест", "Read game progress messages":"Читать сообщения о прогрессе", "Waiting for a quest":"Ожидание квеста", "UP NEXT":"ДАЛЕЕ", "CURRENT QUEST":"ТЕКУЩИЙ КВЕСТ",
+  "Kills / minute · last 5 min":"Убийств / мин · последние 5 мин", "Estimated time remaining":"Осталось примерно", "Waiting for a measured kill rate":"Ожидание измерения темпа", "Cash Points":"Cash Points", "EXP / levels":"Опыт / уровни", "Stat points":"Очки характеристик", "Items / drops":"Предметы / добыча",
+  "Confirmed kills":"Подтверждённые убийства", "Counter shown in game":"Счётчик в игре", "Correct counter":"Исправить счётчик", "Track next quest":"Отслеживать следующий квест", "Ready to turn in":"Можно сдать квест",
+  "Show quest overlay":"Показать оверлей квеста", "Reset overlay position":"Сбросить положение оверлея", "Quest encyclopedia":"Энциклопедия квестов", "Quest number, monster, location or reward":"Номер квеста, монстр, локация или награда", "Search quests":"Поиск квестов", "Monster / location":"Монстр / локация", "Killed / needed":"Убито / требуется", "Not listed":"Не указано",
+  "A full counter means ready to turn in. MuTimer does not accept quests or claim rewards for you.":"Полный счётчик означает, что квест можно сдать. MuTimer не принимает квесты и не получает награды за вас.",
   "Kills and deaths":"Убийства и смерти",
   "Save kill and death history":"Сохранять историю убийств и смертей",
   "Read game packets in MuTimer":"Читать игровые пакеты в MuTimer",

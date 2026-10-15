@@ -58,6 +58,8 @@ public sealed class BlessProcessClient : IDisposable
     private readonly byte[] first = new byte[BlessClientProfile.TableSize], second = new byte[BlessClientProfile.TableSize];
     private readonly Dictionary<int, string> mapNames = new();
     private readonly PublicNoticeTracker noticeTracker = new();
+    private readonly QuestMessageObserver questMessages = new();
+    private readonly Func<bool> questEnabled;
     private readonly CombatPointTracker combatTracker = new();
     private readonly Func<int> combatSelection;
     private readonly HeroDeathObserver heroDeaths=new();
@@ -70,7 +72,7 @@ public sealed class BlessProcessClient : IDisposable
     private readonly bool rememberInstallation;
     private Dictionary<int,DamagePoint> diagnosticPoints=new();
     private string? diagnosticSession;
-    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null, Action<object>? diagnosticPublish = null, bool rememberInstallation = true, Action<PacketWorldContext>? packetContext = null) { this.publish = publish; this.combatSelection = combatSelection ?? (() => -2); this.diagnosticPublish=diagnosticPublish;this.rememberInstallation=rememberInstallation;this.packetContext=packetContext; }
+    public BlessProcessClient(Action<object> publish, Func<int>? combatSelection = null, Action<object>? diagnosticPublish = null, bool rememberInstallation = true, Action<PacketWorldContext>? packetContext = null, Func<bool>? questEnabled = null) { this.questEnabled=questEnabled??(()=>false); this.publish = publish; this.combatSelection = combatSelection ?? (() => -2); this.diagnosticPublish=diagnosticPublish;this.rememberInstallation=rememberInstallation;this.packetContext=packetContext; }
 
     public static object[] Discover()
     {
@@ -272,6 +274,21 @@ public sealed class BlessProcessClient : IDisposable
             if(hits.Count>0)publish(new {type="targetDamage",session=combatSession,target_id=-2,target_type=-2,at=observedAt,samples=hits.Select(hit=>new {damage=hit.Damage,kind=hit.Kind,double_visual=hit.DoubleVisual,compact=hit.Compact,mob_id=hit.TargetId,mob_type=hit.TargetType,mob_name=hit.TargetName})});
             if (tick - lastPlayerPublish >= 1000)
             {
+                string? questCharacter = renderOffset < 0 ? null : BlessMemoryParser.HeroNickname(first,second,renderOffset);
+                if(questEnabled() && session != 0 && !string.IsNullOrWhiteSpace(questCharacter))
+                {
+                    try
+                    {
+                        var questFacts = questMessages.Observe(session.ToString("X16") + ":" + questCharacter, Read);
+                        if(globals!=ReadGlobals() || questCharacter!=BlessMemoryParser.AsciiName(Read(checked(globals.Hero+(uint)BlessClientProfile.Name),11)))
+                            throw new InvalidDataException("Character context changed while reading quest messages.");
+                        publish(new {type="questObserverStatus",status=BlessClientProfile.Current==BlessClientProfile.OctoberUpdate?"ready":"unsupported",at=observedAt});
+                        foreach(var quest in questFacts.GroupBy(q=>(q.Kind,q.Target,q.Required)).Select(group=>group.Last())) publish(new {type="questProgress",character_name=questCharacter,realm=selectedServer?.Realm,kind=quest.Kind,target=quest.Target,completed=quest.Completed,required=quest.Required,map_name=mapName,at=observedAt});
+                    }
+                    catch(Exception error) when(error is Win32Exception or InvalidDataException or OverflowException)
+                    {questMessages.Reset();publish(new {type="questObserverStatus",status="unavailable",message=error.Message,at=observedAt});}
+                }
+                else questMessages.Reset();
                 publish(new { type = "playerObservation", character_name=renderOffset<0?null:BlessMemoryParser.HeroNickname(first,second,renderOffset), player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, render_model=rendered?.Wire(), level = player.Level, xp = player.Experience,
                     next_xp = player.NextExperience, session = session.ToString("X16"), equipment=equipment?.Wire(),equipment_error=equipmentError,active_buffs=activeBuffs?.Order().ToArray(),bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values,active=activeBuffs is not null&&ActiveBuffParser.SourceIds.TryGetValue(source.Id,out int buffId)&&activeBuffs.Contains(buffId),active_verified=activeBuffs is not null}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=activeBuffs is not null }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,hp=stats.Hp,max_hp=stats.MaxHp,sd=stats.Sd,max_sd=stats.MaxSd,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, player_error=playerError, world_active = session != 0, server=selectedServer?.Wire(),map = globals.Map, map_name = mapName, at = observedAt });
                 lastPlayerPublish = tick;

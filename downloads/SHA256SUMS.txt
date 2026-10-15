@@ -40,3 +40,5 @@ ce513420be518b59790419e28fb4fd72a245f2bad1095dbf6237b992412aba00  MuTimer-0.13.5
 4ee2c36fbb7ca50e7dd119408e8b677d675b2a8a96358ab4b41b7b7d8b5c3e19  MuTimer-0.13.5-source.zip
 0aa042060c914e26314bc1b9908fabc6222b6c468fd6452364d9b1ae4687e5fa  MuTimer-0.13.8-windows-x64.zip
 f93b12e479d705eb701639a1afdedabefafb5fac1d90d6e9da400f51974badfc  MuTimer-0.13.8-source.zip
+733318214e350cf7cb7a2e670714dbb9d3aea15fe575ff7415b0aaef2e410413  MuTimer-0.13.9-windows-x64.zip
+d0a17749db6f5f6da8f8bb7dcfd5317d5b56ced2ce0ff8d1a845a75e96dcfb3c  MuTimer-0.13.9-source.zip

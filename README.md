@@ -2,7 +2,9 @@
 
 Windows 11 desktop boss timers, grouped by spawn location. The configured list contains **29 boss types, 81 location entries and 23 locations**.
 
-**0.13.8 working build:** the death log now keeps exact server HP/SD damage separately from observed resource changes and floating numbers, with the latest received hit, captured five-second totals and death skill ID. Fresh identity-matched client data can fill attacker class family and observed distance. Source-bearing skill-message cadence is labeled separately from the actual attack-speed stat; unavailable stats are not guessed. See [damage logging and validation](docs/server-damage-death-log.md).
+**0.13.9 working build:** adds a separate quest tracker with the official 419-quest catalogue, live credited kill counters, rewards, location hints, next quest, kills/minute, ETA and a native quest overlay. Progress is stored per realm and character. The new system-message reader passed a local read-only test (644 to 665 / 700, zero read errors); no packet capture is needed. See [setup and verification](docs/quest-tracker.md).
+
+**0.13.8:** the death log now keeps exact server HP/SD damage separately from observed resource changes and floating numbers, with the latest received hit, captured five-second totals and death skill ID. Fresh identity-matched client data can fill attacker class family and observed distance. Source-bearing skill-message cadence is labeled separately from the actual attack-speed stat; unavailable stats are not guessed. See [damage logging and validation](docs/server-damage-death-log.md).
 
 **0.13.7:** opt-in packet capture and C3/C4 decoding run inside MuTimer using the installed Npcap driver, with no external capture application. Combat records named self deaths and confirmed outgoing player kills, merges duplicate memory observations, and offers optional popups/sound. Unknown identities stay Unknown. Full saved-capture replay passes; live gameplay testing is deferred until after the user's event. See [setup, evidence and limits](docs/packet-kill-tracking.md).
 
@@ -10,7 +12,9 @@ Windows 11 desktop boss timers, grouped by spawn location. The configured list c
 
 **0.13.5 working build:** Saves observed self-deaths with HP/SD and recent damage observations, with a manual PvP confirmation action. Unknown killer, damage given, exact final hit, and defense are explicitly left unknown. Character appearance refreshes now keep the previous model visible until the replacement is ready. See [0.13.5 changes and limits](docs/client-0.13.5.md).
 
-[Download MuTimer 0.13.8 for Windows](downloads/MuTimer-0.13.8-windows-x64.zip) · [Source ZIP](downloads/MuTimer-0.13.8-source.zip) · [SHA-256 checksums](downloads/SHA256SUMS.txt)
+[Download MuTimer 0.13.9 for Windows](downloads/MuTimer-0.13.9-windows-x64.zip) · [Source ZIP](downloads/MuTimer-0.13.9-source.zip) · [SHA-256 checksums](downloads/SHA256SUMS.txt)
+
+Offline lottery, crafting-rate and RNG findings are documented in [the research report](docs/lottery-mix-rng-investigation.md). The research tools inspect local files and saved captures; no server-side odds modification is implemented.
 
 **0.13.0 supplied-client review (historical):** read received class and visible gear, matched original client models and observed animation frames, added shared nearby-player limits and collapsible Enemy Info/notifications, and implemented persistent confirmed-event death history with a floating detail window. Actual inventory collection, exact appearance and native Windows behavior remain unverified. Automatic PvP death classification and unavailable enemy build statistics are unsupported. Read the [client guide](docs/client-0.13.0.md) and [delivery evidence](docs/delivery-0.13.0.md) for the review build.
 

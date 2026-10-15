@@ -13,5 +13,8 @@ data['migration_records'] = json.loads((root / 'data/previous-catalogue.json').r
 template = (web / 'index.template.html').read_text(encoding='utf-8')
 events = json.loads((root / 'data/event-catalogue.json').read_text(encoding='utf-8'))
 classes = json.loads((root / 'data/class-formulas.json').read_text(encoding='utf-8'))
-(web / 'index.html').write_text(template.replace('{{CATALOGUE}}', json.dumps(data, ensure_ascii=False, separators=(',', ':'))).replace('{{EVENTS}}', json.dumps(events, ensure_ascii=False, separators=(',', ':'))).replace('{{CLASSES}}',json.dumps(classes,separators=(',',':'))), encoding='utf-8')
-print('Updated embedded catalogue.')
+quests = json.loads((root / 'data/quest-catalogue.json').read_text(encoding='utf-8'))
+for key, value in {'CATALOGUE': data, 'EVENTS': events, 'CLASSES': classes, 'QUESTS': quests}.items():
+    template = template.replace('{{' + key + '}}', json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
+(web / 'index.html').write_text(template, encoding='utf-8')
+print('Updated embedded catalogues.')

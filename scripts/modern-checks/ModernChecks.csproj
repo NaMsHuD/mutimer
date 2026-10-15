@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
-  <ItemGroup><Compile Include="../../src/MuTimer.Desktop/*.cs" Exclude="../../src/MuTimer.Desktop/Program.cs;../../src/MuTimer.Desktop/DesktopCompanions.cs;../../src/MuTimer.Desktop/LuckyLeaderboardWindow.cs;../../src/MuTimer.Desktop/GlobalShortcuts.cs;../../src/MuTimer.Desktop/XpOverlay.cs;../../src/MuTimer.Desktop/MapOverlay.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/MuTimer.Desktop/*.cs" Exclude="../../src/MuTimer.Desktop/Program.cs;../../src/MuTimer.Desktop/DesktopCompanions.cs;../../src/MuTimer.Desktop/LuckyLeaderboardWindow.cs;../../src/MuTimer.Desktop/GlobalShortcuts.cs;../../src/MuTimer.Desktop/XpOverlay.cs;../../src/MuTimer.Desktop/MapOverlay.cs;../../src/MuTimer.Desktop/QuestOverlay.cs;../../src/MuTimer.Desktop/QuestSourceWindow.cs" /></ItemGroup>
 </Project>
