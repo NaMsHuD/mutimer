@@ -121,8 +121,9 @@ BinaryPrimitives.WriteUInt32LittleEndian(buffNode,root);bool cycleRejected=false
 var serverMemory=new Dictionary<uint,byte[]>();int group=4;var groupBytes=new byte[4];BinaryPrimitives.WriteInt32LittleEndian(groupBytes,group);serverMemory[ServerParser.SelectedGroup]=groupBytes;var indexBytes=new byte[4];BinaryPrimitives.WriteInt32LittleEndian(indexBytes,1);serverMemory[ServerParser.SelectedIndex]=indexBytes;var realmBytes=new byte[32];Encoding.ASCII.GetBytes("Asgard").CopyTo(realmBytes,0);serverMemory[ServerParser.Names+(uint)(group*0x21e)]=realmBytes;
 byte[] ServerRead(uint address,int size)=>serverMemory[address].AsSpan(0,size).ToArray();
 Check(ServerParser.Read(ServerRead) is {Key:"main",Label:"Main",Realm:"Asgard"},"exact selected realm and one-based index identify Asgard Main");
-BinaryPrimitives.WriteInt32LittleEndian(indexBytes,2);Check(ServerParser.Read(ServerRead)?.Key=="sub1","selected second server stays separate as Sub1");
-BinaryPrimitives.WriteInt32LittleEndian(indexBytes,3);Check(ServerParser.Read(ServerRead)?.Key=="sub2","selected third server stays separate as Sub2");
+BinaryPrimitives.WriteInt32LittleEndian(indexBytes,12);Check(ServerParser.Read(ServerRead) is {Key:"sub1",Label:"Sub12"},"client slot 12 maps to the persistent Sub1 scope and displays Sub12");
+BinaryPrimitives.WriteInt32LittleEndian(indexBytes,13);Check(ServerParser.Read(ServerRead) is {Key:"sub2",Label:"Sub13"},"client slot 13 maps to the persistent Sub2 scope and displays Sub13");
+BinaryPrimitives.WriteInt32LittleEndian(indexBytes,2);Check(ServerParser.Read(ServerRead)?.Key is null,"unused slot 2 is not mislabeled as an Asgard subserver");
 realmBytes.AsSpan().Clear();Encoding.ASCII.GetBytes("Other realm").CopyTo(realmBytes,0);Check(ServerParser.Read(ServerRead)?.Key is null,"another realm cannot be guessed as Asgard");
 BinaryPrimitives.WriteInt32LittleEndian(indexBytes,0);Check(ServerParser.Read(ServerRead) is null,"disconnected or invalid server index cannot assign a timer");
 Check(BlessMapNames.Resolve(125,ServerRead)=="Colosseum"&&BlessMapNames.Resolve(90,ServerRead)=="Blood Castle 7.1"&&BlessMapNames.Resolve(95,ServerRead)=="Devil Square 6.1","custom/event map variants use the actual executable lookup labels");

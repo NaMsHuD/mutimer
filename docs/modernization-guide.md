@@ -1,6 +1,6 @@
 # MuTimer 0.12.0 review build
 
-This build develops the existing 0.11.0 application. Timers, history, favorites, sounds, Main/Sub1/Sub2 separation, XP/DPS, gear tools, minimap and the namshud watermark remain. Schema-2 state and atomic backups are retained; missing new preferences migrate to defaults without resetting user data.
+This build develops the existing 0.11.0 application. Timers, history, favorites, sounds, Main/Sub12/Sub13 separation, XP/DPS, gear tools, minimap and the namshud watermark remain. Schema-2 state and atomic backups are retained; missing new preferences migrate to defaults without resetting user data.
 
 ## Appearance
 

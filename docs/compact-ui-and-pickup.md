@@ -12,7 +12,7 @@ The Windows host replaces the white system caption with a dark custom frame, ret
 
 **Settings → Sounds by alert type** is expanded by default. All four rows have a directly visible **Import WAV / MP3** button, a preview, a built-in selection and a reset. These invoke the native file picker for each alert type and retain separate app-owned file IDs. Selecting a file does not enable its corresponding audio toggle. Custom sounds are limited to 30 seconds/10 MB and copied into local MuTimer storage; legacy shared sounds retain the migration introduced in 0.10.0.
 
-The sidebar displays the **connected realm/server on every page**. The native dark caption also shows it. Mobs keeps the separate timer-view selector; it is independent of a manually chosen view of another server. A missing observation says Not connected/Server unreadable rather than guessing Main. Main/Sub1/Sub2 detection and scoped timers remain as documented in [automatic gear and pickup](automatic-gear-and-pickup.md).
+The sidebar displays the **connected realm/server on every page**. The native dark caption also shows it. Mobs keeps the separate timer-view selector; it is independent of a manually chosen view of another server. A missing observation says Not connected/Server unreadable rather than guessing Main. Main/Sub12/Sub13 detection and scoped timers remain as documented in [automatic gear and pickup](automatic-gear-and-pickup.md).
 
 ## Pickup: attack animation is not walking
 

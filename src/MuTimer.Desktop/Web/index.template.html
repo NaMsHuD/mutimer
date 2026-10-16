@@ -31,7 +31,7 @@
       <section id="timers-page" aria-labelledby="timers-heading">
         <div class="page-heading"><div><div class="eyebrow">YOUR BOSS ROTATION</div><h1 id="timers-heading">Boss timers</h1><p class="subtitle">The timings that matter, without the noise.</p></div><div class="heading-tools"><button class="button ghost small" id="focus-toggle" aria-pressed="false"><span>Focus view</span></button><div class="clock"><div class="clock-value" id="display-clock"></div><div class="clock-label">Local time · Europe/Riga</div></div></div></div>
         <div class="watcher paused" id="watcher"><div class="watcher-left"><div><div class="watcher-title"><span class="status-dot"></span><span id="observer-title">Manual timer mode</span></div><div class="watcher-sub" id="observer-message">Select your running Bless client in Settings to watch deaths and favorite bosses.</div></div></div><span class="demo-chip" id="storage-indicator">Loading…</span></div><div id="storage-warning" class="storage-warning" role="alert" hidden></div>
-        <div class="location-toolbar"><label class="location-select-label">Asgard server<select id="timer-server" aria-label="Timer server"><option value="main">Main</option><option value="sub1">Sub1</option><option value="sub2">Sub2</option><option value="unassigned">Unassigned / older timers</option></select></label><span class="setting-description" id="connected-server">Connected server unavailable</span></div>
+        <div class="location-toolbar"><label class="location-select-label">Asgard server<select id="timer-server" aria-label="Timer server"><option value="main">Main</option><option value="sub1">Sub12</option><option value="sub2">Sub13</option><option value="unassigned">Unassigned / older timers</option></select></label><span class="setting-description" id="connected-server">Connected server unavailable</span></div>
         <button class="button small" id="pending-reviews" hidden></button>
         <div class="workspace">
           <div class="list-panel">
@@ -62,15 +62,6 @@
       <section id="events-page" class="events-panel" aria-labelledby="events-heading" hidden>
         <div class="page-heading"><div><div class="eyebrow">THE NEXT THING TO PLAY</div><h1 id="events-heading">Events</h1><p class="subtitle">Published schedule in Europe/Riga. Client announcements confirm what is happening.</p></div><span class="demo-chip" id="event-clock"></span></div>
         <div class="event-profile"><div><strong id="event-character">Connect the game to read your class and level</strong><p id="event-profile-note">Blood Castle and Devil Square use observed character data. Chaos Castle floors are assigned by the server.</p></div><label class="location-select-label">Heads-up<select id="event-lead"><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label></div>
-        <article id="lucky-tracker" class="lucky-tracker" aria-labelledby="lucky-heading">
-          <div class="section-heading"><div><div class="eyebrow">OFFICIAL DAILY LEADERBOARD</div><h2 id="lucky-heading">Lucky of the Day · Top 3</h2><p>Follow the leaders and the gaps between them.</p></div><div class="setting-actions"><button id="lucky-refresh" class="button small">Refresh rating</button><button id="lucky-source" class="button ghost small">Open ranking source</button></div></div>
-          <div class="lucky-toolbar"><label>Notifications<select id="lucky-notifications"><option value="auto">Automatic · connected Top 3 character</option><option value="on">On · manual override</option><option value="off">Off · manual override</option></select></label><label>Alert when your lead shrinks<select id="lucky-closing"><option value="5">5%</option><option value="10">10%</option><option value="25">25%</option></select></label><label class="inline-check"><input type="checkbox" id="lucky-audio">Notification sound</label></div>
-          <p id="lucky-status" class="setting-description" role="status">Waiting for the official ranking.</p><p id="lucky-notification-status" class="setting-description"></p>
-          <div id="lucky-leaders" class="lucky-leaders"><div class="empty-list">No verified leaderboard reading yet.</div></div>
-          <div class="lucky-summary"><div><span>Your connected character</span><strong id="lucky-character">Connect a game client</strong></div><div><span id="lucky-gap-label">Leader’s lead over #2</span><strong id="lucky-gap">—</strong></div><div><span>Change in lead since last check</span><strong id="lucky-gap-change">—</strong></div><div><span>Last successful check · Riga</span><strong id="lucky-checked">—</strong></div></div>
-          <p class="setting-description">Checks every 2 minutes while MuTimer is running. The website may update less often. Automatic notifications activate when your connected name matches a leader and stay armed for that connection, including a drop out of the Top 3. Manual Off always stays off.</p>
-          <details><summary>Leaderboard notifications</summary><div id="lucky-notices" class="history-list"></div></details>
-        </article>
         <div id="event-list" class="event-grid"></div>
         <div class="section-heading"><div><h2>Client announcements</h2><p>Event name, location and observation time. Player names and chat are not saved.</p></div></div><div id="event-observations" class="history-list"></div>
       </section>
@@ -172,12 +163,10 @@
 <script src="build-advisor.js?v=0.13.9" defer></script>
 <script src="dps-tracker.js?v=0.13.9" defer></script>
 <script src="premium-model.js?v=0.13.9" defer></script>
-<script src="lucky-model.js?v=0.13.9" defer></script>
 <script id="quest-catalogue" type="application/json">{{QUESTS}}</script>
 <script src="quest-model.js?v=0.13.9" defer></script>
 <script src="app.js?v=0.13.9" defer></script>
 <script src="quest-ui.js?v=0.13.9" defer></script>
-<script src="lucky-ui.js?v=0.13.9" defer></script>
 <script src="combat-ui.js?v=0.13.9" defer></script>
 <script src="ui-effects.js?v=0.13.9" defer></script>
 <script src="premium-ui.js?v=0.13.9" defer></script>

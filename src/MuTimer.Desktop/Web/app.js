@@ -7,7 +7,7 @@ const legacyById = new Map(catalogue.migration_records.map(record => [record.id,
 const eventCatalogue = JSON.parse($('event-catalogue').textContent), eventLogic = new EventLogic(eventCatalogue), xpTracker = new XpTracker();
 const classCatalogue=JSON.parse($('class-formulas').textContent), buildAdvisor=new BuildAdvisor(classCatalogue), dpsTracker=new DpsTracker(), currentDpsTracker=new DpsTracker();
 const classNames = ['Dark Wizard', 'Dark Knight', 'Fairy Elf', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
-const serverLabels={main:'Main',sub1:'Sub1',sub2:'Sub2',unassigned:'Unassigned'};
+const serverLabels={main:'Main',sub1:'Sub12',sub2:'Sub13',unassigned:'Unassigned'};
 let connectedServer=null;
 const validServer=value=>value===null||['main','sub1','sub2'].includes(value);
 const scopeKey=value=>value??'unassigned';
@@ -30,7 +30,7 @@ const emptyTimer = (record,server=state.settings.timerServer) => ({server, id: r
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
     settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', timerServer:null, accent:'#ae78f0', alertSounds:soundDefaults(), sightingNotificationAudio:false, xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null, language:'en', alertsMuted:false, dpsHideEmpty:false },
-    quests:{...QuestTracker.defaults(),catalogue:JSON.parse($('quest-catalogue').textContent).records,profiles:[{key:'manual',name:'Manual tracker',selected:0,progress:[]}]}, eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], lucky:{settings:window.LuckyRankingModel?.defaults()??{notifications:'auto',closingPercent:10,audio:false},cache:null,notices:[]}, companion:PremiumSettings.defaults(), buildSettings:BuildAdvisor.defaults(),
+    quests:{...QuestTracker.defaults(),catalogue:JSON.parse($('quest-catalogue').textContent).records,profiles:[{key:'manual',name:'Manual tracker',selected:0,progress:[]}]}, eventSettings: {enabled:eventCatalogue.events.map(event=>event.id),leadSeconds:180,overrides:{},delivered:[]}, eventNotices: [], companion:PremiumSettings.defaults(), buildSettings:BuildAdvisor.defaults(),
     favorites: [], observations: [], timers: [], history: [], delivered: [], archived: [], legacyBackup: null };
 }
 function timerFor(id,server=state.settings.timerServer) {return state.timers.find(timer=>timer.id===id&&(timer.server??null)===(server??null))??emptyTimer(byId.get(id),server);}
@@ -196,9 +196,7 @@ function validate(value) {
   if(!['en','ru'].includes(value.settings.language)||typeof value.settings.alertsMuted!=='boolean'||typeof value.settings.dpsHideEmpty!=='boolean')throw Error('Invalid display preferences.');
   value.eventSettings ??= fresh().eventSettings; value.eventNotices ??= [];
   value.quests??=fresh().quests;QuestTracker.validate(value.quests);
-  value.lucky??=fresh().lucky;window.LuckyRankingModel?.validate(value.lucky.settings);
-  if(value.lucky.cache!==null){window.LuckyRankingModel?.rows(value.lucky.cache.rows);if(!Number.isFinite(value.lucky.cache.at)||value.lucky.cache.at<=0)throw Error('Invalid saved leaderboard time.');}
-  if(!Array.isArray(value.lucky.notices)||value.lucky.notices.length>50||value.lucky.notices.some(n=>!n||typeof n.message!=='string'||n.message.length>500||!Number.isFinite(n.at)))throw Error('Invalid saved leaderboard notifications.');
+  delete value.lucky;
   value.buildSettings ??= BuildAdvisor.defaults();BuildAdvisor.validate(value.buildSettings);
   delete value.helperSettings;
   value.companion=PremiumSettings.migrate(value.companion,value);
@@ -267,7 +265,7 @@ function loaded(value, error = null, storageBlocked = false, fromBackup = false)
   ready = true; document.body.dataset.ready = 'true'; $('storage-indicator').textContent = blocked ? 'Storage error' : bridge ? 'Checking storage…' : value ? 'Saved locally' : 'No saved timers';
   $('connect-client').disabled = Boolean(bridge) && !storageReady;
   storagePanel();
-  settings(); renderList(); renderHistory(); renderEvents(); window.MuLucky?.load();window.MuQuests?.load();tick();
+  settings(); renderList(); renderHistory(); renderEvents();window.MuQuests?.load();tick();
   if (!bridge && value?.schemaVersion === 1 && !blocked) save();
 }
 function chime(kind='mob',preview=false) {
@@ -280,7 +278,7 @@ function chime(kind='mob',preview=false) {
 }
 function tick() {
   if (playerState && playerObservedAt && Date.now() - playerObservedAt > 5000) {playerState=null;playerMap=null;xpTracker.observe(null,Date.now());}
-  window.MuLucky?.tick();window.MuQuests?.tick();
+  window.MuQuests?.tick();
   $('display-clock').textContent = clock(Date.now());
   eventTicks(); renderXp();
   window.MuCombat?.render();
@@ -439,7 +437,7 @@ window.addEventListener('pagehide', save);
 renderList(); settings();
 if (bridge) {
   bridge.addEventListener('message', event => { const message = event.data;window.MuDeaths?.message(message);
-    window.MuLucky?.message(message);window.MuQuests?.message(message);
+    window.MuQuests?.message(message);
     window.MuPremium?.message(message);
     if(['clientSnapshot','clientEvents','playerObservation','publicNotice'].includes(message.type)&&Object.hasOwn(message,'server'))observeServer(message.server);
     if (message.type === 'stateLoaded') loaded(message.payload, message.error, message.storageBlocked, message.fromBackup);

@@ -5,8 +5,10 @@ using System.Linq;
 namespace MuTimer;
 public sealed record ServerObservation(int Group,int Index,string Realm)
 {
-    public string? Key=>Realm.Equals("Asgard",StringComparison.OrdinalIgnoreCase)&&Index is >=1 and <=3?new[]{"main","sub1","sub2"}[Index-1]:null;
-    public string Label=>Key switch{"main"=>"Main","sub1"=>"Sub1","sub2"=>"Sub2",_=>"Server "+Index};
+    // The deployed Asgard selector uses connection slots 1, 12 and 13.
+    // Keep the stable sub1/sub2 storage keys while showing the real client labels.
+    public string? Key=>Realm.Equals("Asgard",StringComparison.OrdinalIgnoreCase)?Index switch{1=>"main",12=>"sub1",13=>"sub2",_=>null}:null;
+    public string Label=>Key switch{"main"=>"Main","sub1"=>"Sub12","sub2"=>"Sub13",_=>"Server "+Index};
     public object Wire()=>new{key=Key,label=Label,realm=Realm,index=Index,group=Group};
 }
 public static class ServerParser

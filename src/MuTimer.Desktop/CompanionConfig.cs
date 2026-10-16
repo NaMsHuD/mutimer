@@ -85,7 +85,7 @@ public static class ReminderPlanner
             long at=timer.GetProperty("alertAt").GetInt64();
             foreach(var stage in Stages("boss|"+id,at,now,CompanionConfig.Warnings(state,"mob"),n,delivered))
             {
-                string server=timer.TryGetProperty("server",out var s)?s.GetString() switch{"main"=>"Main","sub1"=>"Sub1","sub2"=>"Sub2",_=>"Unassigned"}:"Unassigned";
+                string server=timer.TryGetProperty("server",out var s)?s.GetString() switch{"main"=>"Main","sub1"=>"Sub12","sub2"=>"Sub13",_=>"Unassigned"}:"Unassigned";
                 var text=Format(CompanionConfig.Text(n,"bossMessage","{boss} · {map} {server} · expected in {remaining}"),new(){["boss"]=timer.GetProperty("name").GetString()!,["map"]=timer.GetProperty("map").GetString()!,["server"]=server,["remaining"]=Remaining(at,now)});
                 result.Add(new(stage.Key,"Boss respawn estimate",text+" · spawn unconfirmed","mob"));
             }

@@ -73,11 +73,12 @@ public static class GameCharacterAssets
     });
     public static GameBmdAppearance Read(string folder,JsonElement player,string mappingsFile)
     {
-        var missing=new List<string>();if(player.TryGetProperty("render_model",out var nativeModel)&&nativeModel.ValueKind==JsonValueKind.Null)return new(null,Array.Empty<GameBmdPart>(),new[]{"Waiting for a coherent native rendered model sample."},"Exact installed client assets");var parts=new List<GameBmdPart>();BmdModel? skeleton=null;
+        var missing=new List<string>();var parts=new List<GameBmdPart>();BmdModel? skeleton=null;
         string PathFor(string relative){relative=relative.Replace('\\','/');if(!relative.StartsWith("Data/",StringComparison.OrdinalIgnoreCase)||relative.Split('/').Any(p=>p is ".." or "."||p.Contains(':'))||Path.IsPathRooted(relative))throw new InvalidDataException("Invalid game asset path.");string path=Path.Combine(folder,relative.Replace('/',Path.DirectorySeparatorChar));if(File.Exists(path))return path;string dir=Path.GetDirectoryName(path)!;return Directory.Exists(dir)?Directory.EnumerateFiles(dir).FirstOrDefault(p=>Path.GetFileName(p).Equals(Path.GetFileName(path),StringComparison.OrdinalIgnoreCase))??path:path;}
         byte[] Bytes(string relative,int max=16*1024*1024){string path=PathFor(relative);var info=new FileInfo(path);if(!info.Exists||info.Length>max)throw new InvalidDataException("Asset missing or oversized: "+relative);return File.ReadAllBytes(path);}
         try{skeleton=BmdAssets.Parse(Bytes("Data/Player/player.bmd"),player.GetProperty("class_id").GetInt32()==2?1:0);}catch(Exception e)when(e is IOException or UnauthorizedAccessException){missing.Add(e.Message);return new(null,Array.Empty<GameBmdPart>(),missing.ToArray(),"Installed client data");}
         using var map=JsonDocument.Parse(File.ReadAllBytes(mappingsFile));var mappings=map.RootElement.GetProperty("items").EnumerateArray().ToArray();
+        JsonElement[] Matches(JsonElement item){int type=item.GetProperty("type").GetInt32();string? name=item.GetProperty("name").GetString();var exact=mappings.Where(m=>m.GetProperty("type").GetInt32()==type&&string.Equals(m.GetProperty("name").GetString(),name,StringComparison.OrdinalIgnoreCase)).ToArray();return exact.Length==1?exact:mappings.Where(m=>m.GetProperty("type").GetInt32()==type).ToArray();}
         void Add(string file,int slot,int? attachment,string[] textureFolders){
             try{
                 var model=BmdAssets.Parse(Bytes(file));var textures=new Dictionary<string,object>();
@@ -111,14 +112,21 @@ public static class GameCharacterAssets
                 var observedItem=player.GetProperty("equipment").GetProperty("items").EnumerateArray().FirstOrDefault(i=>i.GetProperty("slot").GetInt32()==slot);
                 if(file is null&&observedItem.ValueKind!=JsonValueKind.Object&&slot is >=2 and <=6){int baseStage=Math.Clamp(rendered.GetProperty("raw_class").GetInt32()>>3,0,2);string variant=baseStage==0?"Class":baseStage==1?"Class2":"Class3";string prefix=new[]{"Helm","Armor","Pant","Glove","Boot"}[slot-2],candidate="Data/Player/"+prefix+variant+(player.GetProperty("class_id").GetInt32()+1).ToString("00")+".bmd";file=slotFiles.SingleOrDefault(f=>f.Equals(candidate,StringComparison.OrdinalIgnoreCase));}
                 if(file is null&&slot is >=2 and <=6){int skin=modelId-(0x2649+(slot-2)*20);if(skin is >=0 and <=17){string prefix=new[]{"Helm","Armor","Pant","Glove","Boot"}[slot-2],variant=skin<6?"Class":skin<12?"Class2":"Class3",candidate="Data/Player/"+prefix+variant+(skin%6+1).ToString("00")+".bmd";file=files.SingleOrDefault(f=>f.Equals(candidate,StringComparison.OrdinalIgnoreCase));}}
-                if(file is null&&observedItem.ValueKind==JsonValueKind.Object){var maps=mappings.Where(m=>m.GetProperty("type").GetInt32()==observedItem.GetProperty("type").GetInt32()&&string.Equals(m.GetProperty("name").GetString(),observedItem.GetProperty("name").GetString(),StringComparison.OrdinalIgnoreCase)).ToArray();if(maps.Length==1)file=slotFiles.SingleOrDefault(f=>f.Equals(maps[0].GetProperty("file").GetString(),StringComparison.OrdinalIgnoreCase));}
+                if(file is null&&observedItem.ValueKind==JsonValueKind.Object){var maps=Matches(observedItem);if(maps.Length==1)file=slotFiles.SingleOrDefault(f=>f.Equals(maps[0].GetProperty("file").GetString(),StringComparison.OrdinalIgnoreCase));}
                 if(file is null){missing.Add("Rendered slot "+slot+" · local asset identity ambiguous");continue;}
                 string relativeDir=Path.GetDirectoryName(file)!.Replace('\\','/')[5..];Add(file,slot,slot==0?33:slot==1?42:slot==7?47:null,new[]{relativeDir,"Player","Item","Custom/Player","Custom/Item"});
                 if(part.GetProperty("level").GetInt32()>0||part.GetProperty("excellent_flags").GetInt32()!=0)missing.Add("Rendered slot "+slot+" · native enhancement shaders unavailable");
             }
-            // When a custom equipped mesh cannot be identified, keep the character
-            // assembled with that class's own installed body mesh for the slot.
-            // This is visibly a base-body fallback, never a guessed equipped item.
+            // This client can omit unchanged equipment from its small native render-part
+            // table. Fill every still-missing visible slot from the separately verified
+            // equipment table before considering a class-body fallback.
+            foreach(var item in player.GetProperty("equipment").GetProperty("items").EnumerateArray()){
+                int slot=item.GetProperty("slot").GetInt32();if(slot is <0 or >7||parts.Any(p=>p.slot==slot))continue;var maps=Matches(item);string? name=item.GetProperty("name").GetString();
+                if(maps.Length!=1){missing.Add((string.IsNullOrWhiteSpace(name)?"Item #"+item.GetProperty("type").GetInt32():name)+" · equipped model mapping unavailable");continue;}
+                var mapping=maps[0];Add(mapping.GetProperty("file").GetString()!,slot,slot==0?33:slot==1?42:slot==7?47:null,mapping.GetProperty("textures").EnumerateArray().Select(v=>v.GetString()!).ToArray());
+                if(item.GetProperty("level").GetInt32()>0||item.GetProperty("excellent_flags").GetInt32()!=0||item.GetProperty("ancient_version").GetInt32()!=0)missing.Add((string.IsNullOrWhiteSpace(name)?"Item #"+item.GetProperty("type").GetInt32():name)+" · native enhancement/variant shader effects unavailable");
+            }
+            // Keep the character assembled if an unequipped or unavailable body slot remains.
             int fallbackClass=player.GetProperty("class_id").GetInt32();int stage=Math.Clamp(rendered.GetProperty("raw_class").GetInt32()>>3,0,2);
             string fallbackVariant=stage==0?"Class":stage==1?"Class2":"Class3";
             string[] fallbackBody={"Helm","Armor","Pant","Glove","Boot"};
@@ -128,7 +136,7 @@ public static class GameCharacterAssets
         int classId=player.GetProperty("class_id").GetInt32();var items=player.GetProperty("equipment").GetProperty("items").EnumerateArray().ToArray();
         foreach(var item in items){int type=item.GetProperty("type").GetInt32(),slot=item.GetProperty("slot").GetInt32();string? name=item.GetProperty("name").GetString();
             if(slot>7){missing.Add((name??"Item #"+type)+" · accessory/pet visual attachment unavailable");continue;}
-            var matches=mappings.Where(m=>m.GetProperty("type").GetInt32()==type&&string.Equals(m.GetProperty("name").GetString(),name,StringComparison.OrdinalIgnoreCase)).ToArray();
+            var matches=Matches(item);
             if(matches.Length!=1){missing.Add((name??"Item #"+type)+" · custom model mapping unavailable");continue;}
             var mapping=matches[0];Add(mapping.GetProperty("file").GetString()!,slot,slot==0?33:slot==1?42:slot==7?47:null,mapping.GetProperty("textures").EnumerateArray().Select(v=>v.GetString()!).ToArray());
             if(item.GetProperty("level").GetInt32()>0||item.GetProperty("excellent_flags").GetInt32()!=0||item.GetProperty("ancient_version").GetInt32()!=0)missing.Add((name??"Item")+" · native enhancement/variant shader effects unavailable");

@@ -68,9 +68,6 @@ public sealed class TimerWindow : Window
     private string? flushId;
     private CancellationTokenSource? clientCancellation;
     private Task? clientTask;
-    private readonly LuckyLeaderboardFeed luckyLeaderboard=new();
-    private LuckyLeaderboardWindow? luckySource;
-    private bool luckyPolling;
     public TimerWindow()
     {
         Title = "MuTimer 0.13.9 · Asgard"; Width = 1080; Height = 760; MinWidth = 740; MinHeight = 520;
@@ -92,10 +89,10 @@ public sealed class TimerWindow : Window
         packetFeed=new PacketReceiveFeed(value=>Dispatcher.BeginInvoke(new Action(()=>{if(!quitting&&(value is not PacketDeath death||packetFeed?.IsCurrent(death)==true))Send(value);})));
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=DisplaysChanged;
         shortcuts=new GlobalShortcuts(this,Open,ToggleDpsOverlay);
-        poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); _=PollLucky(); }, Dispatcher);
+        poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => { Alerts(); EventAlerts(); }, Dispatcher);
         Loaded += async (_, _) => await Initialize();
         Closing += (_, args) => { if (quitting) return; args.Cancel = true; if (ready) Hide(); else _ = Quit(); };
-        Closed += (_, _) => { packetFeed.Dispose();clientCancellation?.Cancel(); poll.Stop();luckyLeaderboard.Dispose();luckySource?.DisposeWindow();questSource?.DisposeWindow();questOverlay?.DisposeOverlay();Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplaysChanged; character?.DisposeWindow();popups.Dispose();deathPopups.Dispose();shortcuts.Dispose(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
+        Closed += (_, _) => { packetFeed.Dispose();clientCancellation?.Cancel(); poll.Stop();questSource?.DisposeWindow();questOverlay?.DisposeOverlay();Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplaysChanged; character?.DisposeWindow();popups.Dispose();deathPopups.Dispose();shortcuts.Dispose(); xpOverlay?.DisposeOverlay(); dpsOverlay?.DisposeOverlay(); sound?.Dispose(); compressedSound?.Close(); tray.Icon?.Dispose(); tray.Dispose(); web.Dispose(); };
     }
     private void CreateWindowFrame()
     {
@@ -180,8 +177,6 @@ public sealed class TimerWindow : Window
                 case "showQuestSource":questSource??=new QuestSourceWindow(this,Path.Combine(folder,"QuestBrowser"),Send);questSource.Show();questSource.Activate();questSource.Refresh();break;
                 case "questOverlayMetrics":if(questOverlay?.IsVisible==true)questOverlay.Update(message.GetProperty("payload"));break;
                 case "resetQuestOverlay":questOverlay?.RestorePosition(SystemParameters.WorkArea.Right-370,SystemParameters.WorkArea.Top+160);break;
-                case "refreshLucky":await PollLucky(true);break;
-                case "showLuckySource":luckySource??=new LuckyLeaderboardWindow(this,Path.Combine(folder,"LuckyBrowser"),Send);luckySource.Show();luckySource.Activate();break;
                 case "connectClient": await ConnectClient(message.GetProperty("pid").GetInt32()); break;
                 case "disconnectClient": await StopClient(); Send(new { type = "clientStatus", status = "disconnected", message = "Client disconnected · automatic observations paused" }); break;
                 case "showDeathPopup":
@@ -233,19 +228,13 @@ public sealed class TimerWindow : Window
             try { using var failed = JsonDocument.Parse(args.WebMessageAsJson); operation = failed.RootElement.GetProperty("type").GetString(); } catch { }
             if (operation is "refreshClients" or "connectClient" or "disconnectClient")
                 Send(new { type = "clientStatus", status = "disconnected", message = "Game connection failed: " + error.Message });
-            else if (operation is "refreshLucky" or "showLuckySource" or "showDeathPopup" or "closeDeathPopup" or "testNotification" or "showCharacter" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
+            else if (operation is "showDeathPopup" or "closeDeathPopup" or "testNotification" or "showCharacter" or "copyText" or "exportBackup" or "setTopmost" or "setCompact" or "sightingAlert" or "chooseSound" or "previewSound" or "notification" or "overlayMetrics" or "resetOverlayPosition" or "combatTarget")
                 Send(new { type = "operationError", message = error.Message });
             else { session.Reject(error.Message); await StopClient(); Send(new { type = "storageError", message = error.Message, path = StatePath }); }
         }
     }
     private async Task StopClient(){await connectionGate.WaitAsync();try{await StopClientCore();}finally{connectionGate.Release();}}
     private async Task ConnectClient(int pid){await connectionGate.WaitAsync();try{await ConnectClientCore(pid);}finally{connectionGate.Release();}}
-    private async Task PollLucky(bool force=false)
-    {
-        if(!ready||!session.Ready||session.Blocked||luckyPolling||quitting)return;
-        if(luckySource?.Ready==true){luckySource.Refresh(force);return;}
-        luckyPolling=true;try{var result=await luckyLeaderboard.Refresh(force);if(result is not null&&!quitting)Send(result);}catch(Exception error){if(!quitting)Send(new{type="luckyRanking",status="error",error=error.Message});}finally{luckyPolling=false;}
-    }
     private async Task StopClientCore()
     {
         connectedPid=0;gameExecutable=null;packetFeed.Configure(0,null,false);
@@ -287,7 +276,7 @@ public sealed class TimerWindow : Window
         var original = File.Exists(StatePath) ? StatePath : StatePath + ".bak";
         File.WriteAllBytes(dialog.FileName, payload.ValueKind == JsonValueKind.Null ? File.ReadAllBytes(original) : JsonSerializer.SerializeToUtf8Bytes(payload));
     }
-    private static string ServerSuffix(JsonElement timer)=>timer.TryGetProperty("server",out var server)?server.GetString() switch {"main"=>" (Main)","sub1"=>" (Sub1)","sub2"=>" (Sub2)",_=>" (Unassigned)"}:" (Unassigned)";
+    private static string ServerSuffix(JsonElement timer)=>timer.TryGetProperty("server",out var server)?server.GetString() switch {"main"=>" (Main)","sub1"=>" (Sub12)","sub2"=>" (Sub13)",_=>" (Unassigned)"}:" (Unassigned)";
     private void DisplaysChanged(object? sender,EventArgs args)=>Dispatcher.BeginInvoke(new Action(()=>{if(quitting)return;Send(new{type="displayInfo",monitors=DesktopWindows.Displays()});popups.RefreshPlacement();questOverlay?.RestorePosition(questOverlay.Left,questOverlay.Top);character?.RefreshPlacement();dpsOverlay?.RestorePosition(dpsOverlay.Left,dpsOverlay.Top);xpOverlay?.RestorePosition(xpOverlay.Left,xpOverlay.Top);}));
     private void ToggleDpsOverlay()
     {
