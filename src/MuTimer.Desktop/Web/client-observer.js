@@ -20,7 +20,7 @@ class ClientObserver {
     // Verified 2026-10-15 route: the first-part landing is (3,17), and the
     // second-part doorway is (243,128). Later coordinates overlap the area
     // before part 1, so retain route progression instead of using a Y split.
-    if((x<=12&&y<=25)||(this.dungeonPart===null&&y<=120))this.dungeonPart='Dungeon 1';
+    if((x<=12&&y<=25)||(this.dungeonPart===null&&y<=133))this.dungeonPart='Dungeon 1';
     if(this.dungeonPart==='Dungeon 1'&&x>=235&&y>=134)this.dungeonPart='Dungeon 2';
     else if(this.dungeonPart==='Dungeon 2'&&x>=235&&y<=122)this.dungeonPart='Dungeon 1';
     this.dungeonPosition=[x,y];
@@ -32,9 +32,11 @@ class ClientObserver {
       (this.map === 'Dungeon' && (this.dungeonPart ? record.map === this.dungeonPart : ['Dungeon 1', 'Dungeon 2'].includes(record.map)))));
   }
   snapshot(state) {
-    this.callbacks.snapshot?.(state);
-    if (state.scene !== 'world') { this.context(null, null); return; }
+    if (state.scene !== 'world') { this.context(null, null); this.callbacks.snapshot?.(state); return; }
     this.context(state.map_name || null, state.map);
+    // Publish diagnostics after applying the snapshot context so the UI sees
+    // the current map and the dungeon part established by playerPosition().
+    this.callbacks.snapshot?.(state);
     const present = new Set();
     for (const object of state.nearby || []) {
       if (object.kind !== 'monster' || !Number.isInteger(object.id)) continue;
@@ -59,7 +61,15 @@ class ClientObserver {
     if (!this.armed) return;
     for (const event of events) {
       if (event.event === 'map') { this.context(event.map_name || null, event.map); continue; }
-      if (event.event === 'disconnect' || event.event === 'scene') { this.context(null, null); continue; }
+      if (event.event === 'disconnect') { this.context(null, null); continue; }
+      if (event.event === 'scene') {
+        // The native tracker emits "scene/reset" immediately after the
+        // playerObservation which establishes a newly entered dungeon part.
+        // Clear viewport identities here, but let the paired map event or the
+        // following snapshot change world context. Resetting context now used
+        // to erase the detected part on every dungeon entry.
+        this.objects.clear(); this.dead.clear(); continue;
+      }
       if (event.event === 'view_leave') { this.objects.delete(event.object?.id); continue; }
       if (event.event === 'view_enter') {
         const object = event.object;

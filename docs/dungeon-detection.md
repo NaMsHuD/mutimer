@@ -18,7 +18,7 @@ The supported live build is Main.exe SHA-256 `9d81f75cfe64ffcffb4941a5efeefe6469
 
 The October 15 read-only trace recorded 3,673 accepted samples and zero dropped samples. The player labeled Dungeon 1 entry at 23:18:21 Europe/Riga near `(40,14)` and Dungeon 1 exit at 23:21:47 at `(243,128)`, the Dungeon 2 entrance.
 
-The low landing near `(3,17)` establishes Dungeon 1. After that state exists, moving through the doorway and reaching `X >= 235, Y >= 134` establishes Dungeon 2. `X >= 235, Y <= 122` is the reverse threshold. The six-tile band around the reported doorway retains the previous part so small movements cannot flip the classification.
+The low landing near `(3,17)`, or any first stable route sample at `Y <= 133`, establishes Dungeon 1. After that state exists, moving through the doorway and reaching `X >= 235, Y >= 134` establishes Dungeon 2. `X >= 235, Y <= 122` is the reverse threshold. The doorway band retains the previous part so small movements cannot flip the classification.
 
 Later Dungeon 2 samples returned through coordinates near `(150,238)`, overlapping the area traversed before Dungeon 1. A global rectangle or Y-only split would therefore be wrong. MuTimer keeps the route state until the client leaves map ID 1, changes server, disconnects, or returns through a verified anchor.
 
@@ -30,6 +30,8 @@ In **Settings → Running Bless client → Dungeon observations**, the diagnosti
 
 Connecting in the middle of Dungeon 2 can remain unknown until MuTimer sees an anchor. This fallback avoids inventing a part when overlapping coordinates do not prove route progression.
 
+The native publisher sends a player observation before its scene-reset/map event pair when the world context changes. The browser observer retains the coordinate-derived dungeon part across that reset while clearing viewport identities; the paired map event and following snapshot remain responsible for changing map context. This prevents a valid Dungeon 1 detection from being erased immediately after entry.
+
 ## Validation
 
-Native fixtures cover stable Dungeon deaths with missing coordinates, torn coordinates, map identity without localized text, corpse baselines, object reuse, and absence. The Dungeon classifier check covers unknown fallback, the Dungeon 1 landing, doorway hysteresis, Dungeon 2 persistence through overlapping coordinates, and map reset. The Windows desktop project builds successfully for the supported target.
+Native fixtures cover stable Dungeon deaths with missing coordinates, torn coordinates, map identity without localized text, corpse baselines, object reuse, and absence. The Dungeon classifier check covers the native message order, snapshot callback context, mid-route Dungeon 1 recovery, doorway hysteresis, Dungeon 2 persistence through overlapping coordinates, and map reset. The Windows desktop project builds successfully for the supported target.

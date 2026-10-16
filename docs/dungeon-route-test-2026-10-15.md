@@ -11,7 +11,7 @@ The trace contains 3,673 accepted samples at a 100 ms target interval and zero d
 
 The overlap proves that a global rectangle or `Y >= 129` rule would misclassify the route. MuTimer now retains route state:
 
-- the landing near `(3,17)`, or a first stable sample with `Y <= 120`, establishes Dungeon 1;
+- the landing near `(3,17)`, or a first stable sample with `Y <= 133`, establishes Dungeon 1;
 - after Dungeon 1 is established, `X >= 235` and `Y >= 134` establishes Dungeon 2;
 - `X >= 235` and `Y <= 122` provides reverse hysteresis;
 - the doorway band between those thresholds retains the previous part;
