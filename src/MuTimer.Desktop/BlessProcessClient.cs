@@ -222,6 +222,12 @@ public sealed class BlessProcessClient : IDisposable
             var hits=combatTracker.ObserveAll(combatActive?combatSession:null,targets,points,tick);
             long observedAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             CharacterRender? rendered=null;int renderOffset=session==0?-1:checked((int)(globals.Hero-globals.Table));
+            int? HeroTile(int field)
+            {
+                if(renderOffset<0||!first.AsSpan(renderOffset+field,4).SequenceEqual(second.AsSpan(renderOffset+field,4)))return null;
+                int value=BlessMemoryParser.Int32(second,renderOffset+field);return value is >=0 and <=255?value:null;
+            }
+            int? heroTileX=HeroTile(BlessClientProfile.TileX),heroTileY=HeroTile(BlessClientProfile.TileY);
             float heroX=renderOffset<0?float.NaN:BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(second,renderOffset+0x40c));
             float heroY=renderOffset<0?float.NaN:BitConverter.Int32BitsToSingle(BlessMemoryParser.Int32(second,renderOffset+0x410));
             deathCombat.Observe(session==0?null:combatSession,stats,points,heroX,heroY,tick,observedAt);
@@ -289,7 +295,7 @@ public sealed class BlessProcessClient : IDisposable
                     {questMessages.Reset();publish(new {type="questObserverStatus",status="unavailable",message=error.Message,at=observedAt});}
                 }
                 else questMessages.Reset();
-                publish(new { type = "playerObservation", character_name=renderOffset<0?null:BlessMemoryParser.HeroNickname(first,second,renderOffset), player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, render_model=rendered?.Wire(), level = player.Level, xp = player.Experience,
+                publish(new { type = "playerObservation", character_name=renderOffset<0?null:BlessMemoryParser.HeroNickname(first,second,renderOffset), position=heroTileX is not null&&heroTileY is not null?new[]{heroTileX.Value,heroTileY.Value}:null, player = player is null ? null : new { nickname = BlessMemoryParser.HeroNickname(first,second,checked((int)(globals.Hero-globals.Table))), class_id = player.ClassId, render_model=rendered?.Wire(), level = player.Level, xp = player.Experience,
                     next_xp = player.NextExperience, session = session.ToString("X16"), equipment=equipment?.Wire(),equipment_error=equipmentError,active_buffs=activeBuffs?.Order().ToArray(),bonuses = bonuses is null ? null : new { sources=bonuses.Sources.Select(source=>new {id=source.Id,name=source.Name,values=source.Values,active=activeBuffs is not null&&ActiveBuffParser.SourceIds.TryGetValue(source.Id,out int buffId)&&activeBuffs.Contains(buffId),active_verified=activeBuffs is not null}),attack_speed=bonuses.AttackSpeed,magic_speed=bonuses.MagicSpeed,active_verified=activeBuffs is not null }, stats=stats is null?null:new {strength=stats.Strength,agility=stats.Agility,vitality=stats.Vitality,energy=stats.Energy,command=stats.Command,hp=stats.Hp,max_hp=stats.MaxHp,sd=stats.Sd,max_sd=stats.MaxSd,max_mana=stats.MaxMana,max_ag=stats.MaxAg} }, player_error=playerError, world_active = session != 0, server=selectedServer?.Wire(),map = globals.Map, map_name = mapName, at = observedAt });
                 lastPlayerPublish = tick;
             }

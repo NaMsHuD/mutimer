@@ -18,7 +18,7 @@ The panel keeps the latest five kill/death records in normal app storage. Clicki
 - A self death must contain the selected hero's ID in C1/17's victim field, agree with fresh read-only world context, and use the current session/map baseline.
 - A killer name is used only when the packet's killer ID matches a recent decoded C2/12 character entry. Nearby names and timing do not supply an attacker ID. Missing/stale names remain **Unknown**.
 - An outgoing player kill requires the selected hero ID in the killer field and a recent decoded character identity for the victim. Unknown targets may be monsters and do not generate player-kill notifications.
-- Name mappings reset on reconnect/session/map changes and relevant world packets, expire after 20 seconds, and are invalidated by viewport-removal records. Only the first entry of a character-list packet uses the validated name offsets; other entries remain unparsed. Consequently, some real killers/victims will remain unnamed or outgoing kills unrecorded.
+- Name mappings reset on reconnect/session/map changes and relevant world packets, expire after 20 seconds, and are invalidated by viewport-removal records. Every C2/12 character entry is parsed with its 36-byte base and declared visible-effect byte count. The app commits no names unless the complete packet has a valid length and structure. The first appearance byte also supplies a base class family when its value is in the validated range. Missing or stale entries still leave identity unknown.
 - Starting mid-session cannot recover earlier viewport/name packets. Capture errors do not silently fall back to proximity-based identity.
 - Memory-observed and packet-observed versions of the same self death within 1.5 seconds merge into one history record. Packet identity is preserved and resource observations can enrich it. The memory popup waits briefly for that enrichment.
 - No individual DC damage frame is assigned to an attacker. Per-attacker DPS, proc rules and unvalidated HP/SD layouts are not promoted to verified data.
@@ -33,9 +33,19 @@ The decoder requires the full October 13 executable hash `9d81f75cfe64ffcffb4941
 
 The production C# reader opened the supplied `bless-test.pcapng` directly through Npcap and parsed the Ethernet/IP/TCP data itself. Its reassembled/decrypted **2,382 MU frames** exactly match the independently validated offline analysis, including all **101 C3 and one C4** frames and the named Raigor death. See [the source evidence](bless-test-wire-capture.md). That saved-file replay does not interact with the running game.
 
-Checks passed: 24 packet checks, 11 death-history model checks, the headless packet UI test, 50 native model checks and 31 desktop/storage model checks. The UI test covers opt-in, merged memory/packet observations, a single popup, outgoing player kills, off-state persistence, unknown names and clearing history. Native/UI release build has zero warnings/errors. Unknown/unconfirmed death records now pass desktop storage validation; a null class no longer causes popup formatting to throw.
+The later five-minute passive replay validates all 268 captured C2/12 packets,
+including 53 multi-entry packets and 1,089 total character entries. It recovers
+fresh packet identities for 9 of 10 recorded self-deaths. Multi-entry, optional
+trailing-zero, truncation and packet-derived class cases are covered by the
+packet checks. Unknown/unconfirmed death records continue to pass desktop
+storage validation; a null class does not cause popup formatting to throw.
 
-A 300 ms native capture-handle smoke test on a test-only tuple passed before the user asked to stop live checks. It exercised adapter opening, filter compilation, nonblocking reads, statistics and closing without launching an external app. No further live capture checks or game attachments were performed after that request. Full live gameplay validation of the integrated release remains pending until the user is ready after the event. MuTimer was not launched or connected to the running game during this implementation.
+A later five-minute passive gameplay run reused the production Npcap reader,
+decoder and tracker in the diagnostic recorder. It decoded 18,749 frames,
+including 2,398 encrypted frames, with no reported driver/interface drops or
+encrypted-counter gaps. The game remained responsive. No debugger, hook,
+injection, game write or game input was used. The full character-entry parser
+was then validated by offline replay of that completed capture.
 
 Offline regression commands from the repository root:
 

@@ -2,7 +2,7 @@
 class PremiumSettings {
   static defaults(old={}) {
     return {
-      appearance:{preset:'violet',primary:old.settings?.accent||'#ae78f0',secondary:'#538cff',scale:1,glow:true,textGlow:false,fadeIn:true,fadeOut:false,ripple:true,splash:false,gradient:false,hover:true,blur:false,transparency:.94,blurPixels:12,rgb:false,speed:1,intensity:.5,globalShortcuts:false},
+      appearance:{preset:'violet',primary:old.settings?.accent||'#ae78f0',secondary:'#538cff',font:'system',galaxy:true,galaxyRevision:2,particleDensity:.72,scale:1,glow:true,textGlow:false,fadeIn:true,fadeOut:false,ripple:true,splash:false,gradient:false,hover:true,blur:false,transparency:.7,blurPixels:12,rgb:false,speed:.8,intensity:.7,globalShortcuts:false},
       character:{enabled:false,dock:true,side:'right',topmost:false,x:null,y:null,width:370,height:690,lighting:.85,background:'#101017',glow:false,particles:false,idle:false,spin:false,modelId:'',modelName:'',assetId:'',assetName:''},
       notifications:{expanded:false,enabled:true,preset:'bottom-right',monitor:'primary',x:null,y:null,opacity:.94,scale:1,displaySeconds:7,glow:true,color:'#ae78f0',background:'#14121e',animation:'fade-slide',stack:true,quietEnabled:false,quietStart:'23:00',quietEnd:'07:00',bossWarnings:[old.settings?.leadSeconds??180],eventWarnings:[old.eventSettings?.leadSeconds??180],repeat:false,repeatSeconds:120,repeatLimit:2,bossMessage:'{boss} · {map} {server} · expected in {remaining}',eventMessage:'{event} · {phase} in {remaining} {map}',eventMessages:{},bossDisabled:[]},
       names:{resolve:false},
@@ -18,6 +18,7 @@ class PremiumSettings {
       if(value?.[key]!==undefined&&(!value[key]||typeof value[key]!=='object'||Array.isArray(value[key])))throw Error('Invalid companion preference group.');
       result[key]={...defaults[key],...value?.[key]};
     }
+    if(value?.appearance&&value.appearance.galaxyRevision===undefined)Object.assign(result.appearance,{galaxyRevision:2,particleDensity:Math.max(.72,result.appearance.particleDensity),intensity:Math.max(.62,result.appearance.intensity),transparency:Math.min(.74,result.appearance.transparency)});
     return this.validate(result);
   }
   static validate(s) {
@@ -27,9 +28,9 @@ class PremiumSettings {
     const position=o=>{for(const k of ['x','y'])if(o[k]!==null&&(!Number.isFinite(o[k])||Math.abs(o[k])>100000))throw Error('Invalid window position.');};
     const a=s.appearance,c=s.character,n=s.notifications;
     if(!a||!c||!n||!s.names)throw Error('Incomplete companion preferences.');
-    bool(a,['glow','textGlow','fadeIn','fadeOut','ripple','splash','gradient','hover','blur','rgb','globalShortcuts']);
-    if(!color(a.primary)||!color(a.secondary)||!['violet','ice','minimal','custom'].includes(a.preset))throw Error('Invalid appearance colors.');
-    num(a,'scale',.8,1.3);num(a,'speed',.25,2);num(a,'intensity',0,1);num(a,'transparency',.6,1);num(a,'blurPixels',0,20);
+    bool(a,['galaxy','glow','textGlow','fadeIn','fadeOut','ripple','splash','gradient','hover','blur','rgb','globalShortcuts']);
+    if(a.galaxyRevision!==2||!color(a.primary)||!color(a.secondary)||!['violet','ice','minimal','custom'].includes(a.preset)||!['system','humanist','condensed','editorial','mono'].includes(a.font))throw Error('Invalid appearance colors or font.');
+    num(a,'particleDensity',0,1);num(a,'scale',.8,1.3);num(a,'speed',.25,2);num(a,'intensity',0,1);num(a,'transparency',.5,1);num(a,'blurPixels',0,20);
     bool(c,['enabled','dock','topmost','glow','particles','idle','spin']);position(c);
     if(!['left','right'].includes(c.side)||!color(c.background)||typeof c.modelId!=='string'||(c.modelId!==''&&!/^[a-f0-9]{64}\.obj$/.test(c.modelId))||typeof c.modelName!=='string'||c.modelName.length>255)throw Error('Invalid character preferences.');
     if(typeof c.assetId!=='string'||(c.assetId!==''&&!/^[a-f0-9]{64}\.zip$/.test(c.assetId))||typeof c.assetName!=='string'||c.assetName.length>255)throw Error('Invalid character asset pack.');

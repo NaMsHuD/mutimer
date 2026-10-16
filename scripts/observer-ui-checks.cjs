@@ -8,7 +8,7 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
  const context = await browser.newContext({ viewport:{ width:1440,height:1000 } });
  await context.route('https://mutimer.test/**', route => {
   const file = new URL(route.request().url()).pathname.slice(1) || 'index.html';
-  if (!['index.html','i18n.js','app.js','client-observer.js','event-logic.js','xp-tracker.js','build-advisor.js','dps-tracker.js','combat-ui.js','helper-model.js','helpers-ui.js','app-icon.png','app.css','ui-effects.js','character-viewer.js','premium-model.js','premium-ui.js','player-table.js','premium.css','character.html','character-host.js'].includes(file)) return route.fulfill({status:404});
+  if (!['index.html','i18n.js','app.js','client-observer.js','event-logic.js','xp-tracker.js','build-advisor.js','dps-tracker.js','combat-ui.js','helper-model.js','helpers-ui.js','quest-model.js','quest-ui.js','lucky-model.js','lucky-ui.js','death-log.js','app-icon.png','app.css','ui-effects.js','character-viewer.js','premium-model.js','premium-ui.js','player-table.js','premium.css','galaxy.css','character.html','character-host.js'].includes(file)) return route.fulfill({status:404});
   return route.fulfill({body:fs.readFileSync(path.join(web,file)),contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
  const page = await context.newPage(); const errors=[]; page.on('pageerror', e=>errors.push(e.message));
@@ -96,6 +96,24 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
  assert.deepEqual(diagnostic.monsters[0].position,[101,202]);
  assert.equal(diagnostic.observedDeaths.at(-1).name,'Ancient Lord (D)');
  assert.equal(diagnostic.lastSeenMonsters[0].name,'Ancient Lord (D)');
+ // Live 2026-10-15 route: low landing establishes Dungeon 1; crossing the
+ // (243,128) doorway with hysteresis establishes Dungeon 2 and remains set
+ // while later map coordinates overlap the pre-part route.
+ await page.evaluate(()=>{
+  observer.playerPosition(1,[3,17]);
+  observer.events([{seq:20,event:'view_enter',object:{id:94,kind:'monster',name:'Ancient Lord (E)'}},{seq:21,event:'killed',time:'2026-10-12T10:00:06Z',capture_method:'native-state',victim:{id:94,kind:'monster',name:'Ancient Lord (E)',position:[120,80]}}]);
+ });
+ assert.ok((await read()).timers.some(timer=>timer.id==='ancient-lord-e--dungeon-1'));
+ assert.equal((await read()).observations.length,2);
+ await page.evaluate(()=>{
+  observer.playerPosition(1,[243,128]);
+  observer.playerPosition(1,[243,134]);
+  observer.playerPosition(1,[150,238]);
+  observer.events([{seq:22,event:'view_enter',object:{id:95,kind:'monster',name:'Ancient Lord (D)'}},{seq:23,event:'killed',time:'2026-10-12T10:00:07Z',capture_method:'native-state',victim:{id:95,kind:'monster',name:'Ancient Lord (D)',position:[150,238]}}]);
+ });
+ assert.equal(await page.evaluate(()=>observer.dungeonPart),'Dungeon 2');
+ assert.ok((await read()).timers.some(timer=>timer.id==='ancient-lord-d--dungeon-2'));
+ assert.equal((await read()).observations.length,2);
  await page.evaluate(()=>observer.events([{seq:11,event:'killed',time:'2026-10-12T10:00:05Z',victim:{id:92,kind:'monster',name:'Ancient Lord',monster_type:999,position:[10,20]}}]));
  await page.locator('#copy-dungeon-diagnostics').click();
  assert.equal(await page.evaluate(()=>JSON.parse(window.copiedDungeonReport).observedDeaths.at(-1).name),'Ancient Lord');

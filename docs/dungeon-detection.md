@@ -1,37 +1,35 @@
-# Dungeon detection investigation · 0.8.2
+# Dungeon detection investigation · 0.13.9
 
-The user reports that killing a Dungeon Ancient Lord produces **no History entry**. This is earlier than part assignment: the disabled Dungeon 1/2 classifier cannot explain a missing observation by itself. The live cause is not yet reproduced.
+Dungeon E/D deaths can now be assigned to Dungeon 1 or Dungeon 2 after the connected client observes a verified route anchor. If the app connects mid-route and cannot prove the part, it preserves the death in History for manual selection.
 
-## Findings from the uploaded executable
+The live route evidence is recorded in [dungeon-route-test-2026-10-15.md](dungeon-route-test-2026-10-15.md).
 
-Static inspection used Main.exe SHA-256 `cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7`; the game was not executed.
+## Executable and memory findings
 
-- `0080d960` selects the ordinary terrain number as map ID + 1, then formats `World%d`. Dungeon map ID 1 therefore loads **World2**. This loader formats `Data\World2\EncTerrain2.map`, `.att` and `.obj`.
-- `00692980` writes byte X/Y inputs to the character's 32-bit fields at **+0xb4/+0xb8**, matching the watcher. These are tile coordinates, not screen pixels or world units. Valid tile coordinates are 0–255.
-- `00651b30` resolves the death packet's victim and writes float **1** at **+0x34**, matching the watcher's explicit death-state field. This confirms the layout; it does not prove every live death is retained long enough to sample.
-- `007b2c40` uses text key map ID + 30 for the base maps; Dungeon normally uses key 31. A temporarily unreadable text tree previously prevented the native boss tracker from forming a world context. Dungeon now uses its fixed catalogue identity directly for native map ID 1.
-- Startup at `007f9340` references **Data\Gate.bmd** and **Data\Local\movereq.bmd**. Their contents are separate assets; the executables do not supply their deployed data.
-- Terrain loader `007d21b0` supports byte and word attribute buffers (0x10004 and 0x20004 bytes after decoding). Terrain attributes describe collision and flags. They do not establish named boss spawn slots or Bless's two-part timer boundary.
+The supported live build is Main.exe SHA-256 `9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6`.
 
-Only Main.exe and Launcher.exe were attached. Existing terrain/gate research came from the different MuMain reference build. Its Dungeon/Dungeon2/Dungeon3 warps and integrity sentinel at (227,120) remain **reference evidence**, not a verified Bless Dungeon 1/2 boundary. The user explicitly said those splits differ. No new boundary or spawn coordinates have been invented.
+- Dungeon uses native map ID 1 and terrain folder `World2`.
+- The client stores hero and monster tile coordinates as 32-bit values at character-record offsets `+0xb4/+0xb8`. Valid tile coordinates are 0–255.
+- The native observer reads the character table twice and publishes hero coordinates only when identity and both coordinate fields remain stable.
+- The explicit death-state field at `+0x34` remains the only native death proof. Disappearance, proximity, and HP snapshots do not imply a kill.
+- Existing terrain and gate data came from a different MuMain reference build. Its Dungeon/Dungeon2/Dungeon3 labels and the `(227,120)` integrity sentinel are not used to assign Bless parts.
 
-## Changes and diagnostics
+## Verified route transition
 
-Invalid or changing coordinates no longer discard a monster with a stable identity and readable life state. Its wire position is null; explicit death detection continues. Identity changes, missing allocations, invalid death counters and gaps still invalidate death inference.
+The October 15 read-only trace recorded 3,673 accepted samples and zero dropped samples. The player labeled Dungeon 1 entry at 23:18:21 Europe/Riga near `(40,14)` and Dungeon 1 exit at 23:21:47 at `(243,128)`, the Dungeon 2 entrance.
 
-Pending Dungeon E/D deaths show observed X/Y and map ID in History, with a persistent History count and a link from Mobs. Selecting a part uses the original observation timestamp. General Dungeon bosses still start their one map timer directly.
+The low landing near `(3,17)` establishes Dungeon 1. After that state exists, moving through the doorway and reaching `X >= 235, Y >= 134` establishes Dungeon 2. `X >= 235, Y <= 122` is the reverse threshold. The six-tile band around the reported doorway retains the previous part so small movements cannot flip the classification.
 
-In **Settings → Running Bless client → Dungeon observations**, watch the exact names, monster type/object IDs, tile coordinates and death counters. After a missed kill click **Copy Dungeon diagnostics** before stopping the watcher. Paste the report into this conversation. It includes the current monsters, each object's last observed state (up to 400), and the last 50 native Dungeon death events, including names that did not match the catalogue. It excludes characters, accounts and chat. It stays in memory and clears on disconnect; copied text is not uploaded automatically. A disappearing monster still does not count as dead.
+Later Dungeon 2 samples returned through coordinates near `(150,238)`, overlapping the area traversed before Dungeon 1. A global rectangle or Y-only split would therefore be wrong. MuTimer keeps the route state until the client leaves map ID 1, changes server, disconnects, or returns through a verified anchor.
 
-For map inspection, upload a ZIP containing the current game's:
+## App behavior
 
-- `Data/World2/EncTerrain2.att`, `EncTerrain2.map`, `EncTerrain2.obj`;
-- `Data/Gate.bmd`;
-- `Data/Local/movereq.bmd` (or equivalent MoveReq files);
-- `Data/Custom/Config/Monster.dat`, if present, to check the actual monster definitions and names.
+When a part is established, Dungeon E/D sightings and explicit deaths use only that part's catalogue record. When it is unknown, pending deaths show observed X/Y and map ID in History, and selecting a part uses the original observation timestamp. General Dungeon bosses continue to use their single Dungeon timer.
 
-Terrain and portals can establish geometry. If the two timer parts or Ancient Lord placements are server-defined rather than labeled in those assets, verified E/D spawn coordinates in each part or server placement data will still be needed. No automatic two-part assignment is enabled until that mapping is verified.
+In **Settings → Running Bless client → Dungeon observations**, the diagnostic readout now includes the detected part and current hero position. **Copy Dungeon diagnostics** includes the route state, current monsters, last-seen monsters, and the last 50 native Dungeon death events. It excludes accounts and chat and is not uploaded automatically.
+
+Connecting in the middle of Dungeon 2 can remain unknown until MuTimer sees an anchor. This fallback avoids inventing a part when overlapping coordinates do not prove route progression.
 
 ## Validation
 
-Native fixtures cover stable Dungeon deaths with missing coordinates, torn coordinates, map identity without localized text, corpse baselines, object reuse and absence. Browser checks cover pending part selection, coordinate/map display, copy diagnostics, unmatched names, reload persistence and disconnect clearing. Linux cross-builds verify packaging. Live Windows/Bless sampling and the reported failure still require the user's client observation report.
+Native fixtures cover stable Dungeon deaths with missing coordinates, torn coordinates, map identity without localized text, corpse baselines, object reuse, and absence. The Dungeon classifier check covers unknown fallback, the Dungeon 1 landing, doorway hysteresis, Dungeon 2 persistence through overlapping coordinates, and map reset. The Windows desktop project builds successfully for the supported target.

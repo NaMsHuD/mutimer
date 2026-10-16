@@ -2,16 +2,34 @@
 // Interprets decoded client facts. Disappearance and HP snapshots never imply death.
 class ClientObserver {
   constructor(records, callbacks) { this.records = records; this.callbacks = callbacks; this.reset(); }
-  reset() { this.session = crypto.randomUUID(); this.server=null;this.map = null; this.mapId = null; this.objects = new Map(); this.dead = new Set(); this.armed = false; }
-  setServer(server){if(server!==this.server){this.objects.clear();this.dead.clear();}this.server=server;}
+  reset() { this.session = crypto.randomUUID(); this.server=null;this.map = null; this.mapId = null; this.objects = new Map(); this.dead = new Set(); this.armed = false; this.resetDungeonPart(); }
+  resetDungeonPart(){this.dungeonPart=null;this.dungeonPosition=null;}
+  setServer(server){if(server!==this.server){this.objects.clear();this.dead.clear();this.resetDungeonPart();}this.server=server;}
   context(map, mapId) {
     const label = mapId === 1 ? 'Dungeon' : map === 'Land of Trial' ? 'Land of Trial 1' : map;
-    if (label !== this.map || mapId !== this.mapId) { this.objects.clear(); this.dead.clear(); }
+    if (label !== this.map || mapId !== this.mapId) { this.objects.clear(); this.dead.clear(); this.resetDungeonPart(); }
     this.map = label; this.mapId = mapId;
+  }
+  playerPosition(mapId, position) {
+    if (mapId !== 1 || !Array.isArray(position) || position.length !== 2 || !position.every(value => Number.isInteger(value) && value >= 0 && value <= 255)) {
+      if(mapId !== 1)this.resetDungeonPart();
+      return this.dungeonPart;
+    }
+    if(this.mapId!==1)this.context('Dungeon',1);
+    const [x,y]=position, before=this.dungeonPart;
+    // Verified 2026-10-15 route: the first-part landing is (3,17), and the
+    // second-part doorway is (243,128). Later coordinates overlap the area
+    // before part 1, so retain route progression instead of using a Y split.
+    if((x<=12&&y<=25)||(this.dungeonPart===null&&y<=120))this.dungeonPart='Dungeon 1';
+    if(this.dungeonPart==='Dungeon 1'&&x>=235&&y>=134)this.dungeonPart='Dungeon 2';
+    else if(this.dungeonPart==='Dungeon 2'&&x>=235&&y<=122)this.dungeonPart='Dungeon 1';
+    this.dungeonPosition=[x,y];
+    if(before!==this.dungeonPart)this.callbacks.dungeonPart?.(this.dungeonPart,{position:[x,y],previous:before});
+    return this.dungeonPart;
   }
   candidates(name) {
     return this.records.filter(record => record.name === name && (record.map === this.map ||
-      (this.map === 'Dungeon' && ['Dungeon 1', 'Dungeon 2'].includes(record.map))));
+      (this.map === 'Dungeon' && (this.dungeonPart ? record.map === this.dungeonPart : ['Dungeon 1', 'Dungeon 2'].includes(record.map)))));
   }
   snapshot(state) {
     this.callbacks.snapshot?.(state);
@@ -61,9 +79,11 @@ class ClientObserver {
       if (!candidates.length) continue;
       this.dead.add(victim.id);
       const tracked = this.objects.get(victim.id); if (tracked) tracked.dead = true;
-      const fact = { id: `${this.session}:${event.seq}`, name: victim.name,server:this.server,map: this.map, mapId: this.mapId, at, objectId: victim.id,
+      const factMap=this.map==='Dungeon'&&this.dungeonPart?this.dungeonPart:this.map;
+      const fact = { id: `${this.session}:${event.seq}`, name: victim.name,server:this.server,map: factMap, mapId: this.mapId, at, objectId: victim.id,
         monsterType: victim.monster_type ?? null,
         position: Array.isArray(victim.position) && victim.position.length === 2 && victim.position.every(value => Number.isInteger(value) && value >= 0 && value <= 255) ? victim.position : null,
+        dungeonPart: this.map==='Dungeon'?this.dungeonPart:null,
         candidates: candidates.map(record => record.id),
         captureMethod: event.capture_method ?? 'control-socket', timing: event.timing ?? 'client-event', pollMs: event.poll_ms ?? null };
       if (candidates.length === 1) this.callbacks.kill(candidates[0].id, fact);

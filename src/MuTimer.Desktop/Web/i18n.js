@@ -674,6 +674,7 @@
   "Observed monster coordinates:": "Наблюдаемые координаты монстра:",
   "Monster coordinates unavailable": "Координаты монстра недоступны",
   "The Dungeon 1/2 boundary is not verified.": "Граница Dungeon 1/2 не подтверждена.",
+  "The Dungeon part was not established for this observation.": "Часть Dungeon не была определена для этого наблюдения.",
   "Its timer starts after you select the part.": "Таймер запускается после выбора части.",
   "Death confirmed at": "Смерть подтверждена",
   "choose part": "выберите часть",

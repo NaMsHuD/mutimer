@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "unverified",
+  "status": "verified_route_transition",
   "map_id": 1,
   "terrain_folder": "World2",
   "tile_bounds": [
@@ -11,7 +11,7 @@
   ],
   "world_units_per_tile": 100,
   "regions": [],
-  "note": "The user confirmed that Bless Dungeon 1/2 uses a different split from the reference Dungeon/Dungeon2/Dungeon3 warp sections. The actual region coordinates are still unverified. Reference warp destinations and the loader integrity sentinel (227,120) must not be used to assign parts. Automatic part assignment is disabled.",
+  "note": "A live read-only trace on the supported October 13 client verified route progression. Dungeon 1 is established at the low landing/corridor and Dungeon 2 after crossing the doorway at approximately (243,128). Later coordinates overlap the route before Dungeon 1, so classification is stateful and keeps manual review when the route state is unknown.",
   "reference_commit": "21728b1e5b03e0763b38ef9e23f79645e0df7ad2",
   "terrain_attribute_sha256": "28ceef72610a7ab87b53167469a1c34afeefb5cf49358eca0156945e9c82b97f",
   "reference_warp_destinations": [
@@ -234,12 +234,24 @@
   },
   "split_confirmation": {
     "source": "user",
-    "date": "2026-10-12",
-    "relationship": "different_from_reference_warp_sections"
+    "date": "2026-10-15",
+    "relationship": "live_route_labels_with_timestamps"
   },
-  "automatic_part_assignment": false,
+  "route_classifier": {
+    "dungeon_1_anchor": {
+      "landing": [3, 17],
+      "initial_inference": "y <= 120"
+    },
+    "dungeon_2_transition": {
+      "reported_doorway": [243, 128],
+      "forward_hysteresis": "x >= 235 and y >= 134",
+      "reverse_hysteresis": "x >= 235 and y <= 122"
+    },
+    "unknown_behavior": "manual_part_review"
+  },
+  "automatic_part_assignment": true,
   "exact_client_inspection": {
-    "sha256": "cb4d0f113c2683409bfde3899beccb35eab21e49d6d65036cbbda2ca771c1bb7",
+    "sha256": "9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6",
     "map_id": 1,
     "terrain_folder": "World2",
     "monster_tile_offsets": [
@@ -251,6 +263,6 @@
     "gate_path": "Data/Gate.bmd",
     "move_path": "Data/Local/movereq.bmd",
     "deployed_assets_supplied": false,
-    "part_boundary": "unverified"
+    "part_boundary": "stateful route transition verified by live trace on 2026-10-15"
   }
 }

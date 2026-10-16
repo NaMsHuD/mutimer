@@ -120,7 +120,7 @@ public sealed class PacketStream
 
 public sealed class PacketKillTracker
 {
-    readonly Dictionary<int,(string Name,long At)> names=new();readonly Dictionary<int,long> lastDeaths=new();PacketWorldContext? context;int? connectionHero;long sequence;
+    readonly Dictionary<int,(string Name,long At,int? ClassId)> names=new();readonly Dictionary<int,long> lastDeaths=new();PacketWorldContext? context;int? connectionHero;long sequence;
     readonly List<PacketDamage> damage=new();readonly List<(int Actor,long At)> skills=new();long? coverageAt;long? clippedAt;long? skillClippedAt;
     void ClearEvidence(){names.Clear();lastDeaths.Clear();damage.Clear();skills.Clear();coverageAt=null;clippedAt=null;skillClippedAt=null;}
     public void Context(PacketWorldContext value)
@@ -143,19 +143,31 @@ public sealed class PacketKillTracker
             skills.Add((BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(5,2))&0x7fff,at));if(skills.Count>2048){skillClippedAt=at;skills.RemoveAt(0);}
         }
         if(op==0x14&&frame[0]==0xc1&&frame.Length>=4&&frame.Length==4+2*frame[3])for(int i=4;i<frame.Length;i+=2)names.Remove(BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(i,2))&0x7fff);
-        // Only first-entry offsets have been cross-checked in this Bless capture.
+        // Each entry is 36 bytes plus its visible-effect list. Bless can append one zero byte.
+        // Stage all mappings and only commit after the entire variable-length packet validates.
         if(op==0x12&&frame[0]==0xc2&&frame.Length>=41&&frame[4]>0)
         {
-            var field=frame.AsSpan(27,10);int end=field.IndexOf((byte)0);if(end<0)end=10;
-            var chars=field.Slice(0,end).ToArray();if(chars.Length>0&&chars.All(b=>b>=33&&b<=126))names[BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(5,2))&0x7fff]=(Encoding.ASCII.GetString(chars),at);
+            var mappings=new List<(int Id,string Name,int? ClassId)>();int offset=5;bool valid=BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(1,2))==frame.Length;
+            for(int index=0;valid&&index<frame[4];index++)
+            {
+                if(offset+36>frame.Length){valid=false;break;}
+                int next=offset+36+frame[offset+35];if(next>frame.Length){valid=false;break;}
+                var field=frame.AsSpan(offset+22,10);int end=field.IndexOf((byte)0);if(end<0)end=10;
+                var chars=field.Slice(0,end).ToArray();
+                int family=(frame[offset+4]>>3)>>2;
+                if(chars.Length>0&&chars.All(b=>b>=33&&b<=126))mappings.Add((BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(offset,2))&0x7fff,Encoding.ASCII.GetString(chars),family is >=0 and <=6?family:null));
+                offset=next;
+            }
+            valid&=offset==frame.Length||offset+1==frame.Length&&frame[offset]==0;
+            if(valid)foreach(var mapping in mappings)names[mapping.Id]=(mapping.Name,at,mapping.ClassId);
         }
         if(op!=0x17||frame[0]!=0xc1||frame.Length!=9||context is null||at-context.At is <0 or >2500||context.HeroId<0)return null;
         int victim=BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(3,2)),killer=BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(7,2));
         bool self=victim==context.HeroId,given=killer==context.HeroId&&!self;
         if(!self&&!given||connectionHero.HasValue&&connectionHero!=context.HeroId||lastDeaths.TryGetValue(victim,out long previous)&&at-previous<1500)return null;
         foreach(int key in lastDeaths.Where(pair=>at-pair.Value>10000).Select(pair=>pair.Key).ToArray())lastDeaths.Remove(key);
-        lastDeaths[victim]=at;string? Name(int id)=>names.TryGetValue(id,out var mapping)&&at-mapping.At is >=0 and <=20000?mapping.Name:null;
-        string? name=given?context.HeroName:Name(killer),victimName=self?context.HeroName:Name(victim);
+        lastDeaths[victim]=at;(string Name,long At,int? ClassId)? Identity(int id)=>names.TryGetValue(id,out var mapping)&&at-mapping.At is >=0 and <=20000?mapping:null;
+        var killerIdentity=Identity(killer);string? name=given?context.HeroName:killerIdentity?.Name,victimName=self?context.HeroName:Identity(victim)?.Name;
         // An unknown outgoing target might be a monster. Only character-list evidence makes it a PvP kill.
         if(given&&victimName is null)return null;
         var received=damage.Where(item=>item.victim_id==victim&&at-item.at is >=0 and <=5000).OrderBy(item=>item.at).ToArray();
@@ -166,7 +178,8 @@ public sealed class PacketKillTracker
         ulong? sdDamage=received.Length==0?null:received.Aggregate(0UL,(sum,item)=>sum+item.sd_damage);
         var matchingActors=context.Players?.Where(actor=>actor.Id==killer&&actor.Name==name&&at-actor.At is >=0 and <=1500).Take(2).ToArray();
         var actor=matchingActors?.Length==1?matchingActors[0]:null;
-        int? actorClass=actor?.ClassId is >=0 and <=6?actor.ClassId:null;
+        int? actorClass=actor?.ClassId is >=0 and <=6?actor.ClassId:killerIdentity?.ClassId;
+        string? classEvidence=actor?.ClassId is >=0 and <=6?"Stable client-observed character class; ID and name match decoded killer":killerIdentity?.ClassId is not null?"Decoded C2/12 appearance; same fresh entry supplies killer ID and name":null;
         double? distance=self&&context.HeroX is int hx&&context.HeroY is int hy&&actor?.X is int ax&&actor.Y is int ay?Math.Sqrt((hx-ax)*(hx-ax)+(hy-ay)*(hy-ay)):null;
         bool cadence=animations.Length>=3&&animations[^1].At-animations[0].At>=1000&&(!skillClippedAt.HasValue||at-skillClippedAt.Value>5000);
         // A wire ID proves the source reference; a nearby player never supplies that ID.
@@ -174,7 +187,7 @@ public sealed class PacketKillTracker
             victim,killer,victimName,context.Map,"Decoded C1/17; "+(given?"killer ID matches selected hero; victim name "+(victimName is null?"unknown":"from decoded player entry"):name is null?"killer name unavailable":"killer ID matched an earlier decoded player entry"),"Local packet arrival time",BinaryPrimitives.ReadUInt16BigEndian(frame.AsSpan(5,2)),true,given,given?"kill":"death",
             received,hpDamage,sdDamage,clipped,coverageAt.HasValue&&at-coverageAt.Value>=5000&&!clipped,
             cadence?animations.Length:null,cadence?animations[^1].At-animations[0].At:null,
-            self?actorClass:null,self&&actorClass.HasValue?"Stable client-observed character class; ID and name match decoded killer":null,distance,self?context.HeroX:null,self?context.HeroY:null);
+            self?actorClass:null,self?classEvidence:null,distance,self?context.HeroX:null,self?context.HeroY:null);
         damage.RemoveAll(item=>item.victim_id==victim);if(self)coverageAt=at;
         return result;
     }

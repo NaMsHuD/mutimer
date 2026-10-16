@@ -57,7 +57,13 @@ public static class DeathLogFormatter
         if(Number("attacker_skill_messages") is double count&&count>=3&&Number("attacker_skill_span_ms") is double span&&span>=1000)
             lines.Add($"Killer skill-animation messages: {count:0} over {span/1000:0.00}s · {(count-1)*1000/span:0.00} messages/s (not the attack-speed stat)");
         var unavailable=new List<string>();
-        if(Number("class_id") is double cls&&cls<=6&&Math.Truncate(cls)==cls)lines.Add("Attacker class family: "+new[]{"Dark Wizard","Dark Knight","Fairy Elf","Magic Gladiator","Dark Lord","Summoner","Rage Fighter"}[(int)cls]+(Known("class_evidence")?" (client observed)":""));else unavailable.Add("class");
+        if(Number("class_id") is double cls&&cls<=6&&Math.Truncate(cls)==cls)
+        {
+            string evidence=Text("class_evidence");
+            string suffix=evidence.StartsWith("Decoded C2/12",StringComparison.Ordinal)?" (decoded player packet)":Known("class_evidence")?" (client observed)":"";
+            lines.Add("Attacker class family: "+new[]{"Dark Wizard","Dark Knight","Fairy Elf","Magic Gladiator","Dark Lord","Summoner","Rage Fighter"}[(int)cls]+suffix);
+        }
+        else unavailable.Add("class");
         if(Number("level") is double level)lines.Add("Attacker level: "+N(level));else unavailable.Add("level");
         if(Number("defense") is double defense)lines.Add("Attacker defense: "+N(defense));else unavailable.Add("defense");
         if(!Known("attack_speed"))unavailable.Add("attack-speed stat");

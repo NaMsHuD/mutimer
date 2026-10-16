@@ -4,7 +4,12 @@
 
 **Finding:** Bless uses the MU Online protocol family which OpenMU implements. The evidence does not establish that Bless uses OpenMU's networking library or server software. Bless's observed combat protocol has custom differences, so OpenMU is a reference rather than a drop-in decoder.
 
-Scope: public OpenMU source/documentation inspected on this date, compared offline with the October 13 Main.exe investigation and saved PID 27652 capture. Main.exe SHA-256: `9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6`. No new game attachment or server traffic was performed. Public URLs below follow a moving branch/site; no immutable repository revision was acquired.
+Scope: public OpenMU source/documentation inspected at commit
+`d5d0c6a31d68cfb15d0871a24c740e0a7e1379c9`, compared offline with the
+October 13 Main.exe investigation and the saved captures. Main.exe SHA-256:
+`9d81f75cfe64ffcffb4941a5efeefe646990cdd544277fca16278324a9a67ae6`.
+The five-minute capture used the existing game connection and the passive
+receive-only recorder; no request was sent to a server for this comparison.
 
 ## Implementation and framing
 
@@ -25,6 +30,30 @@ The Bless executable contains a separate authenticated-record path investigated 
 | OpenMU extended damage | C1/11, 16 bytes; flags at 3, little-endian victim at 4, damage integers at 8 and 12 | Bless DC has a different length, ordering and encoding | Also not the observed Bless layout |
 
 References: [death](https://munique.github.io/OpenMU/Packets/C1-17-ObjectGotKilled_by-server.html), [standard damage](https://munique.github.io/OpenMU/Packets/C1-11-ObjectHit_by-server.html), [extended damage](https://munique.github.io/OpenMU/Packets/C1-11-ObjectHitExtended_by-server.html). Bless field positions come from the exact-build handler investigation in [the player-hit report](player-hit-test.md), not from assuming these schemas apply.
+
+## Player viewport entries and class family
+
+OpenMU's commit-pinned [C2/12 packet
+definition](https://github.com/MUnique/OpenMU/blob/d5d0c6a31d68cfb15d0871a24c740e0a7e1379c9/docs/Packets/C2-12-AddCharactersToScope_by-server.md)
+places entries at byte 5. Its [custom
+indexer](https://github.com/MUnique/OpenMU/blob/d5d0c6a31d68cfb15d0871a24c740e0a7e1379c9/src/Network/Packets/ServerToClient/AddCharactersToScope.cs)
+advances 36 bytes plus the entry's effect count. The server serializer writes
+ID, position, 18 appearance bytes, ten name bytes, target position, rotation,
+hero state and effects in that order. Its [appearance
+serializer](https://github.com/MUnique/OpenMU/blob/d5d0c6a31d68cfb15d0871a24c740e0a7e1379c9/src/GameServer/RemoteView/AppearanceSerializer.cs)
+stores the class number in the upper five bits of the first appearance byte.
+
+The saved Bless capture independently validates that structure across all 268
+C2/12 packets: 1,089 entries, including 821 entries beyond the first, parse to
+the declared packet end; 52 packets have one additional zero byte. Exact-client
+analysis already established the Bless name copy from entry offset 22. The
+production tracker now validates a complete packet before publishing any name
+or class mapping. Replaying the five-minute stream resolves 9 of 10 selected-
+hero deaths; the one unresolved identity is 37.966 seconds old and remains
+outside the 20-second acceptance lifetime.
+
+This agreement is strong evidence for the packet layout and class field. It is
+still not evidence that the private Bless server uses OpenMU code.
 
 ## ZalupaEgor test interpretation
 

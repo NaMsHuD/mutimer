@@ -22,6 +22,15 @@ var namePacket=Convert.FromHexString("C2005912024E15E13D183AFF33333F0000060204F9
 tracker.Observe(namePacket,1000);Check(tracker.Observe(plain,1100) is {killer:"Raigor",confirmed_pvp:true,victim_id:19426},"Death identifies Raigor from decoded ID/name");
 Check(tracker.Observe(plain,1200) is null,"Repeated death deduplicated");
 Check(tracker.Observe(Convert.FromHexString("C109174E1500014BE2"),1250) is {type:"playerKill",victim:"Raigor",killer_is_self:true,confirmed_pvp:true},"Own PvP kill requires a decoded character victim");
+var multiTracker=new PacketKillTracker();multiTracker.Context(new("multi",19426,"ChuinonVN",110,"Arkania",1000));
+var multiPlayers=Convert.FromHexString("C2005D12024BD52EBC193BFF33333F1B6D87002CD1A0F000000800496D62616C616E6365002EBC130A818283843E52020106044DC13BB1193AFF22222F17594602FC00A0F00000000050686165746F6E0000003BB13306578182838404");
+multiTracker.Observe(multiPlayers,1000);Check(multiTracker.Observe(Convert.FromHexString("C109174BE200014DC1"),1100) is {killer:"Phaeton",confirmed_pvp:true,class_id:0,class_evidence:not null},"Variable C2/12 entries identify a killer and class beyond the first player");
+var trailingTracker=new PacketKillTracker();trailingTracker.Context(new("trailing",19426,"ChuinonVN",110,"Arkania",1000));
+var trailingZero=Convert.FromHexString("C2003412014BD52EBC193BFF33333F1B6D87002CD1A0F000000800496D62616C616E6365002EBC130A818283843E520201060400");
+trailingTracker.Observe(trailingZero,1000);Check(trailingTracker.Observe(Convert.FromHexString("C109174BE200014BD5"),1100) is {killer:"Imbalance",confirmed_pvp:true,class_id:0},"Bless optional C2/12 trailing zero is accepted after a complete entry");
+var malformedTracker=new PacketKillTracker();malformedTracker.Context(new("malformed",19426,"ChuinonVN",110,"Arkania",1000));
+var truncatedPlayers=multiPlayers[..^1];BinaryPrimitives.WriteUInt16BigEndian(truncatedPlayers.AsSpan(1,2),(ushort)truncatedPlayers.Length);
+malformedTracker.Observe(truncatedPlayers,1000);Check(malformedTracker.Observe(Convert.FromHexString("C109174BE200014DC1"),1100) is {killer:null,confirmed_pvp:false},"Truncated variable player packet cannot partially publish a name");
 Check(tracker.Observe(Convert.FromHexString("C10917012300014BE2"),1260) is null,"Unknown outgoing target is not invented as a player kill");
 tracker.Context(new("new-map",19426,"ChuinonVN",2,"Devias",1300));Check(tracker.Observe(plain,1400) is {killer:null,confirmed_pvp:false},"Map change clears killer mapping");
 tracker.Reset();tracker.Context(new("session",19426,"ChuinonVN",110,"Arkania",1000));tracker.Observe(namePacket,1000);tracker.Context(new("session",19426,"ChuinonVN",110,"Arkania",22000));Check(tracker.Observe(plain,22000) is {killer:null},"Stale player identity remains unknown");
@@ -47,10 +56,13 @@ Check(rich is {class_id:1,distance:5,x:100,y:100}&&rich.class_evidence is not nu
 var formatted=DeathLogFormatter.Format(JsonSerializer.SerializeToElement(rich));
 Check(formatted.Message.Contains("Last server hit: HP 500 · SD 800 · critical")&&formatted.Message.Contains("Death skill ID: 14"),"Popup fills last server hit, category and skill ID");
 Check(formatted.Message.Contains("not the attack-speed stat")&&formatted.Message.Contains("level, defense, attack-speed stat: unavailable"),"Unsupported attacker stats are explained rather than invented");
+var packetClassPresentation=DeathLogFormatter.Format(JsonSerializer.SerializeToElement(multiTracker.Observe(Convert.FromHexString("C109174BE200014DC1"),3000)!));
+Check(packetClassPresentation.Message.Contains("Dark Wizard (decoded player packet)"),"Popup labels packet-derived class evidence accurately");
 foreach(bool stale in new[]{false,true})
 {
  tracker.Context(new("actor-guard-"+stale,19426,"ChuinonVN",110,"Arkania",5000,new[]{new PacketActorObservation(19989,stale?"Raigor":"DifferentName",1,103,104,stale?1000:5000)},100,100));tracker.Observe(namePacket,4000);
- Check(tracker.Observe(plain,5000) is {class_id:null,distance:null},stale?"Stale actor snapshot cannot fill class/distance":"Matching object ID with a different name cannot fill killer stats");
+ var guarded=tracker.Observe(plain,5000);
+ Check(guarded is {class_id:0,distance:null}&&guarded.class_evidence?.StartsWith("Decoded C2/12 appearance",StringComparison.Ordinal)==true,stale?"Stale actor snapshot cannot replace packet class or fill distance":"Mismatched memory name cannot replace packet class or fill distance");
 }
 tracker.Context(new("combat-next",19426,"ChuinonVN",2,"Devias",3000));var reset=tracker.Observe(plain,3100)!;
 Check(reset.server_damage_samples?.Count==0&&reset.attacker_skill_messages is null&&reset.class_id is null,"Damage, cadence and actor enrichment reset with map/session");

@@ -333,7 +333,7 @@ function renderReviews() {
   $('review-count').hidden = $('pending-reviews').hidden = pending.length === 0;
   $('review-count').textContent = pending.length;
   $('pending-reviews').textContent = `${pending.length} Dungeon deaths recorded · choose part in History`;
-  $('review-list').innerHTML = pending.reverse().map(item => `<div class="history-row review-row"><div><div class="history-item-title">${escaped(item.name)} · ${escaped(mapLabel(item.map,item.server??null))} · choose part</div><p class="setting-description">Death confirmed at ${timeWithDate(item.at)}. Its timer starts after you select the part.</p><p class="setting-description">${escaped(observedPosition(item.position))}${Number.isInteger(item.mapId) ? ` · Map ID ${item.mapId}` : ''}. The Dungeon 1/2 boundary is not verified.</p><div class="review-actions">${item.candidates.map(id => `<button class="button small" data-resolve="${escaped(item.id)}" data-candidate="${id}">${escaped(mapLabel(byId.get(id).map,item.server??null))}</button>`).join('')}<button class="button ghost small" data-dismiss="${escaped(item.id)}">Dismiss</button></div></div></div>`).join('');
+  $('review-list').innerHTML = pending.reverse().map(item => `<div class="history-row review-row"><div><div class="history-item-title">${escaped(item.name)} · ${escaped(mapLabel(item.map,item.server??null))} · choose part</div><p class="setting-description">Death confirmed at ${timeWithDate(item.at)}. Its timer starts after you select the part.</p><p class="setting-description">${escaped(observedPosition(item.position))}${Number.isInteger(item.mapId) ? ` · Map ID ${item.mapId}` : ''}. The Dungeon part was not established for this observation.</p><div class="review-actions">${item.candidates.map(id => `<button class="button small" data-resolve="${escaped(item.id)}" data-candidate="${id}">${escaped(mapLabel(byId.get(id).map,item.server??null))}</button>`).join('')}<button class="button ghost small" data-dismiss="${escaped(item.id)}">Dismiss</button></div></div></div>`).join('');
 }
 function observedPosition(position) {
   return Array.isArray(position) && position.length === 2 && position.every(value => Number.isInteger(value) && value >= 0 && value <= 255)
@@ -343,13 +343,14 @@ function dungeonDiagnostics(snapshot) {
   const active = snapshot.scene === 'world' && snapshot.map === 1;
   $('dungeon-diagnostics').hidden = !active;
   if (!active) { $('dungeon-diagnostics').textContent = ''; $('dungeon-observations').hidden = dungeonReadout === null; return; }
-  dungeonReadout = { server:observer.server,mapId:1, map:'Dungeon', observedAt:new Date().toISOString(), monsters:(snapshot.nearby || []).filter(monster=>monster.kind==='monster').map(diagnosticMonster) };
+  dungeonReadout = { server:observer.server,mapId:1, map:'Dungeon',part:observer.dungeonPart,playerPosition:observer.dungeonPosition, observedAt:new Date().toISOString(), monsters:(snapshot.nearby || []).filter(monster=>monster.kind==='monster').map(diagnosticMonster) };
   for(const monster of dungeonReadout.monsters) dungeonSeen.set(monster.id,{...monster,observedAt:dungeonReadout.observedAt});
   while(dungeonSeen.size>400) dungeonSeen.delete(dungeonSeen.keys().next().value);
   $('dungeon-observations').hidden = false;
   $('dungeon-monsters').textContent = dungeonReadout.monsters.map(monster => `${monster.name} · type ${monster.type} · object ${monster.id} · ${monster.alive ? 'alive' : 'dead'} · ${observedPosition(monster.position)} · death counter ${monster.deathCounter ?? ''}`).join('\n') || 'No monsters in the current observation';
   const ancient = (snapshot.nearby || []).filter(monster => monster.kind === 'monster' && ['Ancient Lord (E)', 'Ancient Lord (D)'].includes(monster.name));
-  $('dungeon-diagnostics').textContent = `Dungeon · Map ID 1 · ${ancient.length ? ancient.map(monster => `${monster.name} · ${observedPosition(monster.position)}`).join(' · ') : 'No Ancient Lord in the current observation'}. Dungeon deaths need a part selected in History.`;
+  const part=observer.dungeonPart||'part not established';
+  $('dungeon-diagnostics').textContent = `Dungeon · Map ID 1 · ${part} · ${ancient.length ? ancient.map(monster => `${monster.name} · ${observedPosition(monster.position)}`).join(' · ') : 'No Ancient Lord in the current observation'}. ${observer.dungeonPart?'Dungeon deaths are assigned to the detected part.':'Dungeon deaths need a part selected in History.'}`;
 }
 function diagnosticMonster(monster) { return {name:monster.name,id:monster.id,type:monster.monster_type??null,alive:monster.alive,position:monster.position??null,deathCounter:monster.death_frames??null}; }
 $('copy-dungeon-diagnostics').onclick = async () => {
@@ -375,6 +376,7 @@ const observer = new ClientObserver(records, {
   snapshot: dungeonDiagnostics,
   deathDiagnostic: (event,mapId) => {if(mapId===1&&event.victim?.kind==='monster') {dungeonDeaths.push({at:event.time,...diagnosticMonster(event.victim)});dungeonDeaths=dungeonDeaths.slice(-50);}},
   kill: observedKill,
+  dungeonPart: part => {if(dungeonReadout){dungeonReadout.part=part;dungeonReadout.playerPosition=observer.dungeonPosition;}},
   sighting: fact => {
     if (!ready || blocked || (!state.settings.sightingAlerts&&!state.settings.sightingAudio) || !fact.candidates.some(record => state.favorites.includes(record.id))) return false;
     const text = `${fact.name} · ${mapLabel(fact.map,fact.server??null)}${fact.candidates.length > 1 ? ' (part unknown)' : ''} · alive in client view`;
@@ -459,7 +461,7 @@ if (bridge) {
     else if (message.type === 'overlayMoved') {if(Number.isFinite(message.x)&&Number.isFinite(message.y)&&Math.abs(message.x)<=100000&&Math.abs(message.y)<=100000){state.settings[message.kind==='dps'?'dpsOverlayX':'overlayX']=message.x;state.settings[message.kind==='dps'?'dpsOverlayY':'overlayY']=message.y;save();}}
     else if (message.type === 'combatSnapshot') window.MuCombat?.snapshot(message);
     else if (message.type === 'targetDamage') {window.MuCombat?.damage(message);}
-    else if (message.type === 'playerObservation') {if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
+    else if (message.type === 'playerObservation') {observer.playerPosition(message.map,message.position);if(message.player||!message.world_active){playerState=message.player;playerMap=message.player?message.map:null;playerMapName=message.map_name||null;playerObservedAt=Date.now();xpTracker.observe(message.player,message.at);}eventTicks();renderXp();}
     else if (message.type === 'publicNotice') publicNotice(message);
     else if (message.type === 'alertError' && !blocked) warn(message.message);
     else if (message.type === 'alert') toast(message.message);
