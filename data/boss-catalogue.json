@@ -5,8 +5,8 @@
     "client_language": "English"
   },
   "source": {
-    "records_obtained_from": "user-supplied full mob list and Dungeon-part correction",
-    "date": "2026-10-12",
+    "records_obtained_from": "user-supplied full mob list and Dungeon-part corrections",
+    "date": "2026-10-18",
     "independently_verified": false
   },
   "records": [
@@ -24,10 +24,35 @@
         "minimum_seconds": null,
         "maximum_seconds": null
       },
-      "spawn_count": 1,
+      "spawn_count": 2,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-18",
+      "display_name": "Ancient Lord (E) 1",
+      "spawn_slot": 1,
+      "spawn_group": "ancient-lord-e--dungeon-1"
+    },
+    {
+      "id": "ancient-lord-e--dungeon-1--2",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Dungeon 1",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": 2,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-18",
+      "display_name": "Ancient Lord (E) 2",
+      "spawn_slot": 2,
+      "spawn_group": "ancient-lord-e--dungeon-1"
     },
     {
       "id": "ancient-lord-e--dungeon-2",
@@ -43,10 +68,35 @@
         "minimum_seconds": null,
         "maximum_seconds": null
       },
-      "spawn_count": 1,
+      "spawn_count": 2,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-18",
+      "display_name": "Ancient Lord (E) 1",
+      "spawn_slot": 1,
+      "spawn_group": "ancient-lord-e--dungeon-2"
+    },
+    {
+      "id": "ancient-lord-e--dungeon-2--2",
+      "boss_id": "ancient-lord-e",
+      "name": "Ancient Lord (E)",
+      "map": "Dungeon 2",
+      "category": "ancient",
+      "respawn": {
+        "kind": "interval",
+        "raw": "30min",
+        "approximate": false,
+        "nominal_seconds": 1800,
+        "minimum_seconds": null,
+        "maximum_seconds": null
+      },
+      "spawn_count": 2,
+      "uncertain": false,
+      "uncertainty_note": null,
+      "evidence": "user_configuration_2026-10-18",
+      "display_name": "Ancient Lord (E) 2",
+      "spawn_slot": 2,
+      "spawn_group": "ancient-lord-e--dungeon-2"
     },
     {
       "id": "ancient-lord-e--ruined-lorencia",
@@ -65,7 +115,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-e--land-of-trial",
@@ -84,7 +137,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-e--land-of-trial-2",
@@ -103,7 +159,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-e--land-of-trial-3",
@@ -122,7 +181,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-d--dungeon-1",
@@ -138,10 +200,13 @@
         "minimum_seconds": null,
         "maximum_seconds": null
       },
-      "spawn_count": 1,
+      "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-d--dungeon-2",
@@ -157,10 +222,13 @@
         "minimum_seconds": null,
         "maximum_seconds": null
       },
-      "spawn_count": 1,
+      "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-d--jungle-noria",
@@ -179,7 +247,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-d--land-of-trial",
@@ -198,7 +269,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-d--land-of-trial-2",
@@ -217,7 +291,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-d--land-of-trial-3",
@@ -236,7 +313,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-c--snowstorm-devias",
@@ -255,7 +335,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-c--land-of-trial",
@@ -274,7 +357,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-c--land-of-trial-2",
@@ -293,7 +379,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-c--land-of-trial-3",
@@ -312,7 +401,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-b--land-of-trial",
@@ -331,7 +423,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-b--land-of-trial-2",
@@ -350,7 +445,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ancient-lord-a--land-of-trial",
@@ -369,7 +467,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "relics-of-kundun--dungeon",
@@ -388,7 +489,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "relics-of-kundun--silent-grounds",
@@ -407,7 +511,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "relics-of-kundun--swamp-of-peace",
@@ -426,7 +533,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "relics-of-kundun--land-of-trial",
@@ -445,7 +555,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "relics-of-kundun--land-of-trial-2",
@@ -464,7 +577,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "relics-of-kundun--kalima-7",
@@ -483,7 +599,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "death-dealer--ruined-lorencia",
@@ -502,7 +621,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ice-warrior--snowstorm-devias",
@@ -521,7 +643,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "rusthand--jungle-noria",
@@ -540,7 +665,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "pharaoh--elbeland",
@@ -559,7 +687,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "elder-dragon--crywolf",
@@ -578,7 +709,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "condor-beast--swamp-of-peace",
@@ -597,7 +731,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "pyrelord-unchained--balgass-refuge",
@@ -616,7 +753,10 @@
       "spawn_count": null,
       "uncertain": true,
       "uncertainty_note": "Not 100% — clarification needed",
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "sea-shogun--abyssal-sanctuary",
@@ -635,7 +775,10 @@
       "spawn_count": null,
       "uncertain": true,
       "uncertainty_note": "Not 100% — clarification needed",
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "lava-demon--balgass-refuge",
@@ -654,7 +797,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "golemgeist--swamp-of-peace",
@@ -673,7 +819,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bullfighter-conqueror--ruined-lorencia",
@@ -692,7 +841,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "corrupted-sylvan--jungle-noria",
@@ -711,7 +863,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "ragehorn--elbeland",
@@ -730,7 +885,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "frost-queen--snowstorm-devias",
@@ -749,7 +907,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "metal-balrog--ruined-lorencia",
@@ -768,7 +929,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "metal-balrog--snowstorm-devias",
@@ -787,7 +951,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--arkania",
@@ -806,7 +973,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--ruined-lorencia",
@@ -825,7 +995,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--jungle-noria",
@@ -844,7 +1017,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--snowstorm-devias",
@@ -863,7 +1039,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--elbeland",
@@ -882,7 +1061,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--dungeon",
@@ -901,7 +1083,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--hell-dungeon",
@@ -920,7 +1105,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--kanturu-core",
@@ -939,7 +1127,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--land-of-trial",
@@ -958,7 +1149,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--land-of-trial-2",
@@ -977,7 +1171,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--land-of-trial-3",
@@ -996,7 +1193,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--stadium",
@@ -1015,7 +1215,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "soldier--bless-arena",
@@ -1034,7 +1237,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--arkania",
@@ -1053,7 +1259,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--ruined-lorencia",
@@ -1072,7 +1281,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--jungle-noria",
@@ -1091,7 +1303,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--elbeland",
@@ -1110,7 +1325,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--dungeon",
@@ -1129,7 +1347,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--tarkan",
@@ -1148,7 +1369,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--land-of-trial",
@@ -1167,7 +1391,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--land-of-trial-2",
@@ -1186,7 +1413,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--land-of-trial-3",
@@ -1205,7 +1435,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--stadium",
@@ -1224,7 +1457,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "bali--bless-arena",
@@ -1243,7 +1479,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "zaikan--ruined-lorencia",
@@ -1262,7 +1501,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "zaikan--tarkan",
@@ -1281,7 +1523,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "zaikan--stadium",
@@ -1300,7 +1545,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "armored-goldsmith--devias",
@@ -1319,7 +1567,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "armored-goldsmith--snowstorm-devias",
@@ -1338,7 +1589,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "armored-goldsmith--dungeon",
@@ -1357,7 +1611,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "armored-goldsmith--elbeland",
@@ -1376,7 +1633,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "erohim--land-of-trial",
@@ -1395,7 +1655,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "erohim--land-of-trial-2",
@@ -1414,7 +1677,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "erohim--land-of-trial-3",
@@ -1433,7 +1699,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "erohim--bless-arena",
@@ -1452,7 +1721,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "asteroth--bless-arena",
@@ -1472,7 +1744,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "wukong--arkania",
@@ -1491,7 +1766,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "wukong--elbeland",
@@ -1510,7 +1788,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "linhao--arkania",
@@ -1529,7 +1810,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     },
     {
       "id": "linhao--elbeland",
@@ -1548,7 +1832,10 @@
       "spawn_count": null,
       "uncertain": false,
       "uncertainty_note": null,
-      "evidence": "user_configuration_2026-10-12"
+      "evidence": "user_configuration_2026-10-12",
+      "display_name": null,
+      "spawn_slot": null,
+      "spawn_group": null
     }
   ]
 }

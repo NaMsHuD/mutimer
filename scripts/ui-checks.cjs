@@ -29,9 +29,9 @@ const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key))
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } }); await serve(context);
     const page = await open(context);
     const data = JSON.parse(fs.readFileSync(path.join(root, 'data/boss-catalogue.json'), 'utf8'));
-    assert.equal(data.records.length, 81); assert.equal(new Set(data.records.map(r => r.name)).size, 29);
+    assert.equal(data.records.length, 83); assert.equal(new Set(data.records.map(r => r.name)).size, 29);
     assert.deepEqual(await page.evaluate(() => JSON.parse(document.getElementById('boss-catalogue').textContent).records), data.records);
-    assert.equal(await page.locator('[data-boss]').count(), 81);
+    assert.equal(await page.locator('[data-boss]').count(), 83);
     await page.evaluate(() => clientList([{pid:0,supported:false,hash:'a'.repeat(64),label:'Installed Main.exe · update required'}]));
     assert.equal(await page.locator('#client-update-screen').isVisible(), true);
     await page.locator('#client-update-manual').click();
@@ -41,15 +41,15 @@ const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key))
     assert.equal(await page.locator('.location-group').count(), 23);
     const locations = await page.locator('.location-heading h2').allTextContents();
     assert.deepEqual(locations, [...locations].sort(new Intl.Collator('en', { numeric: true }).compare));
-    assert.equal(await page.locator('.time-value.untracked').count(), 80);
+    assert.equal(await page.locator('.time-value.untracked').count(), 82);
     assert.equal(await page.locator('.time-value.daily').count(), 1);
     checkCount++;
 
     for (const part of ['Dungeon 1', 'Dungeon 2']) {
       await page.locator('#location-filter').selectOption(part);
-      assert.equal(await page.locator('[data-boss]').count(), 2);
-      assert.deepEqual(await page.locator('.boss-name').allTextContents(), ['Ancient Lord (E)', 'Ancient Lord (D)']);
-      assert.equal(await page.locator('.boss-meta').filter({ hasText: '1 in this part' }).count(), 2);
+      assert.equal(await page.locator('[data-boss]').count(), 3);
+      assert.deepEqual(await page.locator('.boss-name').allTextContents(), ['Ancient Lord (E) 1', 'Ancient Lord (E) 2', 'Ancient Lord (D)']);
+      assert.equal(await page.locator('.boss-meta').filter({ hasText: /Timer [12] of 2/ }).count(), 2);
     }
     await page.locator('#location-filter').selectOption('Dungeon');
     assert.equal(await page.locator('[data-boss]').count(), 4);
@@ -62,7 +62,7 @@ const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key))
     let state = await saved(page);
     assert.equal(state.timers.length, 1); assert.equal(state.timers[0].id, 'ancient-lord-e--dungeon-1');
     await page.locator('#location-filter').selectOption('Dungeon 2');
-    assert.equal(await page.locator('.time-value.untracked').count(), 2);
+    assert.equal(await page.locator('.time-value.untracked').count(), 3);
     await page.locator('[data-boss="ancient-lord-d--dungeon-2"]').click();
     await page.locator('#record-kill').click(); assert.equal(await page.locator('#detail-countdown').textContent(), '1:00:00');
     state = await saved(page); assert.equal(state.timers.length, 2);
@@ -108,7 +108,7 @@ const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key))
     assert.equal(await page.locator('[data-boss]').count(), 0); assert.ok(await page.locator('#inspector').isHidden());
     await page.locator('#boss-search').fill(''); await page.locator('#location-filter').selectOption('Dungeon 1');
     await page.locator('[data-boss]').first().focus(); await page.keyboard.press('ArrowDown');
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.boss), 'ancient-lord-d--dungeon-1');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.boss), 'ancient-lord-e--dungeon-1--2');
     await page.keyboard.press('ArrowUp'); assert.equal(await page.evaluate(() => document.activeElement.dataset.boss), 'ancient-lord-e--dungeon-1');
     checkCount++;
 

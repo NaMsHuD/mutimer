@@ -1,4 +1,30 @@
 'use strict';
+class SpawnSlots {
+  static key(record){return record?.spawn_group||record?.id||null;}
+  static label(record){return record?.display_name||record?.name||'';}
+  static samePool(records){return records.length>0&&records.every(record=>this.key(record)===this.key(records[0]));}
+  static pool(anchor,candidateIds,byId){
+    const key=this.key(anchor), records=(candidateIds||[anchor.id]).map(id=>byId.get(id)).filter(record=>record&&this.key(record)===key);
+    return (records.length?records:[anchor]).sort((a,b)=>(a.spawn_slot??1)-(b.spawn_slot??1)||a.id.localeCompare(b.id));
+  }
+  static elapsed(timer,at){
+    if(!timer||timer.killAt===null||!timer.rule)return false;
+    if(timer.rule.kind==='interval')return timer.killAt+timer.rule.nominal_seconds*1000<=at;
+    if(timer.rule.kind==='window')return timer.killAt+timer.rule.maximum_seconds*1000<at;
+    return false;
+  }
+  static choose(records,timerFor,at){
+    const entries=records.map(record=>({record,timer:timerFor(record.id)}));
+    return (entries.find(entry=>this.elapsed(entry.timer,at))||entries.find(entry=>entry.timer.killAt===null)||entries.sort((a,b)=>a.timer.killAt-b.timer.killAt)[0]).record;
+  }
+  static crossCaptureDuplicate(history,records,fact,server){
+    if(!['native-state','public-announcement'].includes(fact.captureMethod))return false;
+    const ids=new Set(records.map(record=>record.id));
+    return history.some(event=>!event.undone&&event.type==='clientKill'&&ids.has(event.bossId)&&(event.server??null)===(server??null)&&
+      ['native-state','public-announcement'].includes(event.source?.captureMethod)&&event.source.captureMethod!==fact.captureMethod&&Math.abs(event.killAt-fact.at)<=5000);
+  }
+  static choices(records){const seen=new Set();return records.filter(record=>{const key=this.key(record);if(seen.has(key))return false;seen.add(key);return true;});}
+}
 // Interprets decoded client facts. Disappearance and HP snapshots never imply death.
 class ClientObserver {
   constructor(records, callbacks) { this.records = records; this.callbacks = callbacks; this.reset(); }
@@ -96,9 +122,10 @@ class ClientObserver {
         dungeonPart: this.map==='Dungeon'?this.dungeonPart:null,
         candidates: candidates.map(record => record.id),
         captureMethod: event.capture_method ?? 'control-socket', timing: event.timing ?? 'client-event', pollMs: event.poll_ms ?? null };
-      if (candidates.length === 1) this.callbacks.kill(candidates[0].id, fact);
+      if (candidates.length === 1 || SpawnSlots.samePool(candidates)) this.callbacks.kill(candidates[0].id, fact);
       else this.callbacks.review(fact); // No guessed Dungeon region.
     }
   }
 }
+window.SpawnSlots = SpawnSlots;
 window.ClientObserver = ClientObserver;

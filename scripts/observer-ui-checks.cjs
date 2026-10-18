@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
 (async () => {
- const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args:['--no-sandbox'] });
+ const browser = await chromium.launch({ executablePath: process.env.MUTIMER_CHROMIUM || '/usr/bin/chromium', headless: true, args:['--no-sandbox'] });
  const context = await browser.newContext({ viewport:{ width:1440,height:1000 } });
  await context.route('https://mutimer.test/**', route => {
   const file = new URL(route.request().url()).pathname.slice(1) || 'index.html';
@@ -104,6 +104,8 @@ const web = path.resolve(__dirname, '../src/MuTimer.Desktop/Web');
   observer.events([{seq:20,event:'view_enter',object:{id:94,kind:'monster',name:'Ancient Lord (E)'}},{seq:21,event:'killed',time:'2026-10-12T10:00:06Z',capture_method:'native-state',victim:{id:94,kind:'monster',name:'Ancient Lord (E)',position:[120,80]}}]);
  });
  assert.ok((await read()).timers.some(timer=>timer.id==='ancient-lord-e--dungeon-1'));
+ await page.evaluate(()=>observer.events([{seq:24,event:'view_enter',object:{id:96,kind:'monster',name:'Ancient Lord (E)'}},{seq:25,event:'killed',time:'2026-10-12T10:00:07Z',capture_method:'native-state',victim:{id:96,kind:'monster',name:'Ancient Lord (E)',position:[121,80]}}]));
+ assert.ok((await read()).timers.some(timer=>timer.id==='ancient-lord-e--dungeon-1--2'),'second same-part death starts Ancient Lord (E) timer 2');
  assert.equal((await read()).observations.length,2);
  await page.evaluate(()=>{
   observer.playerPosition(1,[243,128]);

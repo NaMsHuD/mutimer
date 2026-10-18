@@ -20,13 +20,14 @@ const alertSoundTypes={mob:'Mob spawn alerts',event:'Event alerts',favorite:'Bee
 const soundDefaults=()=>Object.fromEntries(Object.keys(alertSoundTypes).map((key,index)=>[key,{id:'',name:'',builtin:['chime','bell','beep','pulse'][index]}]));
 const labels = { ancient: 'Ancient / Set', shard: 'Condor shard', 'high-value': 'High value' };
 const collator = new Intl.Collator('en', { numeric: true });
+const recordLabel = record => SpawnSlots.label(record);
 const ui = { category: 'all', location: 'all', search: '', compact: false, page: 'timers', favorites: false };
 let state = fresh(), ready = false, blocked = false, toastTimeout, audio, originalRaw = null;
 let storageReady = !bridge, storageMessage = '', recoveryArchive = null;
 let dungeonReadout = null, dungeonDeaths = [], dungeonSeen = new Map();
 const escaped = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const clone = value => JSON.parse(JSON.stringify(value));
-const emptyTimer = (record,server=state.settings.timerServer) => ({server, id: record.id, name: record.name, map: record.map, killAt: null, eventId: null, rule: null, alertAt: null });
+const emptyTimer = (record,server=state.settings.timerServer) => ({server, id: record.id, name: recordLabel(record), map: record.map, killAt: null, eventId: null, rule: null, alertAt: null });
 function fresh() {
   return { schemaVersion: 2, selectedGroupId: 'bullfighter-conqueror--ruined-lorencia',
     settings: { audio: false, leadSeconds: 180, reducedMotion: false, topmost: false, sightingAlerts: true, sightingAudio: false, socketPath: "", eventAudio: false, bossAnnouncements: true, customSound: '', customSoundName: '', timerServer:null, accent:'#ae78f0', alertSounds:soundDefaults(), sightingNotificationAudio:false, xpOverlay:false, xpOverlayLocked:false, xpOverlayOpacity:0.9, overlayX:null, overlayY:null, dpsOverlay:false, dpsOverlayLocked:false, dpsOverlayOpacity:0.9, dpsOverlayX:null, dpsOverlayY:null, language:'en', alertsMuted:false, dpsHideEmpty:false },
@@ -59,19 +60,19 @@ function status(id, now = Date.now()) {
 }
 function visible() {
   return records.filter(record => (ui.category === 'all' || record.category === ui.category) &&
-    (ui.location === 'all' || record.map === ui.location) && (!ui.favorites || state.favorites.includes(record.id)) && `${record.name} ${record.map}`.toLowerCase().includes(ui.search))
+    (ui.location === 'all' || record.map === ui.location) && (!ui.favorites || state.favorites.includes(record.id)) && `${recordLabel(record)} ${record.map}`.toLowerCase().includes(ui.search))
     .sort((a, b) => collator.compare(a.map, b.map) ||
-      (a.respawn.nominal_seconds ?? a.respawn.minimum_seconds ?? Infinity) - (b.respawn.nominal_seconds ?? b.respawn.minimum_seconds ?? Infinity) || collator.compare(a.name, b.name));
+      (a.respawn.nominal_seconds ?? a.respawn.minimum_seconds ?? Infinity) - (b.respawn.nominal_seconds ?? b.respawn.minimum_seconds ?? Infinity) || collator.compare(recordLabel(a), recordLabel(b)));
 }
 function intervalLabel(rule) { return rule.raw === '1.3h' ? '1 h 18 min' : rule.raw; }
-function initials(name) { const grade = name.match(/\(([A-E])\)/); return grade ? `A${grade[1]}` : name.split(' ').slice(0, 2).map(word => word[0]).join(''); }
+function initials(name,slot=null) { const grade = name.match(/\(([A-E])\)/); return grade ? `A${grade[1]}${slot??''}` : name.split(' ').slice(0, 2).map(word => word[0]).join(''); }
 function renderList() {
   const shown = visible(), groups = new Map();
   for (const record of shown) { if (!groups.has(record.map)) groups.set(record.map, []); groups.get(record.map).push(record); }
   if (shown.length && !shown.some(record => record.id === state.selectedGroupId)) { state.selectedGroupId = shown[0].id; save(); }
   $('boss-list').innerHTML = shown.length ? [...groups].map(([map, bosses]) => `<section class="location-group" data-location="${escaped(map)}"><header class="location-heading"><h2>${escaped(mapLabel(map))}</h2><span>${bosses.length} ${bosses.length === 1 ? 'boss' : 'bosses'}</span></header><div class="location-rows">${bosses.map(record => {
     const item = status(record.id);
-    return `<div class="boss-entry"><button class="boss-row${record.respawn.approximate ? ' approximate' : ''}${record.id === state.selectedGroupId ? ' selected' : ''}" data-boss="${record.id}" aria-pressed="${record.id === state.selectedGroupId}" aria-label="${escaped(record.name)}, ${escaped(map)}, ${escaped(item.value)}"><span class="boss-initial" aria-hidden="true">${initials(record.name)}</span><span class="boss-info"><span class="boss-name">${escaped(record.name)}</span><span class="boss-meta"><span>${labels[record.category]}</span><span class="separator">·</span><span class="type-label">${escaped(intervalLabel(record.respawn))}</span>${record.spawn_count ? '<span class="separator">·</span><span>1 in this part</span>' : ''}${record.uncertain ? '<span class="uncertain-badge">Uncertain</span>' : ''}</span></span><span class="boss-time"><span class="time-value ${item.css}">${escaped(item.value)}</span><span class="time-caption">${escaped(item.caption)}</span></span><span class="row-chevron" aria-hidden="true"></span></button><button class="favorite-star${state.favorites.includes(record.id) ? ' active' : ''}" data-favorite="${record.id}" aria-pressed="${state.favorites.includes(record.id)}" aria-label="${state.favorites.includes(record.id) ? 'Unfavorite' : 'Favorite'} ${escaped(record.name)}, ${escaped(map)}">${state.favorites.includes(record.id) ? '★' : '☆'}</button></div>`;
+    return `<div class="boss-entry"><button class="boss-row${record.respawn.approximate ? ' approximate' : ''}${record.id === state.selectedGroupId ? ' selected' : ''}" data-boss="${record.id}" aria-pressed="${record.id === state.selectedGroupId}" aria-label="${escaped(recordLabel(record))}, ${escaped(map)}, ${escaped(item.value)}"><span class="boss-initial" aria-hidden="true">${initials(record.name,record.spawn_slot)}</span><span class="boss-info"><span class="boss-name">${escaped(recordLabel(record))}</span><span class="boss-meta"><span>${labels[record.category]}</span><span class="separator">·</span><span class="type-label">${escaped(intervalLabel(record.respawn))}</span>${record.spawn_count ? `<span class="separator">·</span><span>Timer ${record.spawn_slot} of ${record.spawn_count}</span>` : ''}${record.uncertain ? '<span class="uncertain-badge">Uncertain</span>' : ''}</span></span><span class="boss-time"><span class="time-value ${item.css}">${escaped(item.value)}</span><span class="time-caption">${escaped(item.caption)}</span></span><span class="row-chevron" aria-hidden="true"></span></button><button class="favorite-star${state.favorites.includes(record.id) ? ' active' : ''}" data-favorite="${record.id}" aria-pressed="${state.favorites.includes(record.id)}" aria-label="${state.favorites.includes(record.id) ? 'Unfavorite' : 'Favorite'} ${escaped(recordLabel(record))}, ${escaped(map)}">${state.favorites.includes(record.id) ? '★' : '☆'}</button></div>`;
   }).join('')}</div></section>`).join('') : '<div class="empty-list">No matching bosses or locations.</div>';
   $('list-summary').textContent = `${groups.size} ${groups.size === 1 ? 'location' : 'locations'} · ${shown.length} entries · ${state.timers.filter(timer => timer.killAt !== null&&(timer.server??null)===state.settings.timerServer).length} tracked`;
   $('nav-count').textContent = records.length;
@@ -84,7 +85,7 @@ function renderInspector() {
   const record = byId.get(state.selectedGroupId); if (!record) return;
   const timer = timerFor(record.id), item = status(record.id), rule = ruleFor(record.id);
   const event = state.history.find(event => event.id === timer.eventId && !event.undone);
-  $('inspector').innerHTML = `<div class="inspector-main"><div class="inspector-eyebrow"><span>SELECTED LOCATION</span><span class="demo-chip">${event?.type === 'clientKill' ? 'CLIENT DEATH' : 'MANUAL'}</span></div><h2>${escaped(record.name)}</h2><p class="inspector-map">${escaped(mapLabel(record.map))}${record.spawn_count ? ' · 1 monster in this part' : ''}</p><div class="detail-status">${rule.kind === 'window' ? 'Respawn window' : rule.kind === 'daily' ? 'Daily schedule' : 'Respawn estimate'}</div><div class="detail-countdown ${['untracked', 'daily', 'expired', 'window-open', 'window-passed'].includes(item.css) ? 'phrase' : ''} ${item.css}" id="detail-countdown">${escaped(item.detail)}</div><p class="detail-caption" id="detail-caption">${escaped(item.note)}</p></div><div class="inspector-facts"><hr class="detail-divider"><div class="detail-facts"><div><div class="detail-fact-label">LISTED INTERVAL</div><div class="detail-fact-value">${escaped(intervalLabel(rule))}</div></div><div><div class="detail-fact-label">LAST KILL</div><div class="detail-fact-value">${clock(timer.killAt)}</div></div></div>${record.uncertain ? `<div class="notice"><p class="notice-text">${escaped(record.uncertainty_note)}. No percentage is inferred.</p></div>` : ''}</div><div class="inspector-actions"><button class="button primary" id="record-kill" ${ready ? '' : 'disabled'}>Record kill now</button><button class="button ghost" id="correct-time" ${ready ? '' : 'disabled'}>Correct kill time</button>${event ? '<button class="button ghost small" id="inspector-undo">Undo last record</button>' : ''}</div><p class="inspector-disclaimer">Latest observed kill · spawn estimate.</p>`;
+  $('inspector').innerHTML = `<div class="inspector-main"><div class="inspector-eyebrow"><span>SELECTED LOCATION</span><span class="demo-chip">${event?.type === 'clientKill' ? 'CLIENT DEATH' : 'MANUAL'}</span></div><h2>${escaped(recordLabel(record))}</h2><p class="inspector-map">${escaped(mapLabel(record.map))}${record.spawn_count ? ` · Timer ${record.spawn_slot} of ${record.spawn_count}` : ''}</p><div class="detail-status">${rule.kind === 'window' ? 'Respawn window' : rule.kind === 'daily' ? 'Daily schedule' : 'Respawn estimate'}</div><div class="detail-countdown ${['untracked', 'daily', 'expired', 'window-open', 'window-passed'].includes(item.css) ? 'phrase' : ''} ${item.css}" id="detail-countdown">${escaped(item.detail)}</div><p class="detail-caption" id="detail-caption">${escaped(item.note)}</p></div><div class="inspector-facts"><hr class="detail-divider"><div class="detail-facts"><div><div class="detail-fact-label">LISTED INTERVAL</div><div class="detail-fact-value">${escaped(intervalLabel(rule))}</div></div><div><div class="detail-fact-label">LAST KILL</div><div class="detail-fact-value">${clock(timer.killAt)}</div></div></div>${record.uncertain ? `<div class="notice"><p class="notice-text">${escaped(record.uncertainty_note)}. No percentage is inferred.</p></div>` : ''}</div><div class="inspector-actions"><button class="button primary" id="record-kill" ${ready ? '' : 'disabled'}>Record kill now</button><button class="button ghost" id="correct-time" ${ready ? '' : 'disabled'}>Correct kill time</button>${event ? '<button class="button ghost small" id="inspector-undo">Undo last record</button>' : ''}</div><p class="inspector-disclaimer">Latest observed kill · spawn estimate.</p>`;
   $('record-kill').onclick = () => recordKill(record.id, Date.now(), 'manualKill');
   $('correct-time').onclick = correction;
   if ($('inspector-undo')) $('inspector-undo').onclick = () => undo(event.id);
@@ -140,7 +141,7 @@ function save() {
   } catch (error) { storageFailure(`Changes cannot be saved: ${error.message}. Export before closing.`); }
 }
 function makeTimer(record, killAt, eventId, rule,server=state.settings.timerServer) {
-  return { server, id: record.id, name: record.name, map: record.map, killAt, eventId, rule,
+  return { server, id: record.id, name: recordLabel(record), map: record.map, killAt, eventId, rule,
     alertAt: rule.kind === 'daily' ? null : killAt + (rule.kind === 'window' ? rule.minimum_seconds : rule.nominal_seconds) * 1000 };
 }
 function recordKill(id, killAt, type, source = null) {
@@ -150,7 +151,7 @@ function recordKill(id, killAt, type, source = null) {
   const server=type==='clientKill'?(source?.server??null):state.settings.timerServer;
   const previousTimer = clone(timerFor(id,server));
   const timer = makeTimer(record, killAt, eventId, clone(record.respawn),server);
-  state.history.push({ id: eventId, server,bossId: id, name: record.name, map: record.map, at: Date.now(), killAt, type, source, undone: false, previousTimer });
+  state.history.push({ id: eventId, server,bossId: id, name: recordLabel(record), map: record.map, at: Date.now(), killAt, type, source, undone: false, previousTimer });
   state.timers = state.timers.filter(timer => timer.id !== id||(timer.server??null)!==server); state.timers.push(timer);
   renderList(); renderHistory(); save(); toast(`${type === 'clientKill' ? 'Death observed' : 'Kill recorded'} · ${mapLabel(record.map,server)}`, eventId);
 }
@@ -212,12 +213,16 @@ function validate(value) {
   for (const event of value.history) {
     if (!event || typeof event.id !== 'string' || historyIds.has(event.id) || !byId.has(event.bossId) || typeof event.name !== 'string' || typeof event.map !== 'string' || !timestamp(event.killAt) || typeof event.undone !== 'boolean' || !event.previousTimer || event.previousTimer.id !== event.bossId||(event.previousTimer.server??null)!==event.server) throw Error('Invalid saved history.');
     if (event.previousTimer.killAt !== null && (!timestamp(event.previousTimer.killAt) || !event.previousTimer.rule || typeof event.previousTimer.eventId !== 'string')) throw Error('Invalid undo snapshot.');
+    const source=byId.get(event.bossId), expectedName=recordLabel(source);
+    if(event.name===source.name)event.name=expectedName;
+    if(event.previousTimer.name===source.name)event.previousTimer.name=expectedName;
     historyIds.add(event.id);
   }
   for (const timer of value.timers) {
     if (!byId.has(timer.id) || ids.has(`${timer.id}:${scopeKey(timer.server)}`) || !timestamp(timer.killAt) || typeof timer.eventId !== 'string' || !timer.rule) throw Error('Invalid saved timer identity.');
     const source = byId.get(timer.id);
-    if (timer.name !== source.name || timer.map !== source.map) throw Error('Saved timer name or location does not match its identity.');
+    if(timer.name===source.name)timer.name=recordLabel(source);
+    if (timer.name !== recordLabel(source) || timer.map !== source.map) throw Error('Saved timer name or location does not match its identity.');
     ids.add(`${timer.id}:${scopeKey(timer.server)}`);
     if (!['interval', 'window', 'daily'].includes(timer.rule.kind)) throw Error('Invalid timer rule.');
     if (timer.rule.kind === 'interval' && (!Number.isFinite(timer.rule.nominal_seconds) || timer.rule.nominal_seconds <= 0 || timer.rule.nominal_seconds > 31536000)) throw Error('Invalid timer interval.');
@@ -331,7 +336,7 @@ function renderReviews() {
   $('review-count').hidden = $('pending-reviews').hidden = pending.length === 0;
   $('review-count').textContent = pending.length;
   $('pending-reviews').textContent = `${pending.length} Dungeon deaths recorded · choose part in History`;
-  $('review-list').innerHTML = pending.reverse().map(item => `<div class="history-row review-row"><div><div class="history-item-title">${escaped(item.name)} · ${escaped(mapLabel(item.map,item.server??null))} · choose part</div><p class="setting-description">Death confirmed at ${timeWithDate(item.at)}. Its timer starts after you select the part.</p><p class="setting-description">${escaped(observedPosition(item.position))}${Number.isInteger(item.mapId) ? ` · Map ID ${item.mapId}` : ''}. The Dungeon part was not established for this observation.</p><div class="review-actions">${item.candidates.map(id => `<button class="button small" data-resolve="${escaped(item.id)}" data-candidate="${id}">${escaped(mapLabel(byId.get(id).map,item.server??null))}</button>`).join('')}<button class="button ghost small" data-dismiss="${escaped(item.id)}">Dismiss</button></div></div></div>`).join('');
+  $('review-list').innerHTML = pending.reverse().map(item => `<div class="history-row review-row"><div><div class="history-item-title">${escaped(item.name)} · ${escaped(mapLabel(item.map,item.server??null))} · choose part</div><p class="setting-description">Death confirmed at ${timeWithDate(item.at)}. Its timer starts after you select the part.</p><p class="setting-description">${escaped(observedPosition(item.position))}${Number.isInteger(item.mapId) ? ` · Map ID ${item.mapId}` : ''}. The Dungeon part was not established for this observation.</p><div class="review-actions">${SpawnSlots.choices(item.candidates.map(id=>byId.get(id)).filter(Boolean)).map(record => `<button class="button small" data-resolve="${escaped(item.id)}" data-candidate="${record.id}">${escaped(mapLabel(record.map,item.server??null))}</button>`).join('')}<button class="button ghost small" data-dismiss="${escaped(item.id)}">Dismiss</button></div></div></div>`).join('');
 }
 function observedPosition(position) {
   return Array.isArray(position) && position.length === 2 && position.every(value => Number.isInteger(value) && value >= 0 && value <= 255)
@@ -359,10 +364,13 @@ $('copy-dungeon-diagnostics').onclick = async () => {
 $('pending-reviews').onclick = () => document.querySelector('.nav-button[data-page="history"]').click();
 function observedKill(id, fact) {
   if (!ready || blocked || state.history.some(item => item.source?.id === fact.id)) return;
-  const current=timerFor(id,fact.server??null), previous=state.history.find(item=>item.id===current.eventId);
-  if(previous?.type==='clientKill' && previous.source?.captureMethod!==fact.captureMethod && ['native-state','public-announcement'].includes(previous.source?.captureMethod) && ['native-state','public-announcement'].includes(fact.captureMethod) && Math.abs(previous.killAt-fact.at)<=5000) return;
+  const anchor=byId.get(id);if(!anchor)return;
+  const server=fact.server??null, pool=SpawnSlots.pool(anchor,fact.candidates,byId);
+  if(SpawnSlots.crossCaptureDuplicate(state.history,pool,fact,server))return;
+  const selected=SpawnSlots.choose(pool,recordId=>timerFor(recordId,server),fact.at);
+  const current=timerFor(selected.id,server);
   if (current.killAt !== null && current.killAt >= fact.at) { toast('Earlier client death preserved; the newer timer stays in place.'); return; }
-  recordKill(id, fact.at, 'clientKill', fact);
+  recordKill(selected.id, fact.at, 'clientKill', {...fact,spawnSlot:selected.spawn_slot??null,spawnGroup:SpawnSlots.key(selected)});
 }
 for(const kind of Object.keys(alertSoundTypes)){
   $(`sound-${kind}-choose`).onclick=()=>bridge?send({type:'chooseSound',kind}):toast('Custom WAV and MP3 selection is available in the Windows app.');
@@ -377,7 +385,7 @@ const observer = new ClientObserver(records, {
   dungeonPart: part => {if(dungeonReadout){dungeonReadout.part=part;dungeonReadout.playerPosition=observer.dungeonPosition;}},
   sighting: fact => {
     if (!ready || blocked || (!state.settings.sightingAlerts&&!state.settings.sightingAudio) || !fact.candidates.some(record => state.favorites.includes(record.id))) return false;
-    const text = `${fact.name} · ${mapLabel(fact.map,fact.server??null)}${fact.candidates.length > 1 ? ' (part unknown)' : ''} · alive in client view`;
+    const text = `${fact.name} · ${mapLabel(fact.map,fact.server??null)}${SpawnSlots.samePool(fact.candidates)?'':' (part unknown)'} · alive in client view`;
     if(state.settings.sightingAlerts)toast(text); if (bridge) send({ type: 'sightingAlert', message: text, notification:state.settings.sightingAlerts, beep:state.settings.sightingAudio, audio:state.settings.sightingAlerts&&state.settings.sightingNotificationAudio }); else if (state.settings.sightingAudio||state.settings.sightingNotificationAudio) chime(state.settings.sightingAudio?'favorite':'sighting');
     return true;
   },
@@ -504,7 +512,7 @@ function publicNotice(message) {
     const candidates=records.filter(record=>record.name===message.name&&(record.map===map||(map==='Dungeon'&&['Dungeon 1','Dungeon 2'].includes(record.map))));
     if(!candidates.length)return;
     const fact={id:message.id,name:message.name,map,server:message.server?.key??null,at:message.at,objectId:null,position:null,candidates:candidates.map(record=>record.id),captureMethod:'public-announcement',timing:'local-observation',pollMs:100};
-    if(candidates.length===1)observedKill(candidates[0].id,fact);else if(!state.observations.some(item=>item.id===fact.id)){if(state.observations.length>=1000){toast('Observation history is full. Export a backup before recording more.');return;}state.observations.push({...fact,resolved:false});save();renderHistory();}
+    if(candidates.length===1||SpawnSlots.samePool(candidates))observedKill(candidates[0].id,fact);else if(!state.observations.some(item=>item.id===fact.id)){if(state.observations.length>=1000){toast('Observation history is full. Export a backup before recording more.');return;}state.observations.push({...fact,resolved:false});save();renderHistory();}
     const text=`${message.name} · ${mapLabel(map,message.server?.key??null)} · public death announcement observed`;toast(text);send({type:'notification',kind:'mob',title:'Boss killed',message:text,audio:state.settings.audio});
   } else if(message.kind==='event') {
     const event=eventCatalogue.events.find(event=>event.name===message.name);if(!event||state.eventNotices.some(item=>item.id===message.id))return;

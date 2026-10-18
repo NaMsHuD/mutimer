@@ -43,7 +43,7 @@ Select a location, then a boss, and record a kill. Closing the window hides it t
 ## Location rules
 
 - Maps are grouped alphabetically, with natural part numbering. Within a map, shorter configured intervals come first.
-- Dungeon **1 and 2 each have one Ancient Lord E and one Ancient Lord D**. Recording one affects that part only. The user confirmed that their split differs from the reference Dungeon/Dungeon2/Dungeon3 warp sections; those labels do not determine the timer parts.
+- Dungeon **1 and 2 each have two Ancient Lord E timer slots and one Ancient Lord D timer**. A second observed E death on the same server and in the same part fills E timer 2 while timer 1 is active. The user confirmed that their split differs from the reference Dungeon/Dungeon2/Dungeon3 warp sections; those labels do not determine the timer parts.
 - Other Dungeon bosses remain under the general Dungeon heading. Their parts were not supplied.
 - The user confirmed Ancient Lord A's unnumbered Land of Trial means **Land of Trial 1**.
 - Condor Beast uses the supplied **approximate 3–7 hour window**. Window opening/closing never asserts a confirmed spawn.
